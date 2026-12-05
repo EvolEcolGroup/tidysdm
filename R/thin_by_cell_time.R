@@ -104,9 +104,14 @@ thin_by_cell_time <- function(data, raster, coords = NULL, time_col = "time",
       by_t <- split(valid_pos, ti_ord[valid_pos])
       for (t_chr in names(by_t)) {
         pos_t <- by_t[[t_chr]]
-        vals <- terra::extract(raster[[as.integer(t_chr)]], cell_ids[pos_t])
-        ok <- !is.na(vals[[1L]])
-        keep[pos_t[ok]] <- TRUE
+        r_t <- raster[[as.integer(t_chr)]]
+        if (!terra::hasValues(r_t)) {
+          keep[pos_t] <- TRUE
+        } else {
+          vals <- terra::extract(r_t, cell_ids[pos_t])
+          ok <- !is.na(vals[[1L]])
+          keep[pos_t[ok]] <- TRUE
+        }
       }
     }
   }

@@ -34,34 +34,6 @@
 #' sb1_rsample <- blockcv2rsample(sb1, pa_data)
 #' class(sb1_rsample)
 #' autoplot(sb1_rsample)
-# Shared validation for blockcv2rsample() and blockcv2initial_split()
-validate_blockcv_args <- function(x, data) {
-  if (!requireNamespace("blockCV", quietly = TRUE)) {
-    stop(
-      "to use this function, first install package 'blockCV' with\n",
-      "install.packages('blockCV')"
-    )
-  }
-  if (!(any(
-    inherits(x, "cv_spatial"),
-    inherits(x, "cv_cluster"),
-    inherits(x, "cv_nndm"),
-    inherits(x, "cv_buffer")
-  ))) {
-    stop(
-      "this function does not support this object type\n",
-      "only objects of class cv_spatial, cv_cluster, cv_nndm or cv_buffer ",
-      "are supported."
-    )
-  }
-  if (inherits(data, "SpatialPointsDataFrame")) {
-    stop(
-      "data is a `SpatialPointsDataFrame`; this object type is deprecated\n",
-      "convert your data to `sf` and rebuild your `blockCV` object with it"
-    )
-  }
-}
-
 blockcv2rsample <- function(x, data) {
   validate_blockcv_args(x, data)
   # Pass integer row indices to make_splits.list() so all splits share one
@@ -96,4 +68,32 @@ blockcv2rsample <- function(x, data) {
     attrib = NULL,
     subclass = c(subclass_type, "spatial_rset", "rset")
   )
+}
+
+# Shared validation for blockcv2rsample() and blockcv2initial_split()
+validate_blockcv_args <- function(x, data) {
+  if (!requireNamespace("blockCV", quietly = TRUE)) {
+    stop(
+      "to use this function, first install package 'blockCV' with\n",
+      "install.packages('blockCV')"
+    )
+  }
+  if (!(any(
+    inherits(x, "cv_spatial"),
+    inherits(x, "cv_cluster"),
+    inherits(x, "cv_nndm"),
+    inherits(x, "cv_buffer")
+  ))) {
+    stop(
+      "this function does not support this object type\n",
+      "only objects of class cv_spatial, cv_cluster, cv_nndm or cv_buffer ",
+      "are supported."
+    )
+  }
+  if (inherits(data, "SpatialPointsDataFrame")) {
+    stop(
+      "data is a `SpatialPointsDataFrame`; this object type is deprecated\n",
+      "convert your data to `sf` and rebuild your `blockCV` object with it"
+    )
+  }
 }

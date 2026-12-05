@@ -199,10 +199,14 @@ extrapol_mess.SpatRasterDataset <- function(x, training, .col, ...) {
   n_vars <- length(var_names)
   n_times <- length(raster_times)
 
+  # Retain extracted SpatRaster handles once so file-backed readStart() /
+  # readValues() / readStop() operate on the exact same reader objects
+  rasters <- lapply(seq_len(n_vars), function(k) x[[k]])
+
   # Match each dataset's layer order to raster_times once
   time_orders <- vector("list", n_vars)
   for (k in seq_len(n_vars)) {
-    ord_k <- match(raster_times, terra::time(x[[k]]))
+    ord_k <- match(raster_times, terra::time(rasters[[k]]))
     if (anyNA(ord_k)) {
       stop("all datasets in `x` must share the same time steps")
     }
@@ -212,32 +216,34 @@ extrapol_mess.SpatRasterDataset <- function(x, training, .col, ...) {
   }
 
   # Process all time steps and variables in a single chunked writeStart pass
-  out <- terra::rast(x[[1L]])
+  out <- terra::rast(rasters[[1L]])
   names(out) <- paste0("mess_", raster_times)
   b <- terra::writeStart(out, "")
-  for (k in seq_len(n_vars)) {
-    terra::readStart(x[[k]])
-  }
+  n_opened <- 0L
   on.exit(
     {
-      for (k in seq_len(n_vars)) {
-        terra::readStop(x[[k]])
+      for (k in seq_len(n_opened)) {
+        terra::readStop(rasters[[k]])
       }
     },
     add = TRUE
   )
+  for (k in seq_len(n_vars)) {
+    terra::readStart(rasters[[k]])
+    n_opened <- k
+  }
 
   for (i in seq_len(b$n)) {
     row_i <- b$row[i]
     nrows_i <- b$nrows[i]
-    vk <- terra::readValues(x[[1L]], row_i, nrows_i, mat = TRUE)
+    vk <- terra::readValues(rasters[[1L]], row_i, nrows_i, mat = TRUE)
     if (!is.null(time_orders[[1L]])) {
       vk <- vk[, time_orders[[1L]], drop = FALSE]
     }
     m <- messi_sorted(as.vector(vk), refs[[1L]])
     if (n_vars > 1L) {
       for (k in 2L:n_vars) {
-        vk <- terra::readValues(x[[k]], row_i, nrows_i, mat = TRUE)
+        vk <- terra::readValues(rasters[[k]], row_i, nrows_i, mat = TRUE)
         if (!is.null(time_orders[[k]])) {
           vk <- vk[, time_orders[[k]], drop = FALSE]
         }

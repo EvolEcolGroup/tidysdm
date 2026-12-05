@@ -262,7 +262,8 @@ run_repeat_pred <- function(plan, new_data) {
     ))
   }
 
-  # Class predictions: stream integer counts of presence (level 1)
+  # Class predictions: stream integer counts matching the presence label
+  presence_level <- plan$class_levels[1L]
   counts <- vector("list", length(plan$fun))
   names(counts) <- plan$fun
   n <- NULL
@@ -274,12 +275,12 @@ run_repeat_pred <- function(plan, new_data) {
     if (k == 1L) {
       n <- nrow(pred_rep)
       for (f_nm in plan$fun) {
-        counts[[f_nm]] <- as.integer(unclass(pred_rep[[f_nm]]) == 1L)
+        counts[[f_nm]] <- as.integer(pred_rep[[f_nm]] == presence_level)
       }
     } else {
       for (f_nm in plan$fun) {
         counts[[f_nm]] <- counts[[f_nm]] +
-          as.integer(unclass(pred_rep[[f_nm]]) == 1L)
+          as.integer(pred_rep[[f_nm]] == presence_level)
       }
     }
   }

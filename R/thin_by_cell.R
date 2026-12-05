@@ -52,17 +52,22 @@ thin_by_cell <- function(data, raster, coords = NULL, drop_na = TRUE,
 
   if (drop_na) {
     # Extract values only for the unique candidate cells instead of scanning
-    # every cell of the raster with terra::cells()
+    # every cell of the raster with terra::cells(); keep in-bounds cells when
+    # the raster defines geometry without stored values
     valid_idx <- which(cells_to_keep & !is.na(cell_ids))
     cells_to_keep[] <- FALSE
     if (length(valid_idx) > 0L) {
-      vals <- terra::extract(raster, cell_ids[valid_idx])
-      ok <- if (ncol(vals) == 1L) {
-        !is.na(vals[[1L]])
+      if (!terra::hasValues(raster)) {
+        cells_to_keep[valid_idx] <- TRUE
       } else {
-        stats::complete.cases(vals)
+        vals <- terra::extract(raster, cell_ids[valid_idx])
+        ok <- if (ncol(vals) == 1L) {
+          !is.na(vals[[1L]])
+        } else {
+          stats::complete.cases(vals)
+        }
+        cells_to_keep[valid_idx[ok]] <- TRUE
       }
-      cells_to_keep[valid_idx[ok]] <- TRUE
     }
   }
 

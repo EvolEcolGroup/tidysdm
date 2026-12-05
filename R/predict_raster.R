@@ -258,10 +258,26 @@ pred_raster_core <- function(raster, is_stars, filename, n, pred_fun,
       pred <- pred_fun(rast_sub_values)
       for (j in seq_len(n_layers_out)) {
         col_j <- pred[[j]]
-        if (is.character(col_j)) {
-          col_j <- factor(col_j, levels = factor_levels[[j]])
+        if (is.factor(col_j)) {
+          if (identical(levels(col_j), factor_levels[[j]])) {
+            pred_all[cc, j] <- as.integer(col_j)
+          } else {
+            labs <- as.character(col_j)
+            new_lvls <- setdiff(levels(col_j), factor_levels[[j]])
+            if (length(new_lvls) > 0L) {
+              factor_levels[[j]] <- c(factor_levels[[j]], new_lvls)
+            }
+            pred_all[cc, j] <- match(labs, factor_levels[[j]])
+          }
+        } else if (is.character(col_j)) {
+          new_lvls <- setdiff(unique(col_j[!is.na(col_j)]), factor_levels[[j]])
+          if (length(new_lvls) > 0L) {
+            factor_levels[[j]] <- c(factor_levels[[j]], new_lvls)
+          }
+          pred_all[cc, j] <- match(col_j, factor_levels[[j]])
+        } else {
+          pred_all[cc, j] <- col_j
         }
-        pred_all[cc, j] <- if (is.factor(col_j)) as.integer(col_j) else col_j
       }
       rm(pred)
     }

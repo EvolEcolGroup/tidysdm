@@ -108,8 +108,28 @@ glm_quad_fit <- function(formula,
     character(1)
   )
 
+  # Preserve any formula offset() terms excluded from term.labels
+  off_idx <- attr(tt, "offset")
+  if (!is.null(off_idx)) {
+    vars_expr <- as.list(attr(tt, "variables"))[-1L]
+    off_terms <- vapply(
+      vars_expr[off_idx],
+      function(e) deparse1(e, backtick = TRUE),
+      character(1)
+    )
+    rhs_terms <- c(rhs_terms, off_terms)
+  }
+
   resp_nm <- deparse1(as.name(resp), backtick = TRUE)
-  rhs <- if (length(rhs_terms) > 0L) paste(rhs_terms, collapse = " + ") else "1"
+  has_intercept <- !identical(attr(tt, "intercept"), 0L)
+  if (length(rhs_terms) > 0L) {
+    rhs <- paste(rhs_terms, collapse = " + ")
+    if (!has_intercept) {
+      rhs <- paste(rhs, "- 1")
+    }
+  } else {
+    rhs <- if (has_intercept) "1" else "0"
+  }
   quad_formula <- stats::as.formula(
     paste(resp_nm, "~", rhs),
     env = environment(formula)

@@ -101,4 +101,11 @@ test_that("sdm_spec_glm(quadratic = TRUE) fits orthogonal quadratic GLM", {
     length(stats::coef(workflows::extract_fit_engine(wf_ns))),
     3L
   )
+
+  # Formula - 1 (no intercept) and offset() are preserved
+  off_df <- lacerta_df[, c("class", "bio05")]
+  off_df$off <- seq(0.01, 0.1, length.out = nrow(off_df))
+  fit_no_int <- glm_quad_fit(class ~ bio05 - 1 + offset(off), data = off_df)
+  expect_false("(Intercept)" %in% names(stats::coef(fit_no_int)))
+  expect_equal(fit_no_int$offset, off_df$off)
 })

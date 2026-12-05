@@ -71,4 +71,10 @@ test_that("thin_by_cell works correctly with coords and sf", {
   set.seed(123)
   new_obs_xy_rep <- thin_by_cell(occ, r, coords = c("X", "Y"))
   expect_equal(new_obs$id, new_obs_xy_rep$id)
+
+  # geometry-only raster (no stored values) keeps in-bounds points
+  r_empty <- terra::rast(r)
+  expect_false(terra::hasValues(r_empty))
+  thinned_empty <- thin_by_cell(occ, r_empty, drop_na = TRUE)
+  expect_identical(nrow(thinned_empty), 2L)
 })

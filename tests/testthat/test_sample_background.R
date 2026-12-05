@@ -175,6 +175,15 @@ test_that("sample_background works with stars", {
   ))
 })
 
+test_that("sample_background bias with n = 1 returns exactly 1 point", {
+  r <- terra::rast(nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 0, ymax = 2)
+  terra::values(r) <- c(0, 0, 0, 1)
+  pts <- data.frame(x = 0.5, y = 0.5)
+  bg1 <- sample_background(pts, r, n = 1, method = "bias", return_pres = FALSE)
+  expect_identical(nrow(bg1), 1L)
+  expect_identical(terra::cellFromXY(r, cbind(bg1$x, bg1$y)), 4)
+})
+
 # nolint start
 # sample code to plot points in and buffers
 # plot(grid_raster,colNA="darkgray")

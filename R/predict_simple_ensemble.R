@@ -219,9 +219,22 @@ predict_workflows_prob_mat <- function(wfs, new_data, need_col_names = FALSE) {
   col1_names <- if (need_col_names) character(m) else NULL
 
   if (is.null(new_data)) {
+    mold1 <- workflows::extract_mold(wfs[[1L]])
+    outcomes1 <- mold1$outcomes[[1L]]
+    if (m > 1L) {
+      for (j in 2L:m) {
+        outcomes_j <- workflows::extract_mold(wfs[[j]])$outcomes[[1L]]
+        if (!identical(outcomes_j, outcomes1)) {
+          stop(
+            "ensemble members do not share identical training outcomes; ",
+            "supply `new_data` explicitly"
+          )
+        }
+      }
+    }
     first_pred <- stats::predict(
       workflows::extract_fit_parsnip(wfs[[1L]]),
-      new_data = workflows::extract_mold(wfs[[1L]])$predictors,
+      new_data = mold1$predictors,
       type = "prob"
     )
     n <- nrow(first_pred)
@@ -242,7 +255,9 @@ predict_workflows_prob_mat <- function(wfs, new_data, need_col_names = FALSE) {
     return(list(mat = pred_mat, col1_names = col1_names))
   }
 
-  # Cache baked predictors for workflows sharing an identical recipe
+  # Cache baked predictors for unstepped recipe workflows sharing an identical
+  # recipe and without tailor postprocessors (stepped recipes and postprocessed
+  # workflows stay on the full predict.workflow() path)
   cached_recipes <- list()
   cached_baked <- list()
   pred_mat <- NULL
@@ -250,11 +265,17 @@ predict_workflows_prob_mat <- function(wfs, new_data, need_col_names = FALSE) {
   for (j in seq_len(m)) {
     wf <- wfs[[j]]
     bp <- wf$pre$mold$blueprint
-    use_bake_cache <- inherits(bp, "default_recipe_blueprint") &&
+    rec <- if (inherits(bp, "default_recipe_blueprint")) {
+      workflows::extract_recipe(wf)
+    } else {
+      NULL
+    }
+    use_bake_cache <- !is.null(rec) &&
+      length(rec$steps) == 0L &&
       identical(bp$composition, "tibble") &&
-      !isTRUE(bp$intercept)
+      !isTRUE(bp$intercept) &&
+      is.null(wf$post$actions$tailor)
     if (use_bake_cache) {
-      rec <- workflows::extract_recipe(wf)
       hit <- 0L
       for (k in seq_along(cached_recipes)) {
         if (identical(rec, cached_recipes[[k]])) {

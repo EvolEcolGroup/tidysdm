@@ -106,6 +106,15 @@ extract_sampling_coords <- function(data, coords = NULL) {
     if (!is.null(coords) && !all(coords %in% c(names(data), "X", "Y"))) {
       check_coords_names(data, coords)
     }
+    # If the user explicitly selected existing non-X/Y columns, honour them
+    if (
+      !is.null(coords) &&
+        !identical(coords, c("X", "Y")) &&
+        all(coords %in% names(data))
+    ) {
+      xy <- cbind(data[[coords[1L]]], data[[coords[2L]]])
+      colnames(xy) <- coords
+    }
     list(
       xy = xy,
       coords = if (is.null(coords)) c("X", "Y") else coords,
@@ -173,7 +182,11 @@ sample_background_xy <- function(xy_pres, raster, n, coords,
       if (length(idx) > n) {
         idx <- idx[seq_len(n)]
       }
-      cell_id <- sample(cell_pos[idx])
+      cell_id <- if (length(idx) > 1L) {
+        cell_pos[sample(idx)]
+      } else {
+        cell_pos[idx]
+      }
     }
   } else {
     cell_id <- terra::cells(sampling_raster)
