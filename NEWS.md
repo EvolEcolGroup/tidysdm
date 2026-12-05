@@ -1,4 +1,6 @@
 # `tidysdm` dev
+* fix `gam_formula()` failing on recipes that derive new numeric columns
+  (such as `step_pca()`) and avoid re-prepping already trained recipes
 * fix `calib_class_thresh()` and `predict.simple_ensemble(new_data = NULL)`
   failing on ensembles whose recipes contain preprocessing steps such as
   `step_poly()` or `step_dummy()`
