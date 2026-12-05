@@ -19,7 +19,8 @@ simple_ensemble(...)
 - ...:
 
   not used, this function just creates an empty `simple_ensemble`
-  object. Members are added with `add_best_candidates()`
+  object. Members are added with
+  [`add_member()`](https://evolecolgroup.github.io/tidysdm/dev/reference/add_member.md)
 
 ## Value
 

@@ -91,12 +91,6 @@ Let’s see what this does:
 ``` r
 
 lacerta_prep <- prep(lacerta_rec)
-#> Warning: The `strings_as_factors` argument of `prep.recipe()` is deprecated as of
-#> recipes 1.3.0.
-#> ℹ Please use the `strings_as_factors` argument of `recipe()` instead.
-#> This warning is displayed once per session.
-#> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-#> generated.
 summary(lacerta_prep)
 #> # A tibble: 9 × 4
 #>   variable             type      role      source  
@@ -167,7 +161,7 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (672ms)
+#> ✔ 1 of 2 resampling: default_glm (611ms)
 #> i 2 of 2 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> ✔ 2 of 2 tuning:     default_rf (1.4s)
@@ -313,11 +307,11 @@ explainer_lacerta_ens <- explain_tidysdm(lacerta_ensemble)
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  predict_function 
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
-#>   -> model_info        :  package tidysdm , ver. 1.0.4.9007 , task classification (  default  ) 
+#>   -> model_info        :  package tidysdm , ver. 1.0.4.9008 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.02117606 , mean =  0.2977721 , max =  0.8709933  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.1290067 , mean =  1.452228 , max =  1.978824  
+#>   -> residuals         :  numerical, min =  -0.6238706 , mean =  -0.04777213 , max =  0.6884733  
 #>   A new explainer has been created!
 ```
 
@@ -370,7 +364,6 @@ ensemble:
 ``` r
 
 explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_glm 
 #>   -> data              :  448  rows  4  cols 
@@ -382,9 +375,8 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.01618118 , mean =  0.25 , max =  0.7445644  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.3032477 , mean =  1.5 , max =  1.983819  
-#>   A new explainer has been created!
-#> Warning: Unknown or uninitialised column: `pre`.
+#>   -> residuals         :  numerical, min =  -0.7445644 , mean =  -9.574016e-12 , max =  0.9314151  
+#>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_rf 
 #>   -> data              :  448  rows  4  cols 
@@ -396,9 +388,8 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0 , mean =  0.2506163 , max =  0.9258611  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.07413889 , mean =  1.499384 , max =  2  
-#>   A new explainer has been created!
-#> Warning: Unknown or uninitialised column: `pre`.
+#>   -> residuals         :  numerical, min =  -0.6328802 , mean =  -0.000616261 , max =  0.6161325  
+#>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_gbm 
 #>   -> data              :  448  rows  4  cols 
@@ -410,9 +401,8 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.0002722652 , mean =  0.2500301 , max =  0.9969552  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.003044844 , mean =  1.49997 , max =  1.999728  
-#>   A new explainer has been created!
-#> Warning: Unknown or uninitialised column: `pre`.
+#>   -> residuals         :  numerical, min =  -0.5118964 , mean =  -3.00916e-05 , max =  0.5362888  
+#>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_maxent 
 #>   -> data              :  448  rows  4  cols 
@@ -424,7 +414,7 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.06587215 , mean =  0.4404422 , max =  0.9522016  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.07163309 , mean =  1.309558 , max =  1.934128  
+#>   -> residuals         :  numerical, min =  -0.9522016 , mean =  -0.1904422 , max =  0.8095384  
 #>   A new explainer has been created!
 ```
 
@@ -593,14 +583,14 @@ lacerta_models <-
 #> generated.
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 3 resampling: uncor_glm
-#> ✔ 1 of 3 resampling: uncor_glm (257ms)
+#> ✔ 1 of 3 resampling: uncor_glm (240ms)
 #> i 2 of 3 tuning:     all_rf
 #> ! No improvement for 10 iterations; returning current results.
-#> ✔ 2 of 3 tuning:     all_rf (13s)
+#> ✔ 2 of 3 tuning:     all_rf (11.8s)
 #> i 3 of 3 tuning:     uncor_svm
 #> maximum number of iterations reached 0.004185637 -0.004098871
 #> ! No improvement for 10 iterations; returning current results.
-#> ✔ 3 of 3 tuning:     uncor_svm (14.1s)
+#> ✔ 3 of 3 tuning:     uncor_svm (12.8s)
 ```
 
 We can have a look at the performance of our models with:
@@ -654,7 +644,7 @@ We then use `spatial_initial_split` to do the split, using a
 
 set.seed(1005)
 lacerta_initial <- spatial_initial_split(lacerta_thin,
-  prop = 1 / 5, spatial_block_cv
+  prop_test = 1 / 5, spatial_block_cv
 )
 autoplot(lacerta_initial)
 ```
@@ -669,7 +659,7 @@ check_splits_balance(lacerta_initial, class)
 #> # A tibble: 1 × 4
 #>   presence_test background_test presence_train background_train
 #>           <int>           <int>          <int>            <int>
-#> 1            86             263             26               73
+#> 1            26              73             86              263
 ```
 
 And confirm that we have the data correctly formatted with:
@@ -711,11 +701,11 @@ check_splits_balance(lacerta_cv, class)
 #> # A tibble: 5 × 4
 #>   presence_assessment background_assessment presence_analysis
 #>                 <int>                 <int>             <int>
-#> 1                  69                   228                17
-#> 2                  67                   222                19
-#> 3                  62                   191                24
-#> 4                  71                   216                15
-#> 5                  75                   197                11
+#> 1                  17                    35                69
+#> 2                  19                    41                67
+#> 3                  24                    72                62
+#> 4                  15                    47                71
+#> 5                  11                    66                75
 #> # ℹ 1 more variable: background_analysis <int>
 ```
 
@@ -779,10 +769,10 @@ lacerta_models <-
 #> There were issues with some computations   A: x1
 #> There were issues with some computations   A: x2
 #> 
-#> ✔ 1 of 4 resampling: default_glm (408ms)
+#> ✔ 1 of 4 resampling: default_glm (394ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (2.6s)
+#> ✔ 2 of 4 tuning:     default_rf (2.5s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
@@ -793,9 +783,9 @@ lacerta_models <-
 #> There were issues with some computations   A: x4There were issues with some computations   A: x6   B: x1
 #> There were issues with some computations   A: x6   B: x1
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (8.7s)
+#> ✔ 3 of 4 tuning:     default_gbm (8.1s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (1.8s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.5s)
 
 autoplot(lacerta_models)
 ```

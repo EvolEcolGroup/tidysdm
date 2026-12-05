@@ -10,7 +10,7 @@ horses
 
 ## Format
 
-An `tibble` with 1,297 rows and 3 variables:
+A `tibble` with 788 rows and 3 variables:
 
 - latitude:
 

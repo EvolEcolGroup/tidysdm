@@ -695,11 +695,11 @@ check_splits_balance(lacerta_cv, class)
 #> # A tibble: 5 × 4
 #>   presence_assessment background_assessment presence_analysis
 #>                 <int>                 <int>             <int>
-#> 1                  91                   246                21
-#> 2                  91                   276                21
-#> 3                  73                   256                39
-#> 4                 102                   278                10
-#> 5                  91                   288                21
+#> 1                  21                    90                91
+#> 2                  21                    60                91
+#> 3                  39                    80                73
+#> 4                  10                    58               102
+#> 5                  21                    48                91
 #> # ℹ 1 more variable: background_analysis <int>
 ```
 
@@ -718,10 +718,10 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (400ms)
+#> ✔ 1 of 4 resampling: default_glm (353ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (2.1s)
+#> ✔ 2 of 4 tuning:     default_rf (1.9s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
@@ -730,9 +730,9 @@ lacerta_models <-
 #> There were issues with some computations   A: x5
 #> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (6.8s)
+#> ✔ 3 of 4 tuning:     default_gbm (5.5s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (1.8s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.5s)
 ```
 
 Note that `workflow_set` correctly detects that we have no tuning
@@ -1069,12 +1069,6 @@ would:
 bio05_prof <- lacerta_rec %>%
   step_profile(-bio05, profile = vars(bio05)) %>%
   prep(training = lacerta_thin)
-#> Warning: The `strings_as_factors` argument of `prep.recipe()` is deprecated as of
-#> recipes 1.3.0.
-#> ℹ Please use the `strings_as_factors` argument of `recipe()` instead.
-#> This warning is displayed once per session.
-#> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-#> generated.
 
 bio05_data <- bake(bio05_prof, new_data = NULL)
 
@@ -1158,19 +1152,19 @@ for (i_repeat in 1:3) {
 }
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (384ms)
+#> ✔ 1 of 2 resampling: default_glm (329ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (1.8s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.4s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (372ms)
+#> ✔ 1 of 2 resampling: default_glm (329ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (1.8s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.5s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (372ms)
+#> ✔ 1 of 2 resampling: default_glm (330ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (1.8s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.4s)
 ```
 
 Now we can create a `repeat_ensemble` from the list:

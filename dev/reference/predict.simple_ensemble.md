@@ -3,8 +3,10 @@
 Predict for a new dataset by using a simple ensemble. Predictions from
 individual models (i.e. workflows) are combined according to `fun`: if a
 weighted function is used (`weighted_mean` or `weighted_median`),
-weights are based on the metric used to tune models in the ensemble (see
-[`simple_ensemble`](https://evolecolgroup.github.io/tidysdm/dev/reference/simple_ensemble.md)).
+weights are based on the metric in `metric_thresh` when it is provided,
+or on the metric used to tune models in the ensemble (see
+[`simple_ensemble`](https://evolecolgroup.github.io/tidysdm/dev/reference/simple_ensemble.md))
+otherwise.
 
 ## Usage
 
@@ -46,18 +48,21 @@ predict(
   possible to combine multiple functions, except for "none". If it is
   set to "none", only the individual member predictions are returned
   (this automatically sets `member` to TRUE). Weights are based on the
-  metric used to tune models in the ensemble (see
-  [`simple_ensemble`](https://evolecolgroup.github.io/tidysdm/dev/reference/simple_ensemble.md));
-  the weights are proportional to the metric values (so, a model with a
-  metric that is 10% higher than another model will have a weight that
-  is 10% higher).
+  metric in `metric_thresh` when it is provided, or on the metric used
+  to tune models in the ensemble (see
+  [`simple_ensemble`](https://evolecolgroup.github.io/tidysdm/dev/reference/simple_ensemble.md))
+  otherwise; the weights are proportional to the metric values (so, a
+  model with a metric that is 10% higher than another model will have a
+  weight that is 10% higher).
 
 - metric_thresh:
 
   a vector of length 2 giving a metric and its threshold, which will be
   used to prune which models in the ensemble will be used for the
   prediction. The 'metrics' need to have been computed when the workflow
-  was tuned. Examples are c("accuracy",0.8) or c("boyce_cont",0.7)
+  was tuned. When a weighted function (`weighted_mean` or
+  `weighted_median`) is used, this metric is also used to compute the
+  weights. Examples are `c("accuracy", 0.8)` or `c("boyce_cont", 0.7)`.
 
 - class_thresh:
 

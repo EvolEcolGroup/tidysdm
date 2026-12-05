@@ -97,8 +97,9 @@ explain_tidysdm(
 
 - y:
 
-  numeric vector with outputs/scores. If provided, then it shall have
-  the same size as `data`
+  a factor with the response, with presences as the reference level (it
+  will be converted to 1 for presences and 0 for absences). If provided,
+  then it shall have the same size as `data`
 
 - predict_function:
 
@@ -174,9 +175,12 @@ Note that, if the response variable is passed directly, `y` should be a
 factor with presence as a reference level. To check that `y` is
 formatted correctly, use
 [`check_sdm_presence()`](https://evolecolgroup.github.io/tidysdm/dev/reference/check_sdm_presence.md).
-For this reason, `predict_function_target_column` uses by default the
-first column of the prediction output, which is assumed to be the
-presence class.
+The response is passed to DALEX as a numeric vector, with 1 for
+presences and 0 for absences (or background), as expected by the DALEX
+loss functions for classification (e.g. for computing variable
+importance). For this reason, `predict_function_target_column` uses by
+default the first column of the prediction output, which is assumed to
+be the presence class.
 
 ## Examples
 
@@ -191,17 +195,16 @@ lacerta_explainer <- explain_tidysdm(tidysdm::lacerta_ensemble)
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  predict_function 
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
-#>   -> model_info        :  package tidysdm , ver. 1.0.4.9007 , task classification (  default  ) 
+#>   -> model_info        :  package tidysdm , ver. 1.0.4.9008 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.02117606 , mean =  0.2977721 , max =  0.8709933  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.1290067 , mean =  1.452228 , max =  1.978824  
+#>   -> residuals         :  numerical, min =  -0.6238706 , mean =  -0.04777213 , max =  0.6884733  
 #>   A new explainer has been created!  
 # by workflow
 explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
   by_workflow = TRUE
 )
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_glm 
 #>   -> data              :  448  rows  4  cols 
@@ -213,9 +216,8 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.01618118 , mean =  0.25 , max =  0.7445644  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.3032477 , mean =  1.5 , max =  1.983819  
+#>   -> residuals         :  numerical, min =  -0.7445644 , mean =  -9.574016e-12 , max =  0.9314151  
 #>   A new explainer has been created!  
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_rf 
 #>   -> data              :  448  rows  4  cols 
@@ -227,9 +229,8 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0 , mean =  0.2506163 , max =  0.9258611  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.07413889 , mean =  1.499384 , max =  2  
+#>   -> residuals         :  numerical, min =  -0.6328802 , mean =  -0.000616261 , max =  0.6161325  
 #>   A new explainer has been created!  
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_gbm 
 #>   -> data              :  448  rows  4  cols 
@@ -241,9 +242,8 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.0002722652 , mean =  0.2500301 , max =  0.9969552  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.003044844 , mean =  1.49997 , max =  1.999728  
+#>   -> residuals         :  numerical, min =  -0.5118964 , mean =  -3.00916e-05 , max =  0.5362888  
 #>   A new explainer has been created!  
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_maxent 
 #>   -> data              :  448  rows  4  cols 
@@ -255,7 +255,7 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.06587215 , mean =  0.4404422 , max =  0.9522016  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  0.07163309 , mean =  1.309558 , max =  1.934128  
+#>   -> residuals         :  numerical, min =  -0.9522016 , mean =  -0.1904422 , max =  0.8095384  
 #>   A new explainer has been created!  
 # }
 ```

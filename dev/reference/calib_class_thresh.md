@@ -9,11 +9,11 @@ how predictions are combined. `calib_class_threshold` considers the four
 possible combining options available via the parameter `fun` in
 [predict.simple_ensemble](https://evolecolgroup.github.io/tidysdm/dev/reference/predict.simple_ensemble.md);
 note that the weighted functions `weighted_mean` and `weighted_median`
-use weights based on the metric used to tune the ensemble, and so they
-might make little sense if used in conjunction with a different metric.
-The updated simple ensemble contains information on the optimal
-thresholds for the given combination of `class_thresh`, `metric_thresh`
-and `fun`, and these will be used when predicting classes with
+use weights based on the metric in `metric_thresh` when it is provided,
+or on the metric used to tune the ensemble otherwise. The updated simple
+ensemble contains information on the optimal thresholds for the given
+combination of `class_thresh`, `metric_thresh` and `fun`, and these will
+be used when predicting classes with
 [predict.simple_ensemble](https://evolecolgroup.github.io/tidysdm/dev/reference/predict.simple_ensemble.md).
 
 ## Usage
@@ -85,15 +85,15 @@ collect_class_thresh(test_ens)
 #>  1 <chr [1]>    <NULL>        mean                  0.544
 #>  2 <chr [1]>    <NULL>        median                0.545
 #>  3 <chr [1]>    <NULL>        weighted_mean         0.557
-#>  4 <chr [1]>    <NULL>        weighted_median       0.447
+#>  4 <chr [1]>    <NULL>        weighted_median       0.545
 #>  5 <chr [1]>    <NULL>        mean                  0.544
 #>  6 <chr [1]>    <NULL>        median                0.451
 #>  7 <chr [1]>    <NULL>        weighted_mean         0.557
-#>  8 <chr [1]>    <NULL>        weighted_median       0.447
-#>  9 <chr [2]>    <NULL>        mean                  0.350
-#> 10 <chr [2]>    <NULL>        median                0.351
-#> 11 <chr [2]>    <NULL>        weighted_mean         0.349
-#> 12 <chr [2]>    <NULL>        weighted_median       0.310
+#>  8 <chr [1]>    <NULL>        weighted_median       0.451
+#>  9 <chr [2]>    <NULL>        mean                  0.347
+#> 10 <chr [2]>    <NULL>        median                0.350
+#> 11 <chr [2]>    <NULL>        weighted_mean         0.348
+#> 12 <chr [2]>    <NULL>        weighted_median       0.350
 # for a repeat ensemble
 rep_ens_calib <- calib_class_thresh(lacerta_rep_ens,
   class_thresh = "tss_max"
@@ -106,7 +106,7 @@ collect_class_thresh(rep_ens_calib)
 #> 1 <chr [1]>    <NULL>        mean                  0.335
 #> 2 <chr [1]>    <NULL>        median                0.335
 #> 3 <chr [1]>    <NULL>        weighted_mean         0.333
-#> 4 <chr [1]>    <NULL>        weighted_median       0.295
+#> 4 <chr [1]>    <NULL>        weighted_median       0.281
 #> 
 #> $rep_02
 #> # A tibble: 4 × 4
@@ -115,7 +115,7 @@ collect_class_thresh(rep_ens_calib)
 #> 1 <chr [1]>    <NULL>        mean                  0.364
 #> 2 <chr [1]>    <NULL>        median                0.364
 #> 3 <chr [1]>    <NULL>        weighted_mean         0.371
-#> 4 <chr [1]>    <NULL>        weighted_median       0.244
+#> 4 <chr [1]>    <NULL>        weighted_median       0.280
 #> 
 #> $rep_03
 #> # A tibble: 4 × 4
@@ -124,6 +124,6 @@ collect_class_thresh(rep_ens_calib)
 #> 1 <chr [1]>    <NULL>        mean                  0.304
 #> 2 <chr [1]>    <NULL>        median                0.304
 #> 3 <chr [1]>    <NULL>        weighted_mean         0.299
-#> 4 <chr [1]>    <NULL>        weighted_median       0.293
+#> 4 <chr [1]>    <NULL>        weighted_median       0.295
 #> 
 ```

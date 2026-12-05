@@ -114,7 +114,7 @@ first level to be the event)
 
 ## Details
 
-\#' @details Note that the time axis of the raster should be in
-`POSIXct` or `Date` format, or use \`tstep="years"'. See
+Note that the time axis of the raster should be in `POSIXct` or `Date`
+format, or use `tstep="years"`. See
 [`terra::time()`](https://rspatial.github.io/terra/reference/time.html)
 for details on how to set the time axis.

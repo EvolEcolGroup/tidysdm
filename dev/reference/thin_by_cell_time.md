@@ -32,13 +32,13 @@ thin_by_cell_time(
   A
   [`terra::SpatRaster`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
   or `stars` object that defined the grid with layers corresponding to
-  the time slices (times should be set as either POSIXlt or "years", see
+  the time slices (times should be set as either `POSIXct`, `Date` or
+  `"years"`, see
   [`terra::time()`](https://rspatial.github.io/terra/reference/time.html)
   for details), or a
   [`terra::SpatRasterDataset`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
   where the first dataset will be used (again, times for that dataset
-  should be set as either POSIXlt or "years")
-  [`terra::time()`](https://rspatial.github.io/terra/reference/time.html)
+  should be set as either `POSIXct`, `Date` or `"years"`).
 
 - coords:
 

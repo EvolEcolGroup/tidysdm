@@ -4,7 +4,8 @@ This function returns the threshold to turn probabilities into binary
 classes whilst optimising a given metric. Currently available for
 [`tss_max`](https://evolecolgroup.github.io/tidysdm/dev/reference/tss_max.md),
 [`kap_max`](https://evolecolgroup.github.io/tidysdm/dev/reference/kap_max.md)
-and `sensitivity` (for which a target sensitivity is required).
+and `sensitivity` (for which a target sensitivity is required; the
+highest threshold that achieves at least that sensitivity is returned).
 
 ## Usage
 
@@ -52,5 +53,5 @@ optim_thresh(two_class_example$truth, two_class_example$Class1,
 optim_thresh(two_class_example$truth, two_class_example$Class1,
   metric = c("sens", 0.9)
 )
-#> [1] 0.3710924
+#> [1] 0.3619922
 ```

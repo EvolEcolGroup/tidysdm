@@ -8,7 +8,13 @@ used to generate the initial split.
 ## Usage
 
 ``` r
-spatial_initial_split(data, prop, strategy, ...)
+spatial_initial_split(
+  data,
+  prop_test,
+  strategy,
+  ...,
+  prop = lifecycle::deprecated()
+)
 ```
 
 ## Arguments
@@ -17,13 +23,17 @@ spatial_initial_split(data, prop, strategy, ...)
 
   A dataset (data.frame or tibble)
 
-- prop:
+- prop_test:
 
-  The proportion of data to be retained for modelling/analysis. This
+  The (approximate) proportion of data to be used for testing (note that
+  this differs from
+  [`rsample::initial_split()`](https://rsample.tidymodels.org/reference/initial_split.html),
+  where `prop` is the proportion of data used for training). This
   parameter is used to define the appropriate number of partitions for
-  the selected `strategy`. For example, if `prop = 0.2`, then 5
+  the selected `strategy`. For example, if `prop_test = 0.2`, then 5
   partitions will be created and one of these will be used as the
-  testing set. Set to NULL for leave-one-out crossvalidation.
+  testing set (leaving 80% of the data for training). Set to `NULL` for
+  leave-one-out crossvalidation.
 
 - strategy:
 
@@ -37,7 +47,11 @@ spatial_initial_split(data, prop, strategy, ...)
 - ...:
 
   parameters to be passed to the `strategy` function (with the exception
-  of `v` which is calculated internally based on `prop`)
+  of `v` which is calculated internally based on `prop_test`)
+
+- prop:
+
+  Deprecated; use `prop_test` instead.
 
 ## Value
 
@@ -52,7 +66,7 @@ functions to extract the data in each split.
 ``` r
 set.seed(123)
 block_initial <- spatial_initial_split(boston_canopy,
-  prop = 1 / 5, strategy = spatial_block_cv
+  prop_test = 1 / 5, strategy = spatial_block_cv
 )
 testing(block_initial)
 #> Simple feature collection with 153 features and 18 fields
@@ -108,8 +122,8 @@ training(block_initial)
 #> #   mean_heat_index <dbl>, geometry <MULTIPOLYGON [US_survey_foot]>
 
 # the strategy can also be given by name, e.g. from a configuration file
-cfg <- list(prop = 1 / 5, strategy = "spatial_block_cv")
+cfg <- list(prop_test = 1 / 5, strategy = "spatial_block_cv")
 block_initial <- spatial_initial_split(boston_canopy,
-  prop = cfg$prop, strategy = cfg$strategy
+  prop_test = cfg$prop_test, strategy = cfg$strategy
 )
 ```

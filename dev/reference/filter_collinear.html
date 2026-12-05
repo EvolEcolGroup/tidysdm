@@ -31,7 +31,7 @@ considered."><meta property="og:image" content="https://evolecolgroup.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9007</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -224,6 +224,16 @@ and not too large, see the help page of <code><a href="https://rspatial.github.i
 threshold (when <code>names = TRUE</code>), otherwise a vector of indices. Note
 that the indices are only for numeric variables (i.e. if factors are
 present, the indices do not take them into account).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For <code>method = "cor_caret"</code>, note that <code>tidysdm</code> fixes a bug in
+<code>caret::findCorrelation()</code> (<code>exact = TRUE</code>): when comparing a correlated
+pair of variables <code>i</code> and <code>j</code>, <code>caret</code> compared the mean absolute
+correlation of row <code>i</code> against all rows except <code>j</code> (<code>x[-j, ]</code>) rather than
+against row <code>j</code> (<code>x[j, ]</code>). Because <code>tidysdm</code> compares row <code>i</code> directly
+against row <code>j</code>, the retained subset can occasionally differ from
+<code>caret::findCorrelation()</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

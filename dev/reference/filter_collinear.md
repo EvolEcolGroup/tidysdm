@@ -169,6 +169,16 @@ A vector of names of columns that are below the correlation threshold
 indices are only for numeric variables (i.e. if factors are present, the
 indices do not take them into account).
 
+## Details
+
+For `method = "cor_caret"`, note that `tidysdm` fixes a bug in
+`caret::findCorrelation()` (`exact = TRUE`): when comparing a correlated
+pair of variables `i` and `j`, `caret` compared the mean absolute
+correlation of row `i` against all rows except `j` (`x[-j, ]`) rather
+than against row `j` (`x[j, ]`). Because `tidysdm` compares row `i`
+directly against row `j`, the retained subset can occasionally differ
+from `caret::findCorrelation()`.
+
 ## References
 
 Naimi, B., Hamm, N.A.S., Groen, T.A., Skidmore, A.K., and Toxopeus, A.G.

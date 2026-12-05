@@ -18,6 +18,7 @@ plot_pres_vs_bg(.data, .col)
   [`tibble::tibble`](https://tibble.tidyverse.org/reference/tibble.html),
   or [`sf::st_sf`](https://r-spatial.github.io/sf/reference/sf.html))
   with values for the bioclimate variables for presences and background
+  (only numeric variables are plotted)
 
 - .col:
 

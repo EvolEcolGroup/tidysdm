@@ -17,7 +17,8 @@ dist_pres_vs_bg(.data, .col)
 - .data:
 
   a `data.frame` (or derived object, such as `tibble`, or `sf`) with
-  values for the bioclimate variables for presences and background
+  values for the bioclimate variables for presences and background (only
+  numeric variables are used)
 
 - .col:
 

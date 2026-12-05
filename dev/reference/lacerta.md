@@ -11,7 +11,7 @@ lacerta
 
 ## Format
 
-An `tibble` with 1,297 rows and 3 variables:
+A `tibble` with 1,268 rows and 3 variables:
 
 - ID:
 

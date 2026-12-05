@@ -1,7 +1,8 @@
 # Create a formula for gam
 
 This function takes the formula from a recipe, and turns numeric
-predictors into smooths with a given k. This formula can be passed to a
+predictors into smooths with a given k (other predictors, such as
+factors, are included as linear terms). This formula can be passed to a
 workflow or workflow set when fitting a gam.
 
 ## Usage

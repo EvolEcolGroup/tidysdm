@@ -7,8 +7,8 @@ pruned, which is defined by metric_thresh, and how predictions are
 combined. calib_class_threshold considers the four possible combining
 options available via the parameter fun in predict.simple_ensemble; note
 that the weighted functions weighted_mean and weighted_median use weights
-based on the metric used to tune the ensemble, and so they might make little
-sense if used in conjunction with a different metric. The updated simple
+based on the metric in metric_thresh when it is provided, or on the metric
+used to tune the ensemble otherwise. The updated simple
 ensemble contains information on the optimal thresholds for the given
 combination of class_thresh, metric_thresh and fun, and these will be
 used when predicting classes with predict.simple_ensemble."><meta property="og:description" content="Calibrate the probability thresholds that convert probabilities into classes
@@ -19,8 +19,8 @@ pruned, which is defined by metric_thresh, and how predictions are
 combined. calib_class_threshold considers the four possible combining
 options available via the parameter fun in predict.simple_ensemble; note
 that the weighted functions weighted_mean and weighted_median use weights
-based on the metric used to tune the ensemble, and so they might make little
-sense if used in conjunction with a different metric. The updated simple
+based on the metric in metric_thresh when it is provided, or on the metric
+used to tune the ensemble otherwise. The updated simple
 ensemble contains information on the optimal thresholds for the given
 combination of class_thresh, metric_thresh and fun, and these will be
 used when predicting classes with predict.simple_ensemble."><meta property="og:image" content="https://evolecolgroup.github.io/tidysdm/logo.png"><meta name="robots" content="noindex"></head><body>
@@ -31,7 +31,7 @@ used when predicting classes with predict.simple_ensemble."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9007</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,8 +72,8 @@ pruned, which is defined by <code>metric_thresh</code>, and how predictions are
 combined. <code>calib_class_threshold</code> considers the four possible combining
 options available via the parameter <code>fun</code> in <a href="predict.simple_ensemble.html">predict.simple_ensemble</a>; note
 that the weighted functions <code>weighted_mean</code> and <code>weighted_median</code> use weights
-based on the metric used to tune the ensemble, and so they might make little
-sense if used in conjunction with a different metric. The updated simple
+based on the metric in <code>metric_thresh</code> when it is provided, or on the metric
+used to tune the ensemble otherwise. The updated simple
 ensemble contains information on the optimal thresholds for the given
 combination of <code>class_thresh</code>, <code>metric_thresh</code> and <code>fun</code>, and these will be
 used when predicting classes with <a href="predict.simple_ensemble.html">predict.simple_ensemble</a>.</p>
@@ -142,15 +142,15 @@ prediction. Examples are c("accuracy",0.8) or c("boyce_cont",0.7).</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        mean                  0.544</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        median                0.545</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_mean         0.557</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.447</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.545</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        mean                  0.544</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        median                0.451</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_mean         0.557</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.447</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        mean                  0.350</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        median                0.351</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_mean         0.349</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.451</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        mean                  0.347</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        median                0.350</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_mean         0.348</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> <span style="color: #949494;">&lt;chr [2]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.350</span>
 <span class="r-in"><span><span class="co"># for a repeat ensemble</span></span></span>
 <span class="r-in"><span><span class="va">rep_ens_calib</span> <span class="op">&lt;-</span> <span class="fu">calib_class_thresh</span><span class="op">(</span><span class="va">lacerta_rep_ens</span>,</span></span>
 <span class="r-in"><span>  class_thresh <span class="op">=</span> <span class="st">"tss_max"</span></span></span>
@@ -163,7 +163,7 @@ prediction. Examples are c("accuracy",0.8) or c("boyce_cont",0.7).</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        mean                  0.335</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        median                0.335</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_mean         0.333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.295</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.281</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $rep_02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 4</span></span>
@@ -172,7 +172,7 @@ prediction. Examples are c("accuracy",0.8) or c("boyce_cont",0.7).</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        mean                  0.364</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        median                0.364</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_mean         0.371</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.244</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.280</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $rep_03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 4</span></span>
@@ -181,7 +181,7 @@ prediction. Examples are c("accuracy",0.8) or c("boyce_cont",0.7).</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        mean                  0.304</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        median                0.304</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_mean         0.299</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.293</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> <span style="color: #949494;">&lt;chr [1]&gt;</span>    <span style="color: #949494;">&lt;NULL&gt;</span>        weighted_median       0.295</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

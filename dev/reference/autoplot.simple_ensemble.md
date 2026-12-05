@@ -27,8 +27,9 @@ autoplot(
 - rank_metric:
 
   A character string for which metric should be used to rank the
-  results. If none is given, the first metric in the metric set is used
-  (after filtering by the `metric` option).
+  results. If none is given, the metric used to create the
+  [`simple_ensemble`](https://evolecolgroup.github.io/tidysdm/dev/reference/simple_ensemble.md)
+  is used.
 
 - metric:
 
@@ -64,7 +65,7 @@ first (if any was provided; otherwise the metric used to create the
 will be used).
 
 If multiple resamples are used, confidence bounds are shown for each
-result (95% confidence, by default).
+result (90% confidence, by default).
 
 ## Examples
 

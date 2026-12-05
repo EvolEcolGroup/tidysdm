@@ -99,7 +99,7 @@ same as the number of groups.
 
 ## Details
 
-*sensitivity*+*specificity* +1
+*sensitivity* + *specificity* - 1
 
 This function calibrates the probability threshold to classify presences
 to maximise the TSS.

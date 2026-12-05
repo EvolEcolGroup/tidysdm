@@ -13,7 +13,7 @@ create explanations of the model."><meta property="og:image" content="https://ev
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9007</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,8 +143,9 @@ the <code>y</code> argument). NOTE: If the target variable is present in the
 
 
 <dt id="arg-y">y<a class="anchor" aria-label="anchor" href="#arg-y"></a></dt>
-<dd><p>numeric vector with outputs/scores. If provided, then it shall have
-the same size as <code>data</code></p></dd>
+<dd><p>a factor with the response, with presences as the reference level
+(it will be converted to 1 for presences and 0 for absences). If provided,
+then it shall have the same size as <code>data</code></p></dd>
 
 
 <dt id="arg-predict-function">predict_function<a class="anchor" aria-label="anchor" href="#arg-predict-function"></a></dt>
@@ -221,7 +222,10 @@ model, should be returned instead of a single explainer for the ensemble</p></dd
     <p>By default, the response variable is extracted form the ensemble object. Note
 that, if the response variable is passed directly, <code>y</code> should be a factor
 with presence as a reference level. To check that <code>y</code> is formatted correctly,
-use <code><a href="check_sdm_presence.html">check_sdm_presence()</a></code>. For this reason, <code>predict_function_target_column</code>
+use <code><a href="check_sdm_presence.html">check_sdm_presence()</a></code>. The response is passed to DALEX as a numeric
+vector, with 1 for presences and 0 for absences (or background), as expected
+by the DALEX loss functions for classification (e.g. for computing variable
+importance). For this reason, <code>predict_function_target_column</code>
 uses by default the first column of the prediction output, which is assumed
 to be the presence class.</p>
     </div>
@@ -238,17 +242,16 @@ to be the presence class.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; target variable   :  448  values </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; predict function  :  predict_function </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; predicted values  :  Predict function column set to:  1 ( <span style="color: #00BB00;"> OK </span> )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model_info        :  package tidysdm , ver. 1.0.4.9007 , task classification ( <span style="color: #BBBB00;"> default </span> ) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model_info        :  package tidysdm , ver. 1.0.4.9008 , task classification ( <span style="color: #BBBB00;"> default </span> ) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model_info        :  type set to  classification </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; predicted values  :  numerical, min =  0.02117606 , mean =  0.2977721 , max =  0.8709933  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residual function :  difference between y and yhat ( <span style="color: #BBBB00;"> default </span> )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  0.1290067 , mean =  1.452228 , max =  1.978824  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  -0.6238706 , mean =  -0.04777213 , max =  0.6884733  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #00BB00;"> A new explainer has been created! </span> </span>
 <span class="r-in"><span><span class="co"># by workflow</span></span></span>
 <span class="r-in"><span><span class="va">explainer_list</span> <span class="op">&lt;-</span> <span class="fu">explain_tidysdm</span><span class="op">(</span><span class="fu">tidysdm</span><span class="fu">::</span><span class="va"><a href="lacerta_ensemble.html">lacerta_ensemble</a></span>,</span></span>
 <span class="r-in"><span>  by_workflow <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Unknown or uninitialised column: `pre`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparation of a new explainer is initiated</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model label       :  default_glm </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; data              :  448  rows  4  cols </span>
@@ -260,9 +263,8 @@ to be the presence class.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model_info        :  type set to  classification </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; predicted values  :  numerical, min =  0.01618118 , mean =  0.25 , max =  0.7445644  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residual function :  difference between y and yhat ( <span style="color: #BBBB00;"> default </span> )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  0.3032477 , mean =  1.5 , max =  1.983819  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  -0.7445644 , mean =  -9.574016e-12 , max =  0.9314151  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #00BB00;"> A new explainer has been created! </span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Unknown or uninitialised column: `pre`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparation of a new explainer is initiated</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model label       :  default_rf </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; data              :  448  rows  4  cols </span>
@@ -274,9 +276,8 @@ to be the presence class.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model_info        :  type set to  classification </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; predicted values  :  numerical, min =  0 , mean =  0.2506163 , max =  0.9258611  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residual function :  difference between y and yhat ( <span style="color: #BBBB00;"> default </span> )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  0.07413889 , mean =  1.499384 , max =  2  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  -0.6328802 , mean =  -0.000616261 , max =  0.6161325  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #00BB00;"> A new explainer has been created! </span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Unknown or uninitialised column: `pre`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparation of a new explainer is initiated</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model label       :  default_gbm </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; data              :  448  rows  4  cols </span>
@@ -288,9 +289,8 @@ to be the presence class.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model_info        :  type set to  classification </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; predicted values  :  numerical, min =  0.0002722652 , mean =  0.2500301 , max =  0.9969552  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residual function :  difference between y and yhat ( <span style="color: #BBBB00;"> default </span> )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  0.003044844 , mean =  1.49997 , max =  1.999728  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  -0.5118964 , mean =  -3.00916e-05 , max =  0.5362888  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #00BB00;"> A new explainer has been created! </span> </span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Unknown or uninitialised column: `pre`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Preparation of a new explainer is initiated</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model label       :  default_maxent </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; data              :  448  rows  4  cols </span>
@@ -302,7 +302,7 @@ to be the presence class.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; model_info        :  type set to  classification </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; predicted values  :  numerical, min =  0.06587215 , mean =  0.4404422 , max =  0.9522016  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residual function :  difference between y and yhat ( <span style="color: #BBBB00;"> default </span> )</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  0.07163309 , mean =  1.309558 , max =  1.934128  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   -&gt; residuals         :  numerical, min =  -0.9522016 , mean =  -0.1904422 , max =  0.8095384  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #00BB00;"> A new explainer has been created! </span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

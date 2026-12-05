@@ -12,8 +12,8 @@ that are in multiple buffers are not oversampled. This is also referred to as
 &quot;thickening&quot;.
 'bias': background points are sampled according to a surface representing
 the biased sampling effort. Note that the surface for each time step is
-normalised to sum to 1;use n_per_time_step to affect sampling effort within
-each time step.
+normalised to sum to 1; use n_per_time_step to affect sampling effort
+within each time step.
 
 "><meta property="og:description" content="This function samples background points from a raster given a set of
 presences. The locations returned as the center points of the sampled cells,
@@ -28,8 +28,8 @@ that are in multiple buffers are not oversampled. This is also referred to as
 &quot;thickening&quot;.
 'bias': background points are sampled according to a surface representing
 the biased sampling effort. Note that the surface for each time step is
-normalised to sum to 1;use n_per_time_step to affect sampling effort within
-each time step.
+normalised to sum to 1; use n_per_time_step to affect sampling effort
+within each time step.
 
 "><meta property="og:image" content="https://evolecolgroup.github.io/tidysdm/logo.png"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -39,7 +39,7 @@ each time step.
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9007</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,8 +84,8 @@ that are in multiple buffers are not oversampled. This is also referred to as
 "thickening".</p></li>
 <li><p>'bias': background points are sampled according to a surface representing
 the biased sampling effort. Note that the surface for each time step is
-normalised to sum to 1;use <code>n_per_time_step</code> to affect sampling effort within
-each time step.</p></li>
+normalised to sum to 1; use <code>n_per_time_step</code> to affect sampling effort
+within each time step.</p></li>
 </ul></div>
 
     <div class="section level2">
@@ -160,7 +160,7 @@ tibble</p></dd>
 
 <dt id="arg-time-buffer">time_buffer<a class="anchor" aria-label="anchor" href="#arg-time-buffer"></a></dt>
 <dd><p>the buffer on the time axis around presences that defines
-their effect when sampling background with method 'max_dist'. If set to
+their effect when sampling background with method 'dist_max'. If set to
 zero, presences have an effect only on the time step to which they are
 assigned in <code>raster</code>; if a positive value, it defines the number of days
 before and after the date provided in the <code>time</code> column for which the
@@ -178,7 +178,7 @@ presence level is set as the reference (to match the expectations in the
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Note that the time axis of the raster should be in <code>POSIXct</code> or
-<code>Date</code> format, or use `tstep="years"'. See <code><a href="https://rspatial.github.io/terra/reference/time.html" class="external-link">terra::time()</a></code> for details on
+<code>Date</code> format, or use <code>tstep="years"</code>. See <code><a href="https://rspatial.github.io/terra/reference/time.html" class="external-link">terra::time()</a></code> for details on
 how to set the time axis.</p>
     </div>
 

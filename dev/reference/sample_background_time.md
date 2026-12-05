@@ -18,7 +18,7 @@ The following methods are implemented:
 
 - 'bias': background points are sampled according to a surface
   representing the biased sampling effort. Note that the surface for
-  each time step is normalised to sum to 1;use `n_per_time_step` to
+  each time step is normalised to sum to 1; use `n_per_time_step` to
   affect sampling effort within each time step.
 
 ## Usage
@@ -94,7 +94,7 @@ sample_background_time(
 - time_buffer:
 
   the buffer on the time axis around presences that defines their effect
-  when sampling background with method 'max_dist'. If set to zero,
+  when sampling background with method 'dist_max'. If set to zero,
   presences have an effect only on the time step to which they are
   assigned in `raster`; if a positive value, it defines the number of
   days before and after the date provided in the `time` column for which
@@ -113,6 +113,6 @@ first level to be the event)
 ## Details
 
 Note that the time axis of the raster should be in `POSIXct` or `Date`
-format, or use \`tstep="years"'. See
+format, or use `tstep="years"`. See
 [`terra::time()`](https://rspatial.github.io/terra/reference/time.html)
 for details on how to set the time axis.

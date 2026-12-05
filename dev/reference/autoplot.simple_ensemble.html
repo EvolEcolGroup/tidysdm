@@ -9,7 +9,7 @@ ranked using a metric."><meta property="og:image" content="https://evolecolgroup
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9007</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,8 +68,8 @@ ranked using a metric.</p>
 
 <dt id="arg-rank-metric">rank_metric<a class="anchor" aria-label="anchor" href="#arg-rank-metric"></a></dt>
 <dd><p>A character string for which metric should be used to rank
-the results. If none is given, the first metric in the metric set is used
-(after filtering by the <code>metric</code> option).</p></dd>
+the results. If none is given, the metric used to create the
+<code><a href="simple_ensemble.html">simple_ensemble</a></code> is used.</p></dd>
 
 
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
@@ -103,7 +103,7 @@ will be facets for each metric, with the <code>rank_metric</code> first (if any 
 provided; otherwise the metric used to create the <code><a href="simple_ensemble.html">simple_ensemble</a></code> will
 be used).</p>
 <p>If multiple resamples are used, confidence bounds are shown for each result
-(95% confidence, by default).</p>
+(90% confidence, by default).</p>
     </div>
 
     <div class="section level2">

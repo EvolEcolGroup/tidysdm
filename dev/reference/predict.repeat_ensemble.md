@@ -3,8 +3,10 @@
 Predict for a new dataset by using a repeat ensemble. Predictions from
 individual models are combined according to `fun`: if a weighted
 function is used (`weighted_mean` or `weighted_median`), weights are
-based on the metric used to tune models in the ensemble (see
-[`repeat_ensemble`](https://evolecolgroup.github.io/tidysdm/dev/reference/repeat_ensemble.md)).
+based on the metric in `metric_thresh` when it is provided, or on the
+metric used to tune models in the ensemble (see
+[`repeat_ensemble`](https://evolecolgroup.github.io/tidysdm/dev/reference/repeat_ensemble.md))
+otherwise.
 
 ## Usage
 
@@ -48,16 +50,18 @@ predict(
 
   the function to use to combine class predictions across repeats. It
   can be "majority" (the class with the highest proportion across
-  repeats is predicted) or "prop" (the proportion of the "presence"
-  class across repeats is returned). This argument is only used if
-  `type` is "class".
+  repeats is predicted) or "prop" (the proportion of the presence class,
+  i.e. the first level of the response, across repeats is returned).
+  This argument is only used if `type` is "class".
 
 - metric_thresh:
 
   a vector of length 2 giving a metric and its threshold, which will be
   used to prune which models in the ensemble will be used for the
   prediction. The 'metrics' need to have been computed when the workflow
-  was tuned. Examples are c("accuracy",0.8) or c("boyce_cont",0.7)
+  was tuned. When a weighted function (`weighted_mean` or
+  `weighted_median`) is used, this metric is also used to compute the
+  weights. Examples are `c("accuracy", 0.8)` or `c("boyce_cont", 0.7)`.
 
 - class_thresh:
 

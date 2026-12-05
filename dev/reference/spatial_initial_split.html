@@ -13,7 +13,7 @@ initial split."><meta property="og:image" content="https://evolecolgroup.github.
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9007</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,13 @@ initial split.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">spatial_initial_split</span><span class="op">(</span><span class="va">data</span>, <span class="va">prop</span>, <span class="va">strategy</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">spatial_initial_split</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">prop_test</span>,</span>
+<span>  <span class="va">strategy</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  prop <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -65,12 +71,14 @@ initial split.</p>
 <dd><p>A dataset (data.frame or tibble)</p></dd>
 
 
-<dt id="arg-prop">prop<a class="anchor" aria-label="anchor" href="#arg-prop"></a></dt>
-<dd><p>The proportion of data to be retained for modelling/analysis.
-This parameter is used to define the appropriate number of partitions for
-the selected <code>strategy</code>. For example, if <code>prop = 0.2</code>, then 5 partitions
-will be created and one of these will be used as the testing set. Set to
-NULL for leave-one-out crossvalidation.</p></dd>
+<dt id="arg-prop-test">prop_test<a class="anchor" aria-label="anchor" href="#arg-prop-test"></a></dt>
+<dd><p>The (approximate) proportion of data to be used for testing
+(note that this differs from <code><a href="https://rsample.tidymodels.org/reference/initial_split.html" class="external-link">rsample::initial_split()</a></code>, where <code>prop</code> is
+the proportion of data used for training). This parameter is used to
+define the appropriate number of partitions for the selected <code>strategy</code>.
+For example, if <code>prop_test = 0.2</code>, then 5 partitions will be created and
+one of these will be used as the testing set (leaving 80% of the data for
+training). Set to <code>NULL</code> for leave-one-out crossvalidation.</p></dd>
 
 
 <dt id="arg-strategy">strategy<a class="anchor" aria-label="anchor" href="#arg-strategy"></a></dt>
@@ -83,7 +91,11 @@ a configuration file.</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>parameters to be passed to the <code>strategy</code> function (with the
-exception of <code>v</code> which is calculated internally based on <code>prop</code>)</p></dd>
+exception of <code>v</code> which is calculated internally based on <code>prop_test</code>)</p></dd>
+
+
+<dt id="arg-prop">prop<a class="anchor" aria-label="anchor" href="#arg-prop"></a></dt>
+<dd><p>Deprecated; use <code>prop_test</code> instead.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -96,7 +108,7 @@ exception of <code>v</code> which is calculated internally based on <code>prop</
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">block_initial</span> <span class="op">&lt;-</span> <span class="fu">spatial_initial_split</span><span class="op">(</span><span class="va">boston_canopy</span>,</span></span>
-<span class="r-in"><span>  prop <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">5</span>, strategy <span class="op">=</span> <span class="va">spatial_block_cv</span></span></span>
+<span class="r-in"><span>  prop_test <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">5</span>, strategy <span class="op">=</span> <span class="va">spatial_block_cv</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">testing</span><span class="op">(</span><span class="va">block_initial</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Simple feature collection with 153 features and 18 fields</span>
@@ -152,9 +164,9 @@ exception of <code>v</code> which is calculated internally based on <code>prop</
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   mean_heat_index &lt;dbl&gt;, geometry &lt;MULTIPOLYGON [US_survey_foot]&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the strategy can also be given by name, e.g. from a configuration file</span></span></span>
-<span class="r-in"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">5</span>, strategy <span class="op">=</span> <span class="st">"spatial_block_cv"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>prop_test <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">5</span>, strategy <span class="op">=</span> <span class="st">"spatial_block_cv"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">block_initial</span> <span class="op">&lt;-</span> <span class="fu">spatial_initial_split</span><span class="op">(</span><span class="va">boston_canopy</span>,</span></span>
-<span class="r-in"><span>  prop <span class="op">=</span> <span class="va">cfg</span><span class="op">$</span><span class="va">prop</span>, strategy <span class="op">=</span> <span class="va">cfg</span><span class="op">$</span><span class="va">strategy</span></span></span>
+<span class="r-in"><span>  prop_test <span class="op">=</span> <span class="va">cfg</span><span class="op">$</span><span class="va">prop_test</span>, strategy <span class="op">=</span> <span class="va">cfg</span><span class="op">$</span><span class="va">strategy</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
