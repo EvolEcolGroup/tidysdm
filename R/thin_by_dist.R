@@ -48,8 +48,8 @@ thin_by_dist <- function(data,
     data <- sf::st_transform(data, 4326)
   }
 
-  # Build sparse spatial neighbour list via spatial index (O(N log N + E))
-  # instead of allocating a dense N x N distance matrix
+  # Build a sparse neighbour list (grid binning for planar points, spatial
+  # index otherwise) instead of allocating a dense N x N distance matrix
   nb <- sparse_dist_neighbors(data, dist_min = dist_min)
   points_to_keep <- thin_sparse_graph(nb)
 
@@ -75,57 +75,165 @@ sparse_dist_neighbors <- function(data,
     return(vector("list", n))
   }
 
-  # Spatial index query (returns pairs with dist <= dist_min)
-  nb <- unclass(sf::st_is_within_distance(data, dist = dist_min))
-  # Remove self-loops and, if temporal thinning, filter by < interval_min first
-  if (!is.null(time_in_days)) {
-    for (i in seq_len(n)) {
-      v <- nb[[i]]
-      if (length(v) > 0L) {
-        v <- v[v != i]
-        if (length(v) > 0L) {
-          dt <- abs(time_in_days[v] - time_in_days[i])
-          v <- v[!is.na(dt) & dt < interval_min]
-        }
-        nb[[i]] <- v
-      }
-    }
+  geom <- sf::st_geometry(data)
+  # Points with planar coordinates (projected or missing crs) are paired on a
+  # grid in O(N + E); other data (lonlat, non-point geometries, or a dist_min
+  # with units) go through the sf spatial index
+  planar_points <- !isTRUE(sf::st_is_longlat(geom)) &&
+    !inherits(dist_min, "units") &&
+    all(sf::st_geometry_type(geom) == "POINT") &&
+    !any(sf::st_is_empty(geom))
+  pairs <- if (planar_points) {
+    planar_pairs_within(sf::st_coordinates(geom), dist_min = dist_min)
   } else {
-    for (i in seq_len(n)) {
-      v <- nb[[i]]
-      if (length(v) > 0L) {
-        nb[[i]] <- v[v != i]
-      }
-    }
+    sf_pairs_within(geom, dist_min = dist_min)
+  }
+  ei <- pairs$i
+  ej <- pairs$j
+
+  # For temporal thinning, keep only pairs closer than interval_min in time
+  if (!is.null(time_in_days)) {
+    dt <- abs(time_in_days[ei] - time_in_days[ej])
+    close_in_time <- !is.na(dt) & dt < interval_min
+    ei <- ei[close_in_time]
+    ej <- ej[close_in_time]
   }
 
-  # Enforce strict `< dist_min` on the sparse edge set E << N^2
-  edge_i <- rep.int(seq_len(n), lengths(nb))
-  edge_j <- unlist(nb, use.names = FALSE)
-  upper <- edge_j > edge_i
-  if (any(upper)) {
-    ei <- edge_i[upper]
-    ej <- edge_j[upper]
-    d_ij <- sf::st_distance(data[ei, ], data[ej, ], by_element = TRUE)
+  # Symmetric adjacency list, one (possibly empty) element per point
+  nb <- vector("list", n)
+  if (length(ei) > 0L) {
+    nb <- unname(split(c(ej, ei), factor(c(ei, ej), levels = seq_len(n))))
+  }
+  nb
+}
+
+# Pairs of points (i < j) strictly closer than dist_min, using the sf spatial
+# index; distances follow sf::st_distance() (great circle with s2 for lonlat)
+sf_pairs_within <- function(geom, dist_min) {
+  # Spatial index query (returns pairs with dist <= dist_min, both directions)
+  nb <- unclass(sf::st_is_within_distance(geom, dist = dist_min))
+  ei <- rep.int(seq_along(nb), lengths(nb))
+  ej <- unlist(nb, use.names = FALSE)
+  # keep each unordered pair once (this also drops self-pairs)
+  upper <- ej > ei
+  ei <- ei[upper]
+  ej <- ej[upper]
+  if (length(ei) == 0L) {
+    return(list(i = ei, j = ej))
+  }
+
+  # Enforce the strict `< dist_min` of the original algorithm. For lonlat
+  # points with s2, a haversine distance on the same sphere as s2 agrees with
+  # sf::st_distance() to ~1e-14 (relative), so only pairs within 1e-9 of
+  # dist_min need the (slower) exact sf::st_distance()
+  use_haversine <- isTRUE(sf::st_is_longlat(geom)) && sf::sf_use_s2() &&
+    !inherits(dist_min, "units") && dist_min < 5e6 &&
+    all(sf::st_geometry_type(geom) == "POINT")
+  if (use_haversine) {
+    xy <- sf::st_coordinates(geom)
+    d_ij <- haversine_dist(
+      xy[ei, 1L], xy[ei, 2L], xy[ej, 1L], xy[ej, 2L]
+    )
+    keep <- d_ij < dist_min
+    near <- abs(d_ij - dist_min) <= 1e-9 * dist_min
+    if (any(near)) {
+      d_near <- sf::st_distance(geom[ei[near]], geom[ej[near]],
+        by_element = TRUE
+      )
+      keep[near] <- !is.na(d_near) & as.numeric(d_near) < dist_min
+    }
+  } else {
+    d_ij <- sf::st_distance(geom[ei], geom[ej], by_element = TRUE)
     d_thresh <- dist_min
     if (inherits(d_ij, "units")) {
       units(d_thresh) <- units(d_ij)
     }
-    bad <- is.na(d_ij) | d_ij >= d_thresh
-    if (any(bad)) {
-      keep_e <- !bad
-      ei_k <- ei[keep_e]
-      ej_k <- ej[keep_e]
-      nb <- vector("list", n)
-      if (length(ei_k) > 0L) {
-        all_from <- c(ei_k, ej_k)
-        all_to <- c(ej_k, ei_k)
-        sp <- split(all_to, all_from)
-        nb[as.integer(names(sp))] <- unname(sp)
-      }
-    }
+    keep <- !is.na(d_ij) & d_ij < d_thresh
   }
-  nb
+  list(i = ei[keep], j = ej[keep])
+}
+
+# Great circle distance (in metres) on the sphere used by s2 and sf
+haversine_dist <- function(lon1, lat1, lon2, lat2, radius = 6371010) {
+  to_rad <- pi / 180
+  h <- sin((lat2 - lat1) * to_rad / 2)^2 +
+    cos(lat1 * to_rad) * cos(lat2 * to_rad) * sin((lon2 - lon1) * to_rad / 2)^2
+  2 * radius * asin(pmin(1, sqrt(h)))
+}
+
+# Pairs of planar points (i < j) strictly closer than dist_min (Euclidean
+# distance computed as GEOS does for sf::st_distance()). Points are binned on
+# a grid of cells of side dist_min, so that only points in the same or in
+# adjacent cells are compared: O(N + candidate pairs) instead of O(N^2)
+planar_pairs_within <- function(xy, dist_min) {
+  n <- nrow(xy)
+  # cells slightly larger than dist_min, so that rounding in the binning can
+  # never put two points closer than dist_min more than one cell apart
+  cell_size <- dist_min * (1 + 1e-9)
+  cx <- floor(xy[, 1L] / cell_size)
+  cy <- floor(xy[, 2L] / cell_size)
+  cx <- cx - min(cx)
+  cy <- cy - min(cy)
+  # one key per cell; two empty guard rows per grid column ensure that the
+  # neighbours of a cell (cy - 1, cy + 1) never wrap onto another column
+  n_rows <- max(cy) + 3
+  key <- cx * n_rows + cy
+
+  # sort points by cell, and find the start and size of each occupied cell
+  ord <- order(key)
+  key_s <- key[ord]
+  cell_start <- which(c(TRUE, key_s[-1L] != key_s[-n]))
+  cell_key <- key_s[cell_start]
+  cell_n <- diff(c(cell_start, n + 1L))
+
+  # half of the 3 x 3 neighbourhood, so that each pair of cells is visited
+  # once: the same cell, then (cx, cy + 1), (cx + 1, cy - 1), (cx + 1, cy) and
+  # (cx + 1, cy + 1)
+  offsets <- c(0, 1, n_rows - 1, n_rows, n_rows + 1)
+  pairs_i <- vector("list", length(offsets))
+  pairs_j <- vector("list", length(offsets))
+  for (k in seq_along(offsets)) {
+    cell_a <- seq_along(cell_key)
+    cell_b <- if (offsets[k] == 0) {
+      cell_a
+    } else {
+      match(cell_key + offsets[k], cell_key)
+    }
+    occupied <- !is.na(cell_b)
+    cell_a <- cell_a[occupied]
+    cell_b <- cell_b[occupied]
+    if (length(cell_a) == 0L) {
+      next
+    }
+    # all combinations of the points of cell_a with those of cell_b
+    n_b <- cell_n[cell_b]
+    n_comb <- cell_n[cell_a] * n_b
+    comb_id <- rep.int(seq_along(cell_a), n_comb)
+    pos <- sequence(n_comb) - 1L
+    pos_a <- pos %/% n_b[comb_id]
+    pos_b <- pos %% n_b[comb_id]
+    if (offsets[k] == 0) {
+      # within a cell, keep each pair of distinct points once
+      once <- pos_a < pos_b
+      comb_id <- comb_id[once]
+      pos_a <- pos_a[once]
+      pos_b <- pos_b[once]
+    }
+    i <- ord[cell_start[cell_a][comb_id] + pos_a]
+    j <- ord[cell_start[cell_b][comb_id] + pos_b]
+    dx <- xy[i, 1L] - xy[j, 1L]
+    dy <- xy[i, 2L] - xy[j, 2L]
+    close <- sqrt(dx * dx + dy * dy) < dist_min
+    pairs_i[[k]] <- i[close]
+    pairs_j[[k]] <- j[close]
+  }
+  i <- unlist(pairs_i, use.names = FALSE)
+  j <- unlist(pairs_j, use.names = FALSE)
+  if (length(i) == 0L) {
+    return(list(i = integer(0), j = integer(0)))
+  }
+  # report each pair as (smaller index, larger index), as sf_pairs_within()
+  list(i = pmin(i, j), j = pmax(i, j))
 }
 
 # Greedy spThin-style thinning over a sparse adjacency list (O(E) edge updates)

@@ -71,3 +71,34 @@ test_that("thin_by_dist respects the projection", {
   # expect this to be identical to the great circle method
   expect_equal(lacerta_thin_gc$ID, lacerta_thin_gc_ll$ID)
 })
+
+test_that("sparse neighbours match a full distance matrix", {
+  # neighbours closer than dist_min from a full distance matrix
+  dense_neighbours <- function(x, dist_min) {
+    d <- sf::st_distance(x)
+    units(dist_min) <- units(d)
+    close <- d < dist_min
+    diag(close) <- FALSE
+    lapply(seq_len(nrow(close)), function(i) unname(which(close[i, ])))
+  }
+  # lonlat (s2 index) and projected (grid binning) points
+  lacerta_ll <- sf::st_as_sf(lacerta[1:300, ],
+    coords = c("longitude", "latitude"), crs = 4326
+  )
+  lacerta_proj <- sf::st_transform(lacerta_ll, 3035)
+  for (x in list(lacerta_ll, lacerta_proj)) {
+    expect_identical(
+      lapply(sparse_dist_neighbors(x, 20000), sort),
+      dense_neighbours(x, 20000)
+    )
+  }
+  # points on a grid exactly dist_min apart are not neighbours (strict <)
+  grid_pts <- sf::st_as_sf(expand.grid(x = 0:4 * 1000, y = 0:4 * 1000),
+    coords = c("x", "y"), crs = 3035
+  )
+  expect_identical(sum(lengths(sparse_dist_neighbors(grid_pts, 1000))), 0L)
+  expect_identical(
+    sum(lengths(sparse_dist_neighbors(grid_pts, 1000.001))),
+    80L
+  )
+})
