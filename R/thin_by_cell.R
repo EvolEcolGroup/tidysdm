@@ -73,6 +73,9 @@ thin_by_cell <- function(data, raster, coords = NULL, drop_na = TRUE,
 
   ord_keep <- ord[cells_to_keep]
   if (!is.null(agg_fact) && length(ord_keep) > 0L) {
+    # shuffle the kept points again before thinning on the aggregated grid,
+    # so that results for a given seed are the same as in earlier versions
+    ord_keep <- ord_keep[sample.int(length(ord_keep))]
     raster_agg <- terra::aggregate(terra::rast(raster[[1L]]), fact = agg_fact)
     cell_ids_agg <- terra::cellFromXY(
       raster_agg,

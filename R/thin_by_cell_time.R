@@ -83,64 +83,100 @@ thin_by_cell_time <- function(data, raster, coords = NULL, time_col = "time",
   data <- prep$data
   xy <- prep$xy
 
-  # Randomise row indices once, compute cell IDs once on the shared spatial grid
+  # The points are thinned as if each time slice were thinned in turn with
+  # thin_by_cell() (the slices in order of first appearance in the shuffled
+  # data), drawing the same random numbers, so that results for a given seed
+  # are the same as in earlier versions; the work on the points themselves is
+  # vectorised across slices
+
+  # Randomise the row order, and find the cell of each point once on the
+  # spatial grid shared by all time slices
   ord <- sample.int(nrow(data))
   ti_ord <- time_indices[ord]
   cell_ids <- terra::cellFromXY(raster[[1L]], xy[ord, , drop = FALSE])
 
-  # Deduplicate (time_index, cell_id) pairs in one vectorized pass
-  ncells <- terra::ncell(raster[[1L]])
-  if (as.numeric(ncells) * length(time_steps) < 2^52) {
-    pair_key <- cell_ids + (ti_ord - 1) * ncells
-    keep <- !duplicated(pair_key)
-  } else {
-    keep <- !duplicated(paste(ti_ord, cell_ids, sep = "_"))
-  }
+  # One key per (time slice, cell) pair; points outside the raster (NA cell)
+  # share one key per time slice
+  pair_key <- time_cell_key(ti_ord, cell_ids, terra::ncell(raster[[1L]]))
 
-  if (drop_na) {
-    valid_pos <- which(keep & !is.na(cell_ids))
-    keep[] <- FALSE
-    if (length(valid_pos) > 0L) {
-      by_t <- split(valid_pos, ti_ord[valid_pos])
-      for (t_chr in names(by_t)) {
-        pos_t <- by_t[[t_chr]]
-        r_t <- raster[[as.integer(t_chr)]]
-        if (!terra::hasValues(r_t)) {
-          keep[pos_t] <- TRUE
-        } else {
-          vals <- terra::extract(r_t, cell_ids[pos_t])
-          ok <- !is.na(vals[[1L]])
-          keep[pos_t[ok]] <- TRUE
-        }
+  # Whether a (time slice, cell) pair can be kept does not depend on the order
+  # of the points: check each occupied pair once, extracting values only for
+  # the occupied cells of each time slice
+  first <- which(!duplicated(pair_key))
+  pair_ok <- !is.na(cell_ids[first]) | !drop_na
+  if (drop_na && any(pair_ok)) {
+    ok_by_t <- split(which(pair_ok), ti_ord[first[pair_ok]])
+    for (t_chr in names(ok_by_t)) {
+      idx <- ok_by_t[[t_chr]]
+      r_t <- raster[[as.integer(t_chr)]]
+      # keep in-bounds cells when the raster defines geometry without values
+      if (terra::hasValues(r_t)) {
+        vals <- terra::extract(r_t, cell_ids[first[idx]])
+        pair_ok[idx] <- !is.na(vals[[1L]])
       }
     }
   }
+  point_ok <- pair_ok[match(pair_key, pair_key[first])]
 
-  ord_keep <- ord[keep]
-  ti_keep <- ti_ord[keep]
+  # Shuffle the points within each time slice, then (with agg_fact) the points
+  # kept in that slice, drawing in the same order as thinning slice by slice;
+  # the number of points kept in each slice (its valid pairs) is known already
+  slices <- unique(ti_ord)
+  pos_by_t <- split(seq_along(ord), factor(ti_ord, levels = slices))
+  n_kept <- tabulate(match(ti_ord[first[pair_ok]], slices),
+    nbins = length(slices)
+  )
+  agg_perm <- vector("list", length(slices))
+  for (k in seq_along(slices)) {
+    pos_t <- pos_by_t[[k]]
+    pos_by_t[[k]] <- pos_t[sample.int(length(pos_t))]
+    if (!is.null(agg_fact)) {
+      agg_perm[[k]] <- sample.int(n_kept[k])
+    }
+  }
 
-  if (!is.null(agg_fact) && length(ord_keep) > 0L) {
+  # Keep the first point of each valid (time slice, cell) pair; since keys
+  # differ between slices, one pass over all slices thins each slice
+  pos <- unlist(pos_by_t, use.names = FALSE)
+  pos_keep <- pos[!duplicated(pair_key[pos]) & point_ok[pos]]
+
+  if (!is.null(agg_fact) && length(pos_keep) > 0L) {
+    # apply the shuffles of the kept points within each slice
+    offsets <- cumsum(c(0L, n_kept[-length(n_kept)]))
+    pos_keep <- pos_keep[unlist(agg_perm) + rep.int(offsets, n_kept)]
+    # and keep the first point of each (time slice, aggregated cell) pair
     raster_agg <- terra::aggregate(terra::rast(raster[[1L]]), fact = agg_fact)
     cell_ids_agg <- terra::cellFromXY(
       raster_agg,
-      xy[ord_keep, , drop = FALSE]
+      xy[ord[pos_keep], , drop = FALSE]
     )
-    ncells_agg <- terra::ncell(raster_agg)
-    if (as.numeric(ncells_agg) * length(time_steps) < 2^52) {
-      keep_agg <- !duplicated(cell_ids_agg + (ti_keep - 1) * ncells_agg)
-    } else {
-      keep_agg <- !duplicated(paste(ti_keep, cell_ids_agg, sep = "_"))
-    }
-    ord_keep <- ord_keep[keep_agg]
+    agg_key <- time_cell_key(
+      ti_ord[pos_keep], cell_ids_agg,
+      terra::ncell(raster_agg)
+    )
+    pos_keep <- pos_keep[!duplicated(agg_key)]
   }
 
-  data_thin <- data[ord_keep, , drop = FALSE]
+  data_thin <- data[ord[pos_keep], , drop = FALSE]
   if (prep$return_sf) {
     data_thin <- data_thin[, setdiff(names(data_thin), c("X", "Y")),
       drop = FALSE
     ]
   }
   data_thin
+}
+
+# A key identifying each (time index, cell) pair; NA cells (points outside the
+# raster) get one key per time index. Numeric keys are exact below 2^52,
+# otherwise fall back on strings
+time_cell_key <- function(time_index, cell_ids, ncells) {
+  cell_ids[is.na(cell_ids)] <- 0
+  n_times <- max(c(time_index, 1L))
+  if ((as.numeric(ncells) + 1) * n_times < 2^52) {
+    (time_index - 1) * (as.numeric(ncells) + 1) + cell_ids
+  } else {
+    paste(time_index, cell_ids, sep = "_")
+  }
 }
 
 # Match each timestamp in `times` to the nearest element of `time_steps` in

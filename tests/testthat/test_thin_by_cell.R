@@ -78,3 +78,21 @@ test_that("thin_by_cell works correctly with coords and sf", {
   thinned_empty <- thin_by_cell(occ, r_empty, drop_na = TRUE)
   expect_identical(nrow(thinned_empty), 2L)
 })
+
+test_that("thin_by_cell with agg_fact gives the same points for a seed", {
+  r <- terra::rast(
+    ncols = 4, nrows = 4, xmin = 0, xmax = 4, ymin = 0, ymax = 4,
+    crs = "EPSG:4326"
+  )
+  terra::values(r) <- 1
+  # four points in one aggregated (2 x 2) cell, and two in another
+  occ <- data.frame(
+    id = 1:6,
+    x = c(0.5, 1.5, 0.5, 1.5, 2.5, 3.5),
+    y = c(0.5, 0.5, 1.5, 1.5, 2.5, 3.5)
+  )
+  set.seed(123)
+  thinned <- thin_by_cell(occ, r, coords = c("x", "y"), agg_fact = 2)
+  # one point per aggregated cell, the same as in earlier versions
+  expect_identical(thinned$id, c(5L, 4L))
+})

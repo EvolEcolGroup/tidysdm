@@ -11,9 +11,11 @@
   `sf::st_combine()` for presence masks
 * speed up spatial thinning: `thin_by_dist()` and `thin_by_dist_time()` now
   find neighbours on a grid (projected data) or with a spatial index (lonlat
-  data) and thin a sparse adjacency graph, instead of dense O(N^2) matrices; `thin_by_cell()` extracts
-  only candidate cells instead of scanning all raster cells, and
-  `thin_by_cell_time()` matches times in O(N log T) in a single pass
+  data) and thin a sparse adjacency graph, instead of dense O(N^2) matrices;
+  `thin_by_cell()` extracts only candidate cells instead of scanning all
+  raster cells, and `thin_by_cell_time()` matches times in O(N log T) and
+  thins all time slices in a single pass; for a given seed, all keep the same
+  points as before
 * optimize `blockcv2rsample()` and `blockcv2initial_split()` to share a single
   copy of `data` via integer indices (O(n) instead of O(n^2) memory for LOO),
   stream `niche_overlap()` in 1-2 passes without temporary rasters, and speed
