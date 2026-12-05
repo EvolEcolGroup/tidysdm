@@ -89,3 +89,26 @@ test_that("boyce_cont checks min_windows", {
     )
   }
 })
+
+test_that("boyce_cont matches unweighted and weighted calculations", {
+  # Equal weights must equal unweighted
+  w_ones <- rep(1, nrow(two_class_example))
+  expect_equal(
+    boyce_cont_vec(
+      two_class_example$truth, two_class_example$Class1,
+      case_weights = w_ones
+    ),
+    boyce_cont_vec(two_class_example$truth, two_class_example$Class1),
+    tolerance = 1e-12
+  )
+  # Duplicating rows must equal weighting them by 2
+  idx <- seq_len(40)
+  sub_df <- two_class_example[idx, ]
+  w_two <- ifelse(seq_len(40) <= 20, 2, 1)
+  dup_df <- rbind(sub_df[1:20, ], sub_df)
+  expect_equal(
+    boyce_cont_vec(sub_df$truth, sub_df$Class1, case_weights = w_two),
+    boyce_cont_vec(dup_df$truth, dup_df$Class1),
+    tolerance = 1e-12
+  )
+})
