@@ -17,10 +17,10 @@
 #'   names (see details below).
 #' @param raster A [`terra::SpatRaster`] or `stars` object that defined the grid
 #'   with layers corresponding to the time slices (times should be set as either
-#'   POSIXlt or "years", see [terra::time()] for details), or a
+#'   `POSIXct`, `Date` or `"years"`, see [terra::time()] for details), or a
 #'   [`terra::SpatRasterDataset`] where the first dataset will be used (again,
-#'   times for that dataset should be set as either POSIXlt or "years")
-#'   `terra::time()`
+#'   times for that dataset should be set as either `POSIXct`, `Date` or
+#'   `"years"`).
 #' @param coords a vector of length two giving the names of the "x" and "y"
 #'   coordinates, as found in `data`. If left to NULL, the function will try to
 #'   guess the columns based on standard names `c("x", "y")`, `c("X","Y")`,
@@ -62,10 +62,7 @@ thin_by_cell_time <- function(data, raster, coords = NULL, time_col = "time",
   }
 
   if (inherits(raster, "stars")) {
-    d <- stars::st_dimensions(raster)
-    time <- stars::st_get_dimension_values(raster, "time")
-    raster <- as(raster, "SpatRaster")
-    terra::time(raster, tstep = d$time$refsys) <- time
+    raster <- stars_to_spatraster_time(raster)
   }
 
   time_steps <- terra::time(raster)
@@ -79,6 +76,9 @@ thin_by_cell_time <- function(data, raster, coords = NULL, time_col = "time",
 
   if (terra::timeInfo(raster)[1, 2] == "years") {
     time_steps <- lubridate::date_decimal(time_steps)
+  }
+  if (inherits(time_steps, "Date")) {
+    time_steps <- as.POSIXct(time_steps)
   }
   out_of_range_warning(time_lub, time_steps)
   # convert time_lub dates into indices for the SpatRasterDataset

@@ -430,7 +430,7 @@ scheme to partition the data:
 ```{r initial_split, fig.width=7, fig.height=4}
 set.seed(1005)
 lacerta_initial <- spatial_initial_split(lacerta_thin,
-  prop = 1 / 5, spatial_block_cv
+  prop_test = 1 / 5, spatial_block_cv
 )
 autoplot(lacerta_initial)
 ```

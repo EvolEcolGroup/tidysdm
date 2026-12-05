@@ -3,8 +3,8 @@
 #' Predict for a new dataset by using a simple ensemble. Predictions from
 #' individual models (i.e. workflows) are combined according to `fun`: if a
 #' weighted function is used (`weighted_mean` or `weighted_median`), weights are
-#' based on the metric used to tune models in the ensemble (see
-#' [`simple_ensemble`]).
+#' based on the metric in `metric_thresh` when it is provided, or on the metric
+#' used to tune models in the ensemble (see [`simple_ensemble`]) otherwise.
 #' @param object an simple_ensemble object
 #' @param new_data a data frame in which to look for variables with which to
 #'   predict. If `NULL`, the predictors from the first workflow in the ensemble
@@ -15,14 +15,17 @@
 #'   `mean`, `median`, `weighted_mean`, `weighted_median` and `none`. It is
 #'   possible to combine multiple functions, except for "none". If it is set to
 #'   "none", only the individual member predictions are returned (this
-#'   automatically sets `member` to TRUE). Weights are based on the metric used
-#'   to tune models in the ensemble (see [`simple_ensemble`]); the weights are
+#'   automatically sets `member` to TRUE). Weights are based on the metric in
+#'   `metric_thresh` when it is provided, or on the metric used to tune models
+#'   in the ensemble (see [`simple_ensemble`]) otherwise; the weights are
 #'   proportional to the metric values (so, a model with a metric that is 10%
 #'   higher than another model will have a weight that is 10% higher).
 #' @param metric_thresh a vector of length 2 giving a metric and its threshold,
 #'   which will be used to prune which models in the ensemble will be used for
 #'   the prediction. The 'metrics' need to have been computed when the workflow
-#'   was tuned. Examples are c("accuracy",0.8) or c("boyce_cont",0.7)
+#'   was tuned. When a weighted function (`weighted_mean` or `weighted_median`)
+#'   is used, this metric is also used to compute the weights. Examples are
+#'   `c("accuracy", 0.8)` or `c("boyce_cont", 0.7)`.
 #' @param class_thresh probability threshold used to convert probabilities into
 #'   classes. It can be a number (between 0 and 1), or a character metric
 #'   (currently "tss_max", "kap_max", or "sensitivity"). For sensitivity, an
@@ -117,6 +120,18 @@ predict.simple_ensemble <-
             ))) &
             ref_calib_tb$fun %in% fun,
         ]
+        # ensure every valid requested aggregating function has a calibration
+        valid_funs <- c("mean", "median", "weighted_mean", "weighted_median")
+        if (all(fun %in% valid_funs)) {
+          missing_fun <- setdiff(fun, ref_calib_tb$fun)
+          if (length(missing_fun) > 0) {
+            stop(
+              "this model is not calibrated for the requested function(s): ",
+              paste(missing_fun, collapse = ", "),
+              "\nuse 'calib_class_thresh()' to calibrate the ensemble"
+            )
+          }
+        }
       } else { # if class_thresh is numeric, fake a calib table
         ref_calib_tb <- tibble::tibble(
           fun = fun,
@@ -215,11 +230,8 @@ predict.simple_ensemble <-
     }
 
     weighted_median <- function(x, w = metric_ens) { # nolint
-      w <- w[order(x)]
-      x <- x[order(x)]
-      prob <- cumsum(w) / sum(w)
-      ps <- which(abs(prob - .5) == min(abs(prob - .5)))
-      return(x[ps])
+      # use our internal function to get weighted medians
+      weighted_median_vec(x = x, w = w)
     }
 
     # if we have an aggregating function
@@ -258,6 +270,30 @@ predict.simple_ensemble <-
     return(pred_ensemble)
   }
 
+
+#' Weighted median
+#'
+#' The weighted median is the smallest value for which the cumulative weight
+#' is at least half of the total weight. If the cumulative weight is exactly
+#' half of the total for a value, the mean of that value and the next one is
+#' returned, so that with equal weights the result is the same as
+#' [stats::median()].
+#' @param x a vector of values
+#' @param w a vector of weights (of the same length as `x`)
+#' @returns the weighted median
+#' @keywords internal
+#' @noRd
+weighted_median_vec <- function(x, w) {
+  w <- w[order(x)]
+  x <- x[order(x)]
+  prob <- cumsum(w) / sum(w)
+  tol <- sqrt(.Machine$double.eps)
+  ps <- which(prob >= 0.5 - tol)[1]
+  if (abs(prob[ps] - 0.5) < tol && ps < length(x)) {
+    return(mean(x[c(ps, ps + 1)]))
+  }
+  x[ps]
+}
 
 #' simple function to convert probability to binary classes
 #' @param x a vector of probabilities

@@ -3,7 +3,8 @@
 #' Predict for a new dataset by using a repeat ensemble. Predictions from
 #' individual models are combined according to `fun`: if a weighted function is
 #' used (`weighted_mean` or `weighted_median`), weights are based on the metric
-#' used to tune models in the ensemble (see [`repeat_ensemble`]).
+#' in `metric_thresh` when it is provided, or on the metric used to tune models
+#' in the ensemble (see [`repeat_ensemble`]) otherwise.
 #' @param object an repeat_ensemble object
 #' @param new_data a data frame in which to look for variables with which to
 #'   predict.
@@ -14,13 +15,15 @@
 #'   "none", only the individual member predictions are returned.
 #' @param class_fun the function to use to combine class predictions across
 #'   repeats. It can be "majority" (the class with the highest proportion across
-#'   repeats is predicted) or "prop" (the proportion of the "presence" class
-#'   across repeats is returned). This argument is only used if `type` is
-#'   "class".
+#'   repeats is predicted) or "prop" (the proportion of the presence class,
+#'   i.e. the first level of the response, across repeats is returned). This
+#'   argument is only used if `type` is "class".
 #' @param metric_thresh a vector of length 2 giving a metric and its threshold,
 #'   which will be used to prune which models in the ensemble will be used for
 #'   the prediction. The 'metrics' need to have been computed when the workflow
-#'   was tuned. Examples are c("accuracy",0.8) or c("boyce_cont",0.7)
+#'   was tuned. When a weighted function (`weighted_mean` or `weighted_median`)
+#'   is used, this metric is also used to compute the weights. Examples are
+#'   `c("accuracy", 0.8)` or `c("boyce_cont", 0.7)`.
 #' @param class_thresh probability threshold used to convert probabilities into
 #'   classes. It can be a number (between 0 and 1), or a character metric
 #'   (currently "tss_max" or "sensitivity"). For sensitivity, an additional
@@ -105,7 +108,7 @@ predict.repeat_ensemble <-
         }, logical(1))
         if (!any(is_calib)) {
           stop(
-            "this ensemble needs to be first calibrated with this combination",
+            "this ensemble needs to be first calibrated with this combination ",
             "of class and metric thresholds before classes can ",
             "be produced\n",
             "use 'calib_class_thresh()' first"
@@ -184,14 +187,14 @@ predict.repeat_ensemble <-
     } else { # if we are predicting classes
       class_levels <- levels(pred_all[[1]])
       # we assume that the class levels are the same across all predictions,
-      # so we can take them from the first column. We also assume that there is
-      # a "presence" class, and that all other classes are "absence" classes.
-      # We check that there is exactly one "absence" class level, and if not we
-      # throw an error.
-      absence_level <- setdiff(class_levels, "presence")
-      if (length(absence_level) != 1) {
-        stop("Expected exactly one non-'presence' class level")
+      # so we can take them from the first column. As for simple ensembles,
+      # the presence class is the first level, and the absence class the
+      # second one.
+      if (length(class_levels) != 2) {
+        stop("Expected exactly two class levels")
       }
+      presence_level <- class_levels[1]
+      absence_level <- class_levels[2]
       # if we have an aggregating function
       for (i_fun in fun) {
         # subset to columns for this function
@@ -200,7 +203,7 @@ predict.repeat_ensemble <-
           endsWith(names(pred_all), paste0(".", i_fun)),
           drop = FALSE
         ]
-        this_pred <- rowSums(pred_this_fun == "presence") /
+        this_pred <- rowSums(pred_this_fun == presence_level) /
           ncol(pred_this_fun)
 
 
@@ -208,7 +211,7 @@ predict.repeat_ensemble <-
         # observation, and then apply the class_fun to get the final prediction
         if (class_fun == "majority") {
           this_pred <- factor(
-            ifelse(this_pred > 0.5, "presence", absence_level),
+            ifelse(this_pred > 0.5, presence_level, absence_level),
             levels = class_levels
           )
         }

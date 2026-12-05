@@ -21,10 +21,10 @@ names (see details below).}
 
 \item{raster}{A \code{\link[terra:SpatRaster]{terra::SpatRaster}} or \code{stars} object that defined the grid
 with layers corresponding to the time slices (times should be set as either
-POSIXlt or "years", see \code{\link[terra:time]{terra::time()}} for details), or a
+\code{POSIXct}, \code{Date} or \code{"years"}, see \code{\link[terra:time]{terra::time()}} for details), or a
 \code{\link[terra:SpatRasterDataset]{terra::SpatRasterDataset}} where the first dataset will be used (again,
-times for that dataset should be set as either POSIXlt or "years")
-\code{terra::time()}}
+times for that dataset should be set as either \code{POSIXct}, \code{Date} or
+\code{"years"}).}
 
 \item{coords}{a vector of length two giving the names of the "x" and "y"
 coordinates, as found in \code{data}. If left to NULL, the function will try to

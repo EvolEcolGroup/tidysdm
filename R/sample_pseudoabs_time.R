@@ -20,8 +20,8 @@
 #' with the two values of 'dist_disc' defining the minimum and maximum distance
 #' from presences.
 #'
-#' #' @details Note that the time axis of the raster should be in `POSIXct` or
-#' `Date` format, or use `tstep="years"'. See [terra::time()] for details on how
+#' @details Note that the time axis of the raster should be in `POSIXct` or
+#' `Date` format, or use `tstep="years"`. See [terra::time()] for details on how
 #' to set the time axis.
 #' @param data An [`sf::sf`] data frame, or a data frame with coordinate
 #'   variables. These can be defined in `coords`, unless they have standard
@@ -79,10 +79,7 @@ sample_pseudoabs_time <- function(data, raster, n_per_presence,
 
   # if raster is a stars object, cast it to a SpatRaster
   if (inherits(raster, "stars")) {
-    d <- stars::st_dimensions(raster)
-    time <- stars::st_get_dimension_values(raster, "time")
-    raster <- as(raster, "SpatRaster")
-    terra::time(raster, tstep = d$time$refsys) <- time
+    raster <- stars_to_spatraster_time(raster)
   }
 
   # if it is a SpatRasterDataset, use the first dataset
@@ -155,10 +152,9 @@ sample_pseudoabs_time <- function(data, raster, n_per_presence,
   }
   if (return_pres) {
     if (inherits(data, "sf")) {
-      presences <- sf::st_set_geometry(
-        data.frame(geometry = data$geometry),
-        data$geometry
-      )
+      # use the geometry column name of the sampled points ("geometry"),
+      # whatever the name of the geometry column in data
+      presences <- sf::st_sf(geometry = sf::st_geometry(data))
     } else {
       presences <- data[, names(pseudoabsences[1:2])]
     }

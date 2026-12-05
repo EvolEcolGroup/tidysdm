@@ -138,6 +138,15 @@ correlation below a certain cutoff. There are methods for
 \code{\link[terra:SpatRaster]{terra::SpatRaster}} and \code{data.frame}, only numeric variables will be
 considered.
 }
+\details{
+For \code{method = "cor_caret"}, note that \code{tidysdm} fixes a bug in
+\code{caret::findCorrelation()} (\code{exact = TRUE}): when comparing a correlated
+pair of variables \code{i} and \code{j}, \code{caret} compared the mean absolute
+correlation of row \code{i} against all rows except \code{j} (\code{x[-j, ]}) rather than
+against row \code{j} (\code{x[j, ]}). Because \code{tidysdm} compares row \code{i} directly
+against row \code{j}, the retained subset can occasionally differ from
+\code{caret::findCorrelation()}.
+}
 \references{
 Naimi, B., Hamm, N.A.S., Groen, T.A., Skidmore, A.K., and
 Toxopeus, A.G. 2014. Where is positional uncertainty a problem for species

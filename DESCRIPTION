@@ -1,6 +1,6 @@
 Package: tidysdm
 Title: Species Distribution Models with Tidymodels
-Version: 1.0.4.9007
+Version: 1.0.4.9008
 Authors@R: c(
     person("Michela", "Leonardi", role = "aut"),
     person("Margherita", "Colucci", role = "aut"),
@@ -31,8 +31,9 @@ Depends:
 Imports:
     DALEX,
     dials,
-    dplyr,
+    dplyr (>= 1.2.0),
     ggplot2,
+    lifecycle,
     lubridate,
     maxnet,
     methods,
@@ -75,4 +76,4 @@ Suggests:
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 LazyData: true
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

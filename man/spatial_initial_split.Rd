@@ -4,16 +4,24 @@
 \alias{spatial_initial_split}
 \title{Simple Training/Test Set Splitting for spatial data}
 \usage{
-spatial_initial_split(data, prop, strategy, ...)
+spatial_initial_split(
+  data,
+  prop_test,
+  strategy,
+  ...,
+  prop = lifecycle::deprecated()
+)
 }
 \arguments{
 \item{data}{A dataset (data.frame or tibble)}
 
-\item{prop}{The proportion of data to be retained for modelling/analysis.
-This parameter is used to define the appropriate number of partitions for
-the selected \code{strategy}. For example, if \code{prop = 0.2}, then 5 partitions
-will be created and one of these will be used as the testing set. Set to
-NULL for leave-one-out crossvalidation.}
+\item{prop_test}{The (approximate) proportion of data to be used for testing
+(note that this differs from \code{\link[rsample:initial_split]{rsample::initial_split()}}, where \code{prop} is
+the proportion of data used for training). This parameter is used to
+define the appropriate number of partitions for the selected \code{strategy}.
+For example, if \code{prop_test = 0.2}, then 5 partitions will be created and
+one of these will be used as the testing set (leaving 80\% of the data for
+training). Set to \code{NULL} for leave-one-out crossvalidation.}
 
 \item{strategy}{A sampling strategy from \code{spatialsample}, given either as a
 function (e.g. \code{spatial_block_cv} or \code{spatialsample::spatial_block_cv}) or
@@ -22,7 +30,9 @@ convenient when the strategy is chosen programmatically, for example from
 a configuration file.}
 
 \item{...}{parameters to be passed to the \code{strategy} function (with the
-exception of \code{v} which is calculated internally based on \code{prop})}
+exception of \code{v} which is calculated internally based on \code{prop_test})}
+
+\item{prop}{Deprecated; use \code{prop_test} instead.}
 }
 \value{
 An \code{rsplit} object that can be used with the \link[rsample:training]{rsample::training} and
@@ -37,14 +47,14 @@ initial split.
 \examples{
 set.seed(123)
 block_initial <- spatial_initial_split(boston_canopy,
-  prop = 1 / 5, strategy = spatial_block_cv
+  prop_test = 1 / 5, strategy = spatial_block_cv
 )
 testing(block_initial)
 training(block_initial)
 
 # the strategy can also be given by name, e.g. from a configuration file
-cfg <- list(prop = 1 / 5, strategy = "spatial_block_cv")
+cfg <- list(prop_test = 1 / 5, strategy = "spatial_block_cv")
 block_initial <- spatial_initial_split(boston_canopy,
-  prop = cfg$prop, strategy = cfg$strategy
+  prop_test = cfg$prop_test, strategy = cfg$strategy
 )
 }

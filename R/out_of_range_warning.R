@@ -8,6 +8,18 @@
 #' @keywords internal
 
 out_of_range_warning <- function(times, time_steps) {
+  # with a single time step, there is no step to define a range, and all
+  # times will be assigned to that time step (warn if any date differs from it)
+  if (length(time_steps) < 2) {
+    if (length(time_steps) == 1 && any(times != time_steps, na.rm = TRUE)) {
+      warning(
+        "The raster has only a single time step, so dates cannot be ",
+        "checked against a time range.\n",
+        "All dates will be assigned to the single available time step."
+      )
+    }
+    return(NULL)
+  }
   time_steps_ordered <- sort(time_steps)
   # create a range minimum maximum, which is the min and max values plus half
   # of the step to the next value within the range
@@ -37,12 +49,20 @@ out_of_range_warning <- function(times, time_steps) {
           n = 2
         )[2]) / 2)
   )
-  if (any(times < range_minmax[1]) || any(times > range_minmax[2])) {
+  if (
+    any(times < range_minmax[1], na.rm = TRUE) ||
+      any(times > range_minmax[2], na.rm = TRUE)
+  ) {
     warning(
       "Some dates are out of the range of the available time series.\n",
       "They will be assigned to the most extreme time point available, but\n",
       "this might not make sense. The potentially problematic dates are:\n",
-      times[which((times < range_minmax[1]) | (times > range_minmax[2]))]
+      paste(
+        as.character(
+          times[which((times < range_minmax[1]) | (times > range_minmax[2]))]
+        ),
+        collapse = ", "
+      )
     )
   }
 }

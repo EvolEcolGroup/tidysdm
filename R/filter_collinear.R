@@ -14,6 +14,14 @@
 #' [`terra::SpatRaster`] and `data.frame`, only numeric variables will be
 #' considered.
 #'
+#' @details For `method = "cor_caret"`, note that `tidysdm` fixes a bug in
+#'   `caret::findCorrelation()` (`exact = TRUE`): when comparing a correlated
+#'   pair of variables `i` and `j`, `caret` compared the mean absolute
+#'   correlation of row `i` against all rows except `j` (`x[-j, ]`) rather than
+#'   against row `j` (`x[j, ]`). Because `tidysdm` compares row `i` directly
+#'   against row `j`, the retained subset can occasionally differ from
+#'   `caret::findCorrelation()`.
+#'
 #' @param x A [`terra::SpatRaster`] or `stars` object, a data.frame (with only
 #'   numeric variables)
 #' @param cutoff A numeric value used as a threshold to remove variables. For,
@@ -210,7 +218,7 @@ filter_collinear.matrix <- function(x,
 
   # check that to_keep is valid
   if (!is.null(to_keep)) {
-    if (!any(to_keep %in% colnames(x))) {
+    if (!all(to_keep %in% colnames(x))) {
       stop("to_keep includes variables that are not present in x")
     }
   }
@@ -252,15 +260,13 @@ filter_collinear.matrix <- function(x,
   }
   # format the output of the function
   var_names <- colnames(x)
-  attr(vars_kept, "to_remove") <- var_names[!var_names %in% vars_kept]
+  vars_removed <- var_names[!var_names %in% vars_kept]
+  attr(vars_kept, "to_remove") <- vars_removed
 
   if (!names) {
     # return their indices
     vars_kept <- match(vars_kept, var_names)
-    attr(vars_kept, "to_remove") <- match(
-      var_names[!var_names %in% vars_kept],
-      var_names
-    )
+    attr(vars_kept, "to_remove") <- match(vars_removed, var_names)
   }
   return(vars_kept)
 }
