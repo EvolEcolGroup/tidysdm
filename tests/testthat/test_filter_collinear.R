@@ -215,3 +215,35 @@ test_that("cor_caret compares variable i against variable j, not -j", {
   expect_false("a" %in% kept)
   expect_identical(attr(kept, "to_remove"), "a")
 })
+
+test_that("vif_step handles exact linear collinearity (singular R)", {
+  set.seed(10)
+  a <- rnorm(50)
+  b <- rnorm(50)
+  d <- rnorm(50)
+  mat <- cbind(a = a, b = b, c = a + 2 * b, d = d)
+  kept <- filter_collinear(mat, method = "vif_step", cutoff = 5)
+  # One of {a, b, c} must be removed; independent d is always kept
+  expect_length(kept, 3L)
+  expect_true("d" %in% kept)
+})
+
+test_that("streaming SpatRaster filter_collinear matches matrix method", {
+  set.seed(20)
+  r <- terra::rast(nrows = 20, ncols = 20, nlyrs = 4)
+  v1 <- rnorm(400)
+  v2 <- v1 * 0.95 + rnorm(400, sd = 0.2)
+  v3 <- rnorm(400)
+  v4 <- v3 * 0.9 + rnorm(400, sd = 0.3)
+  v1[1:10] <- NA
+  v3[15:25] <- NA
+  terra::values(r) <- cbind(v1, v2, v3, v4)
+  names(r) <- c("x1", "x2", "x3", "x4")
+  m <- stats::na.omit(terra::as.matrix(r))
+  for (meth in c("cor_caret", "vif_step", "vif_cor")) {
+    expect_identical(
+      filter_collinear(r, method = meth),
+      filter_collinear(m, method = meth)
+    )
+  }
+})

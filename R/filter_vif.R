@@ -1,40 +1,45 @@
 #' @keywords internal
 #' @noRd
-filter_vif_step <- function(x, cutoff = 10, verbose = FALSE, to_keep = NULL,
-                            size, cor_type = "pearson") {
+filter_vif_step <- function(x = NULL, cutoff = 10, verbose = FALSE,
+                            to_keep = NULL, size, cor_type = "pearson",
+                            r_mat = NULL) {
   if (is.null(cutoff)) {
     cutoff <- 10
   }
-  # names of all variables (from the full matrix)
-  var_names <- colnames(x)
+  if (is.null(r_mat)) {
+    r_mat <- stats::cor(x)
+  }
+  var_names <- colnames(r_mat)
+  active <- seq_len(ncol(r_mat))
 
-  vars_to_remove <- c()
-  # remove the variable with the largest vif, one at a time
-  while (TRUE) {
-    i_cols <- (seq_len(ncol(x)))[!colnames(x) %in% to_keep]
-    # break if all the variables left are in to_keep
-    if (length(i_cols) == 0) {
+  # Remove the variable with the largest VIF, one at a time, using O(p^3)
+  # correlation-matrix inversion instead of O(n * p^3) repeated regressions
+  while (length(active) > 1L) {
+    cand <- which(!var_names[active] %in% to_keep)
+    if (length(cand) == 0L) {
       break
     }
-    vif_vector <- vif_fast(x, cols = i_cols)
+    vif_vector <- vif_from_cor(
+      r_mat[active, active, drop = FALSE],
+      cols = cand
+    )
     if (max(vif_vector) >= cutoff) {
-      target_var <- names(vif_vector)[which.max(vif_vector)]
-      vars_to_remove <- c(vars_to_remove, target_var)
-      x <- x[, -which(colnames(x) == target_var), drop = FALSE]
+      drop_pos <- cand[which.max(vif_vector)]
+      active <- active[-drop_pos]
     } else {
       break
     }
-    # break if we only have one variable left
-    if (ncol(x) == 1) {
-      break
-    }
   }
-  vars_kept <- var_names[!var_names %in% vars_to_remove]
+  vars_kept <- var_names[active]
   if (verbose) {
     message("vif of retained variables")
-    print(vif_fast(x))
+    print(vif_from_cor(r_mat[active, active, drop = FALSE]))
     message("correlation matrix of retained variables")
-    print(stats::cor(x, method = cor_type))
+    if (cor_type == "pearson" || is.null(x)) {
+      print(r_mat[active, active, drop = FALSE])
+    } else {
+      print(stats::cor(x[, active, drop = FALSE], method = cor_type))
+    }
     print("----")
   }
   vars_kept
@@ -42,87 +47,119 @@ filter_vif_step <- function(x, cutoff = 10, verbose = FALSE, to_keep = NULL,
 
 #' @keywords internal
 #' @noRd
-filter_vif_cor <- function(x, cutoff = 10, verbose = FALSE,
-                           to_keep = NULL, size, cor_type = "pearson") {
+filter_vif_cor <- function(x = NULL, cutoff = 10, verbose = FALSE,
+                           to_keep = NULL, size, cor_type = "pearson",
+                           r_mat = NULL) {
   if (is.null(cutoff)) {
     cutoff <- 0.7
   }
-  # names of all variables (from the full matrix)
-  var_names <- colnames(x)
-  x_cor <- stats::cor(x, method = cor_type)
-  x_cor <- abs(x_cor)
-  # create a dataframe
-  x_cor <- data.frame(
-    row = rownames(x_cor)[row(x_cor)[upper.tri(x_cor)]],
-    col = colnames(x_cor)[col(x_cor)[upper.tri(x_cor)]],
-    cor = x_cor[upper.tri(x_cor)]
-  )
-  # order it by correlation coefficient
-  x_cor <- x_cor %>%
-    dplyr::arrange(dplyr::desc(.data$cor)) %>%
-    # remove comparisons among variables to keep
-    dplyr::filter(!(row %in% to_keep & col %in% to_keep))
+  r_pearson <- if (!is.null(r_mat)) r_mat else stats::cor(x, method = "pearson")
+  r_cor <- if (cor_type == "pearson") {
+    r_pearson
+  } else {
+    stats::cor(x, method = cor_type)
+  }
+  var_names <- colnames(r_pearson)
+  p <- length(var_names)
 
-  vars_to_remove <- c()
-  # work down the highest correlations above cutoff
-  while (TRUE) {
-    if (nrow(x_cor) > 0 && x_cor$cor[1] > cutoff) {
-      # target variables to consider
-      target_vars <- c(x_cor$row[1], x_cor$col[1])
-      target_vars <- target_vars[!target_vars %in% to_keep]
-      # if we still have two variables (i.e. neither is in to_keep)
-      if (length(target_vars) > 1) {
-        vif_vector <- vif_fast(x, match(target_vars, colnames(x)))
-        target_var <- names(vif_vector)[which.max(vif_vector)]
-      } else {
-        target_var <- target_vars
+  # Extract only upper-triangle pairs with |cor| > cutoff not both in to_keep
+  abs_cor <- abs(r_cor)
+  pair_idx <- which(upper.tri(abs_cor) & abs_cor > cutoff, arr.ind = TRUE)
+  if (nrow(pair_idx) > 0L) {
+    in_keep <- var_names %in% to_keep
+    keep_pair <- !(in_keep[pair_idx[, 1L]] & in_keep[pair_idx[, 2L]])
+    pair_idx <- pair_idx[keep_pair, , drop = FALSE]
+  }
+
+  active <- rep(TRUE, p)
+  if (nrow(pair_idx) > 0L) {
+    pair_cor <- abs_cor[pair_idx]
+    ord <- order(pair_cor, decreasing = TRUE)
+    pair_idx <- pair_idx[ord, , drop = FALSE]
+
+    for (k in seq_len(nrow(pair_idx))) {
+      i1 <- pair_idx[k, 1L]
+      i2 <- pair_idx[k, 2L]
+      if (!active[i1] || !active[i2]) {
+        next
       }
-
-      # choose vars with larger vif
-      x_cor <- x_cor %>% dplyr::filter(!(col == target_var | row == target_var))
-      vars_to_remove <- c(vars_to_remove, target_var)
-      x <- x[, -which(colnames(x) == target_var), drop = FALSE]
-    } else {
-      break
-    }
-    # break if we don't have any correlations left to investigate
-    if (nrow(x_cor) == 0) {
-      break
+      n1 <- var_names[i1]
+      n2 <- var_names[i2]
+      if (n1 %in% to_keep) {
+        active[i2] <- FALSE
+      } else if (n2 %in% to_keep) {
+        active[i1] <- FALSE
+      } else {
+        act_idx <- which(active)
+        sub_cols <- match(c(i1, i2), act_idx)
+        vif_pair <- vif_from_cor(
+          r_pearson[act_idx, act_idx, drop = FALSE],
+          cols = sub_cols
+        )
+        drop_i <- if (vif_pair[1L] >= vif_pair[2L]) i1 else i2
+        active[drop_i] <- FALSE
+      }
     }
   }
-  vars_kept <- var_names[!var_names %in% vars_to_remove]
+
+  vars_kept <- var_names[active]
   if (verbose) {
     message("vif of retained variables")
-    print(vif_fast(x))
+    print(vif_from_cor(r_pearson[active, active, drop = FALSE]))
     message("correlation matrix of retained variables")
-    print(stats::cor(x, method = cor_type))
+    print(r_cor[active, active, drop = FALSE])
     print("----")
   }
   vars_kept
 }
 
+# Compute VIF directly from a Pearson correlation matrix: VIF_j = (R^-1)_jj.
+# Falls back to eigendecomposition when R is numerically singular (exact
+# collinearity), assigning Inf to columns in the nullspace.
+vif_from_cor <- function(r_mat, cols = NULL) {
+  p <- ncol(r_mat)
+  var_names <- colnames(r_mat)
+  if (is.null(cols)) {
+    cols <- seq_len(p)
+  }
+  if (p <= 1L) {
+    out <- rep(1, length(cols))
+    names(out) <- var_names[cols]
+    return(out)
+  }
+  vifs <- tryCatch(
+    diag(chol2inv(chol(r_mat))),
+    error = function(e) {
+      eig <- eigen(r_mat, symmetric = TRUE)
+      tol <- max(dim(r_mat)) * .Machine$double.eps * max(abs(eig$values), 1)
+      pos <- eig$values > tol
+      if (all(pos)) {
+        return(diag(
+          eig$vectors %*% (t(eig$vectors) / eig$values)
+        ))
+      }
+      # Exact collinearity: columns with non-zero nullspace projection have
+      # infinite VIF; remaining columns get VIF from the non-singular subspace
+      null_vecs <- eig$vectors[, !pos, drop = FALSE]
+      in_null <- rowSums(null_vecs^2) > tol
+      res <- rep(Inf, p)
+      if (any(!in_null)) {
+        res[!in_null] <- vif_from_cor(r_mat[!in_null, !in_null, drop = FALSE])
+      }
+      res
+    }
+  )
+  out <- vifs[cols]
+  names(out) <- var_names[cols]
+  out
+}
 
 # estimate the variance inflation factor
 # vif_fast only works with continuous variables
 # note that cols are indices of the columns of interest
 vif_fast <- function(data_mat, cols = NULL) {
-  # in case we passed a data.frame, fix it and transform it into a matrix
   if (inherits(data_mat, "data.frame")) {
     data_mat <- as.matrix(data_mat)
   }
-  if (is.null(cols)) {
-    cols <- seq.int(1, ncol(data_mat))
-  }
-  var_names <- colnames(data_mat)
-  data_mat <- cbind(data_mat, 1) ## convert to a design matrix with an intercept
-  vif_one_col <- function(i_col, data_mat) {
-    this_resid <- stats::.lm.fit(data_mat[, -i_col, drop = FALSE],
-      y = data_mat[, i_col]
-    )$residuals
-    return(1 / (sum(this_resid^2) /
-      sum((data_mat[, i_col] - mean(data_mat[, i_col]))^2))) # nolint
-  }
-  vif_vector <- sapply(cols, FUN = vif_one_col, data_mat = data_mat)
-  names(vif_vector) <- var_names[cols]
-  vif_vector
+  vif_from_cor(stats::cor(data_mat), cols = cols)
 }

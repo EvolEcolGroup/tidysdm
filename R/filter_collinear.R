@@ -97,17 +97,18 @@ filter_collinear.stars <-
            exhaustive = FALSE,
            ...) {
     n <- prod(dim(x))
-    maxcells <- pmin(n, max_cells)
-    ix <- sample(n, maxcells, replace = FALSE)
-    x_matrix <- sapply(names(x),
-      function(name, x = NULL, index = NULL) {
-        x[[name]][index]
-      },
-      x = x, index = ix, simplify = FALSE
-    ) %>%
-      as.data.frame() %>%
-      stats::na.omit() %>%
-      as.matrix()
+    # Avoid random-access full permutation when all cells are used
+    if (max_cells >= n) {
+      x_matrix <- do.call(cbind, lapply(x, as.vector))
+    } else {
+      ix <- sort.int(sample.int(n, max_cells))
+      x_matrix <- do.call(
+        cbind,
+        lapply(x, function(arr) arr[ix])
+      )
+    }
+    colnames(x_matrix) <- names(x)
+    x_matrix <- x_matrix[stats::complete.cases(x_matrix), , drop = FALSE]
 
     # now dispatch to the matrix method
     filter_collinear(
@@ -140,6 +141,31 @@ filter_collinear.SpatRaster <-
            max_cells = Inf,
            exhaustive = FALSE,
            ...) {
+    # Stream exact Pearson correlation in chunks when using all cells so large
+    # rasters do not have to be materialised as an N x p matrix in RAM
+    if (
+      max_cells >= terra::ncell(x) &&
+        (method == "vif_step" || cor_type == "pearson")
+    ) {
+      var_names <- names(x)
+      if (length(var_names) < 2L) {
+        stop("at least 2 numeric variables are needed")
+      }
+      if (!is.null(to_keep) && !all(to_keep %in% var_names)) {
+        stop("to_keep includes variables that are not present in x")
+      }
+      r_mat <- stream_raster_cor(x)
+      return(filter_collinear_from_cor(
+        r_mat = r_mat,
+        cutoff = cutoff,
+        verbose = verbose,
+        names = names,
+        to_keep = to_keep,
+        method = method,
+        cor_type = cor_type
+      ))
+    }
+
     # if raster is bigger than max_cells, then sample
     if (max_cells < terra::ncell(x)) {
       x_matrix <- terra::spatSample(x,
@@ -148,7 +174,7 @@ filter_collinear.SpatRaster <-
         exhaustive = exhaustive
       )
     } else {
-      x_matrix <- stats::na.omit(terra::as.matrix(x))
+      x_matrix <- terra::values(x, mat = TRUE, na.rm = TRUE)
     }
     # now dispatch to the matrix method
     filter_collinear(
@@ -176,20 +202,20 @@ filter_collinear.data.frame <-
            cor_type = "pearson",
            max_cells = Inf,
            ...) {
-    x <- x %>%
-      # do we need this?!? check vif cor and vif step
-      dplyr::select(dplyr::where(is.numeric)) %>%
-      sf::st_drop_geometry() %>%
-      stats::na.omit()
-    # sample rows if we have too many
-    if (max_cells < nrow(x)) {
-      ## sample rows
-      x <- x %>% dplyr::slice_sample(n = max_cells)
+    if (inherits(x, "sf")) {
+      x <- sf::st_drop_geometry(x)
     }
-    x <- as.matrix(x)
+    num_cols <- vapply(x, is.numeric, logical(1))
+    x <- x[, num_cols, drop = FALSE]
+    cc <- which(stats::complete.cases(x))
+    # Downsample indices before copying rows into a matrix
+    if (max_cells < length(cc)) {
+      cc <- sample(cc, max_cells)
+    }
+    x_mat <- as.matrix(x[cc, , drop = FALSE])
     # now dispatch to the matrix method
     filter_collinear(
-      x,
+      x_mat,
       cutoff = cutoff,
       verbose = verbose,
       names = names,
@@ -225,7 +251,7 @@ filter_collinear.matrix <- function(x,
 
   # sample rows if needed
   if (max_cells < nrow(x)) {
-    x <- x[sample(seq_len(nrow(x)), max_cells), ]
+    x <- x[sample.int(nrow(x), max_cells), , drop = FALSE]
   }
 
   # now dispatch to the correct method
@@ -258,15 +284,98 @@ filter_collinear.matrix <- function(x,
       " and 'vif_cor' are accepted."
     )
   }
-  # format the output of the function
-  var_names <- colnames(x)
+  format_collinear_out(vars_kept, colnames(x), names = names)
+}
+
+# Format kept/removed variables and attributes consistently
+format_collinear_out <- function(vars_kept, var_names, names = TRUE) {
   vars_removed <- var_names[!var_names %in% vars_kept]
   attr(vars_kept, "to_remove") <- vars_removed
-
   if (!names) {
-    # return their indices
     vars_kept <- match(vars_kept, var_names)
     attr(vars_kept, "to_remove") <- match(vars_removed, var_names)
   }
-  return(vars_kept)
+  vars_kept
+}
+
+# Run collinearity filtering directly from a precomputed Pearson correlation
+# matrix (used by streaming SpatRaster path)
+filter_collinear_from_cor <- function(r_mat,
+                                      cutoff = NULL,
+                                      verbose = FALSE,
+                                      names = TRUE,
+                                      to_keep = NULL,
+                                      method = "cor_caret",
+                                      cor_type = "pearson") {
+  if (method == "cor_caret") {
+    vars_kept <- filter_cor_caret(
+      cutoff = cutoff,
+      verbose = verbose,
+      to_keep = to_keep,
+      cor_type = cor_type,
+      r_mat = r_mat
+    )
+  } else if (method == "vif_step") {
+    vars_kept <- filter_vif_step(
+      cutoff = cutoff,
+      verbose = verbose,
+      to_keep = to_keep,
+      r_mat = r_mat
+    )
+  } else if (method == "vif_cor") {
+    vars_kept <- filter_vif_cor(
+      cutoff = cutoff,
+      verbose = verbose,
+      to_keep = to_keep,
+      cor_type = cor_type,
+      r_mat = r_mat
+    )
+  } else {
+    stop(
+      "the selected method is not valid: only options 'cor_caret', 'vif_step'",
+      " and 'vif_cor' are accepted."
+    )
+  }
+  format_collinear_out(vars_kept, colnames(r_mat), names = names)
+}
+
+# Compute exact listwise-complete Pearson correlation matrix of a SpatRaster
+# in chunks (O(chunk * p) RAM instead of materialising an N x p matrix)
+stream_raster_cor <- function(x) {
+  p <- terra::nlyr(x)
+  bs <- terra::blocks(x)
+  terra::readStart(x)
+  on.exit(terra::readStop(x), add = TRUE)
+
+  n_obs <- 0
+  mu0 <- NULL
+  sum_d <- numeric(p)
+  cp <- matrix(0, nrow = p, ncol = p)
+
+  for (i in seq_len(bs$n)) {
+    vals <- terra::readValues(x, bs$row[i], bs$nrows[i], mat = TRUE)
+    cc <- stats::complete.cases(vals)
+    if (!any(cc)) {
+      next
+    }
+    if (!all(cc)) {
+      vals <- vals[cc, , drop = FALSE]
+    }
+    # Shift by the first non-empty block's column means to avoid catastrophic
+    # cancellation on variables with large means and small variances
+    if (is.null(mu0)) {
+      mu0 <- colMeans(vals)
+    }
+    shifted <- sweep(vals, 2L, mu0, "-")
+    n_obs <- n_obs + nrow(shifted)
+    sum_d <- sum_d + colSums(shifted)
+    cp <- cp + crossprod(shifted)
+  }
+
+  cov_mat <- (cp - tcrossprod(sum_d) / n_obs) / (n_obs - 1)
+  sds <- sqrt(pmax(diag(cov_mat), 0))
+  r_mat <- cov_mat / tcrossprod(sds)
+  diag(r_mat) <- ifelse(sds > 0, 1, NA_real_)
+  dimnames(r_mat) <- list(names(x), names(x))
+  r_mat
 }

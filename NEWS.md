@@ -1,4 +1,8 @@
 # `tidysdm` dev
+* speed up `filter_collinear()`: compute VIFs in O(p^3) via correlation matrix
+  inversion instead of repeated regressions, stream exact Pearson correlations
+  from `SpatRaster` objects in chunks without full-raster materialisation, and
+  optimize `stars`, `data.frame`, and `cor_caret` paths
 * optimize `predict_raster()` by removing per-chunk `dplyr` overhead and triple
   output copies, and add dedicated `simple_ensemble` and `repeat_ensemble`
   methods that hoist setup out of the chunk loop
