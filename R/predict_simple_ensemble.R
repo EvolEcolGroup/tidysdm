@@ -172,11 +172,6 @@ predict.simple_ensemble <-
       )
     }
 
-    # if there is no data, grab it from the first workflow
-    if (is.null(new_data)) {
-      new_data <- workflowsets::extract_mold(object$workflow[[1]])$predictors
-    }
-
     # filter models if we have a metric_thresh (and create weights based on this
     # metric); this is done before predicting, so that we only predict with the
     # models that pass the threshold
@@ -211,13 +206,27 @@ predict.simple_ensemble <-
         dplyr::pull(mean)
     }
 
-    # create list of predictions (only for the models passing the threshold)
-    pred_list <-
-      lapply(object$workflow[pass_thresh],
+    # create list of predictions (only for the models passing the threshold);
+    # when new_data is NULL, predict each workflow on its own baked training
+    # predictors via its parsnip fit so recipes with steps (e.g. step_poly,
+    # step_dummy) are not re-baked
+    active_wfs <- object$workflow[pass_thresh]
+    if (is.null(new_data)) {
+      pred_list <- lapply(active_wfs, function(wf) {
+        stats::predict(
+          workflows::extract_fit_parsnip(wf),
+          new_data = workflows::extract_mold(wf)$predictors,
+          type = "prob"
+        )
+      })
+    } else {
+      pred_list <- lapply(
+        active_wfs,
         stats::predict,
         new_data = new_data,
         type = "prob"
       )
+    }
     names(pred_list) <- object$wflow_id[pass_thresh]
     # turn it into a data.frame
     pred_list <- dplyr::bind_cols(data.frame(pred_list)) %>% tibble::as_tibble()

@@ -1,4 +1,7 @@
 # `tidysdm` dev
+* fix `calib_class_thresh()` and `predict.simple_ensemble(new_data = NULL)`
+  failing on ensembles whose recipes contain preprocessing steps such as
+  `step_poly()` or `step_dummy()`
 * `sdm_spec_glm()` gains `quadratic = TRUE` (and `raw = FALSE`) to fit a
   quadratic logistic GLM (orthogonal degree-2 polynomials on continuous
   predictors) directly inside a shared `workflow_set()`

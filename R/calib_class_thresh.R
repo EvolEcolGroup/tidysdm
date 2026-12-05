@@ -64,22 +64,15 @@ calib_class_thresh.simple_ensemble <- function(object,
                                                class_thresh,
                                                metric_thresh = NULL) {
   # check that there is no entry for this calibration
-  if (!is.null(attr(object, "class_thresholds", exact = TRUE))) {
-    ref_calib_tb <- attr(object, "class_thresholds", exact = TRUE)
-    if (any(unlist(
-      lapply(
-        ref_calib_tb %>% dplyr::pull("metric_thresh"),
-        identical,
-        metric_thresh
-      )
-    ) &
-      unlist(
-        lapply(
-          ref_calib_tb %>% dplyr::pull("class_thresh"),
-          identical,
-          class_thresh
-        )
-      ))) {
+  ref_calib_tb <- attr(object, "class_thresholds", exact = TRUE)
+  if (!is.null(ref_calib_tb)) {
+    same_metric <- vapply(
+      ref_calib_tb$metric_thresh, identical, logical(1), metric_thresh
+    )
+    same_class <- vapply(
+      ref_calib_tb$class_thresh, identical, logical(1), class_thresh
+    )
+    if (any(same_metric & same_class)) {
       message(
         "this ensemble is already calibrated for this combination of ",
         "`class_thresh` and `metric_thresh`"
@@ -89,49 +82,43 @@ calib_class_thresh.simple_ensemble <- function(object,
   }
 
   fun_names <- c("mean", "median", "weighted_mean", "weighted_median")
-  # generate predictions from the training data
+  # generate predictions on each workflow's own baked training predictors
+  # (new_data = NULL handles stepped recipes such as step_poly/step_dummy)
   training_preds <- stats::predict(
     object,
-    new_data = workflows::extract_mold(object$workflow[[1]])$predictors,
+    new_data = NULL,
     type = "prob",
     fun = fun_names,
     class_thresh = class_thresh,
     metric_thresh = metric_thresh
   )
   # extract the truth from the training data
-  training_outcomes <-
-    workflows::extract_mold((object$workflow[[1]]))$outcome %>% dplyr::pull(1)
+  training_outcomes <- workflows::extract_mold(
+    object$workflow[[1L]]
+  )$outcomes[[1L]]
 
-  # get the thresholds for each model
-  calib_tb <- tibble::tibble(
-    class_thresh = list(),
-    metric_thresh = list(),
-    fun = character(),
-    optim_value = numeric()
-  )
-  for (i_col in seq.int(ncol(training_preds))) {
-    optim_value <- optim_thresh(training_outcomes,
-      training_preds[, i_col],
+  # get the thresholds for each aggregating function
+  n_fun <- length(fun_names)
+  optim_values <- numeric(n_fun)
+  for (i_col in seq_len(n_fun)) {
+    optim_values[i_col] <- optim_thresh(
+      training_outcomes,
+      training_preds[[i_col]],
       metric = class_thresh
     )
-    calib_tb <- calib_tb %>%
-      dplyr::bind_rows(
-        tibble::tibble(
-          class_thresh = list(class_thresh),
-          metric_thresh = list(metric_thresh),
-          fun = fun_names[i_col],
-          optim_value = optim_value
-        )
-      )
   }
+  calib_tb <- tibble::tibble(
+    class_thresh = rep(list(class_thresh), n_fun),
+    metric_thresh = rep(list(metric_thresh), n_fun),
+    fun = fun_names,
+    optim_value = optim_values
+  )
 
   # now store the new thresholds
-  if (is.null(attr(object, "class_thresholds", exact = TRUE))) {
+  if (is.null(ref_calib_tb)) {
     attr(object, "class_thresholds") <- calib_tb
   } else {
-    attr(object, "class_thresholds") <-
-      attr(object, "class_thresholds", exact = TRUE) %>%
-      dplyr::bind_rows(calib_tb)
+    attr(object, "class_thresholds") <- dplyr::bind_rows(ref_calib_tb, calib_tb)
   }
   object
 }
@@ -143,8 +130,9 @@ calib_class_thresh.repeat_ensemble <- function(object,
                                                metric_thresh = NULL) {
   repeat_ids <- unique(object$rep_id)
 
-  if (is.null(attr(object, "class_thresholds_list", exact = TRUE))) {
-    attr(object, "class_thresholds_list") <- list()
+  calib_list <- attr(object, "class_thresholds_list", exact = TRUE)
+  if (is.null(calib_list)) {
+    calib_list <- list()
   }
 
   skipped <- character(0)
@@ -154,9 +142,7 @@ calib_class_thresh.repeat_ensemble <- function(object,
 
     # preserve any prior calibration for this repeat so we append rather
     # than overwrite when calib_class_thresh is called multiple times
-    prior_calib <- attr(object, "class_thresholds_list",
-      exact = TRUE
-    )[[i_rep]]
+    prior_calib <- calib_list[[i_rep]]
     if (!is.null(prior_calib)) {
       attr(object_rep, "class_thresholds") <- prior_calib
     }
@@ -180,9 +166,10 @@ calib_class_thresh.repeat_ensemble <- function(object,
       next
     }
 
-    attr(object, "class_thresholds_list")[[i_rep]] <-
-      attr(result, "class_thresholds", exact = TRUE)
+    calib_list[[i_rep]] <- attr(result, "class_thresholds", exact = TRUE)
   }
+
+  attr(object, "class_thresholds_list") <- calib_list
 
   if (length(skipped) > 0) {
     warning(
@@ -191,7 +178,7 @@ calib_class_thresh.repeat_ensemble <- function(object,
     )
   }
 
-  if (length(attr(object, "class_thresholds_list", exact = TRUE)) == 0) {
+  if (length(calib_list) == 0) {
     stop(
       "No repeats had any models passing metric_thresh; ",
       "calibration failed for all repeats."
