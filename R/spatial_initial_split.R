@@ -12,7 +12,11 @@
 #'   For example, if `prop_test = 0.2`, then 5 partitions will be created and
 #'   one of these will be used as the testing set (leaving 80% of the data for
 #'   training). Set to `NULL` for leave-one-out crossvalidation.
-#' @param strategy A sampling strategy from `spatialsample`
+#' @param strategy A sampling strategy from `spatialsample`, given either as a
+#'   function (e.g. `spatial_block_cv` or `spatialsample::spatial_block_cv`) or
+#'   as the name of that function (e.g. `"spatial_block_cv"`). A name is
+#'   convenient when the strategy is chosen programmatically, for example from
+#'   a configuration file.
 #' @param ... parameters to be passed to the `strategy` function (with the
 #'   exception of `v` which is calculated internally based on `prop_test`)
 #' @param prop Deprecated; use `prop_test` instead.
@@ -21,10 +25,16 @@
 #' @examples
 #' set.seed(123)
 #' block_initial <- spatial_initial_split(boston_canopy,
-#'   prop_test = 1 / 5, spatial_block_cv
+#'   prop_test = 1 / 5, strategy = spatial_block_cv
 #' )
 #' testing(block_initial)
 #' training(block_initial)
+#'
+#' # the strategy can also be given by name, e.g. from a configuration file
+#' cfg <- list(prop_test = 1 / 5, strategy = "spatial_block_cv")
+#' block_initial <- spatial_initial_split(boston_canopy,
+#'   prop_test = cfg$prop_test, strategy = cfg$strategy
+#' )
 #' @export
 
 
@@ -49,25 +59,34 @@ spatial_initial_split <- function(data,
     # handle legacy calls like spatial_initial_split(data, prop = 0.2, strategy)
     # where a positional `strategy` matched `prop_test`
     if (missing(strategy) && !missing(prop_test)) {
-      strategy_name <- deparse(substitute(prop_test))
-      strategy_fun <- tryCatch(prop_test, error = function(e) NULL)
-    } else {
-      strategy_name <- deparse(substitute(strategy))
-      strategy_fun <- tryCatch(strategy, error = function(e) NULL)
+      strategy <- prop_test
     }
     prop_test <- prop
-  } else {
-    strategy_name <- deparse(substitute(strategy))
-    strategy_fun <- tryCatch(strategy, error = function(e) NULL)
   }
 
-  # check that strategy is a spatialsample function (we check the
-  # environment of the function, so that it can also be given as
-  # spatialsample::spatial_block_cv)
-  is_spatialsample_fun <- is.function(strategy_fun) &&
-    identical(environment(strategy_fun), asNamespace("spatialsample"))
-  if (!is_spatialsample_fun) {
-    stop(strategy_name, " is not a function in spatialsample")
+  # the strategies are the functions exported by spatialsample that create a
+  # spatial resampling set (their names start with "spatial_")
+  strategy_names <- sort(grep("^spatial_",
+    getNamespaceExports("spatialsample"),
+    value = TRUE
+  ))
+  strategy_funs <- Filter(
+    is.function,
+    mget(strategy_names, envir = asNamespace("spatialsample"))
+  )
+  if (is.character(strategy)) {
+    # a strategy given by name: match it and get the function
+    strategy <- rlang::arg_match(strategy, names(strategy_funs))
+    strategy_fun <- strategy_funs[[strategy]]
+  } else if (!any(vapply(strategy_funs, identical, logical(1), y = strategy))) {
+    # a function must be one of the strategies itself, however it was given
+    # (bare name, with its namespace, or stored in a variable)
+    rlang::abort(paste0(
+      "`strategy` must be a spatialsample strategy (a function or its ",
+      "name), one of: ", paste(names(strategy_funs), collapse = ", ")
+    ))
+  } else {
+    strategy_fun <- strategy
   }
 
   if (is.null(prop_test)) {

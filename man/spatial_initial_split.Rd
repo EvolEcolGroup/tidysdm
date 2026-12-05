@@ -23,7 +23,11 @@ For example, if \code{prop_test = 0.2}, then 5 partitions will be created and
 one of these will be used as the testing set (leaving 80\% of the data for
 training). Set to \code{NULL} for leave-one-out crossvalidation.}
 
-\item{strategy}{A sampling strategy from \code{spatialsample}}
+\item{strategy}{A sampling strategy from \code{spatialsample}, given either as a
+function (e.g. \code{spatial_block_cv} or \code{spatialsample::spatial_block_cv}) or
+as the name of that function (e.g. \code{"spatial_block_cv"}). A name is
+convenient when the strategy is chosen programmatically, for example from
+a configuration file.}
 
 \item{...}{parameters to be passed to the \code{strategy} function (with the
 exception of \code{v} which is calculated internally based on \code{prop_test})}
@@ -43,8 +47,14 @@ initial split.
 \examples{
 set.seed(123)
 block_initial <- spatial_initial_split(boston_canopy,
-  prop_test = 1 / 5, spatial_block_cv
+  prop_test = 1 / 5, strategy = spatial_block_cv
 )
 testing(block_initial)
 training(block_initial)
+
+# the strategy can also be given by name, e.g. from a configuration file
+cfg <- list(prop_test = 1 / 5, strategy = "spatial_block_cv")
+block_initial <- spatial_initial_split(boston_canopy,
+  prop_test = cfg$prop_test, strategy = cfg$strategy
+)
 }
