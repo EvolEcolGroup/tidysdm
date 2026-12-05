@@ -118,3 +118,23 @@ test_that("predict_raster works correctly in chunks", {
     terra::timeInfo(prediction_future_b_chunk)
   )
 })
+
+test_that("predict_raster works for repeat_ensemble in chunks", {
+  pred_rep <- predict_raster(lacerta_rep_ens, climate_future,
+    fun = c("mean", "median")
+  )
+  pred_rep_chunk <- predict_raster(lacerta_rep_ens, climate_future,
+    fun = c("mean", "median"),
+    n = 10^5
+  )
+  expect_identical(names(pred_rep), c("mean", "median"))
+  expect_equal(as.matrix(pred_rep), as.matrix(pred_rep_chunk), tolerance = 1e-6)
+
+  # repeat_ensemble binary prediction
+  rep_cal <- calib_class_thresh(lacerta_rep_ens, class_thresh = "tss_max")
+  pred_rep_b <- predict_raster(rep_cal, climate_future,
+    type = "class", class_thresh = "tss_max"
+  )
+  expect_identical(names(pred_rep_b), "binary_mean.majority")
+  expect_true(terra::is.factor(pred_rep_b))
+})

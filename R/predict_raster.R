@@ -13,6 +13,9 @@
 #'   memory at any point in time (it defaults to 4). This is used to determine
 #'   whether rasters can be processed in one go, or in chunks. If you get an out
 #'   of memory error, increase `n`. See [terra::writeStart()] for more details.
+#' @param type,fun,class_fun,metric_thresh,class_thresh,members,by_repeat
+#'   arguments passed to [predict.simple_ensemble()] or
+#'   [predict.repeat_ensemble()].
 #' @param ... parameters to be passed to the standard `predict()` function for
 #'   the appropriate object type (e.g. `metric_thresh`, `class_thresh` or
 #'   `fun`). See the documentation of the relevant `predict()` method for
@@ -38,8 +41,7 @@ predict_raster.default <- function(object, raster, filename = "", n = 4,
     is_stars <- FALSE
   }
 
-  # we need to figure out how many layers we will need in the output raster
-  # we predict with 5 random points
+  # Figure out output layer names and factor levels from 5 random non-NA cells
   rast_sub_values <- terra::spatSample(raster,
     size = 5,
     na.rm = TRUE,
@@ -47,87 +49,246 @@ predict_raster.default <- function(object, raster, filename = "", n = 4,
     method = "random"
   )
 
-  if (nrow(rast_sub_values) == 0) {
+  if (nrow(rast_sub_values) == 0L) {
     stop("We could not find any non-NA value in the raster")
   }
 
-  # make predictions
   pred <- stats::predict(object, rast_sub_values, ...)
-  n_layers_out <- ncol(pred)
   layer_names <- names(pred)
+  factor_levels <- lapply(pred, function(col) {
+    if (is.factor(col)) {
+      levels(col)
+    } else if (is.character(col)) {
+      levels(factor(col))
+    } else {
+      NULL
+    }
+  })
   rm(pred)
 
-  # start reading the raster
-  terra::readStart(raster)
-  on.exit(terra::readStop(raster))
+  pred_raster_core(
+    raster = raster,
+    is_stars = is_stars,
+    filename = filename,
+    n = n,
+    pred_fun = function(df) stats::predict(object, df, ...),
+    layer_names = layer_names,
+    factor_levels = factor_levels
+  )
+}
 
-  # now create an output raster with the correct number of layers
+#' @rdname predict_raster
+#' @export
+predict_raster.simple_ensemble <- function(object, raster, filename = "", n = 4,
+                                           type = "prob",
+                                           fun = "mean",
+                                           metric_thresh = NULL,
+                                           class_thresh = NULL,
+                                           members = FALSE,
+                                           ...) {
+  if (inherits(raster, "stars")) {
+    is_stars <- TRUE
+    raster <- as(raster, "SpatRaster")
+  } else {
+    is_stars <- FALSE
+  }
+
+  # Hoist validation, metric pruning, weights, and calibration lookup once
+  plan <- prep_simple_pred(
+    object = object,
+    type = type,
+    fun = fun,
+    metric_thresh = metric_thresh,
+    class_thresh = class_thresh,
+    members = members
+  )
+
+  layer_names <- character(0)
+  factor_levels <- list()
+  if (plan$have_fun) {
+    layer_names <- c(layer_names, plan$fun)
+    lvl <- if (plan$type == "class") plan$class_levels else NULL
+    factor_levels <- c(factor_levels, rep(list(lvl), length(plan$fun)))
+  }
+  if (plan$members) {
+    lvl1 <- levels(
+      workflows::extract_mold(plan$active_wfs[[1L]])$outcomes[[1L]]
+    )[1L]
+    mem_names <- make.names(
+      paste(plan$wflow_ids, paste0(".pred_", lvl1), sep = "."),
+      unique = TRUE
+    )
+    layer_names <- c(layer_names, mem_names)
+    factor_levels <- c(factor_levels, rep(list(NULL), length(mem_names)))
+  }
+
+  pred_raster_core(
+    raster = raster,
+    is_stars = is_stars,
+    filename = filename,
+    n = n,
+    pred_fun = function(df) run_simple_pred(plan, new_data = df),
+    layer_names = layer_names,
+    factor_levels = factor_levels
+  )
+}
+
+#' @rdname predict_raster
+#' @export
+predict_raster.repeat_ensemble <- function(object, raster, filename = "", n = 4,
+                                           type = "prob",
+                                           fun = "mean",
+                                           class_fun = c("majority", "prop"),
+                                           metric_thresh = NULL,
+                                           class_thresh = NULL,
+                                           by_repeat = FALSE,
+                                           ...) {
+  if (inherits(raster, "stars")) {
+    is_stars <- TRUE
+    raster <- as(raster, "SpatRaster")
+  } else {
+    is_stars <- FALSE
+  }
+
+  # Hoist repeat splitting, metric pruning, calibration lookup, and warnings
+  plan <- prep_repeat_pred(
+    object = object,
+    type = type,
+    fun = fun,
+    class_fun = class_fun,
+    metric_thresh = metric_thresh,
+    class_thresh = class_thresh,
+    by_repeat = by_repeat
+  )
+
+  if (plan$by_repeat || ("none" %in% plan$fun)) {
+    layer_names <- character(0)
+    factor_levels <- list()
+    lvl1 <- levels(
+      workflows::extract_mold(
+        plan$rep_plans[[1L]]$active_wfs[[1L]]
+      )$outcomes[[1L]]
+    )[1L]
+    for (k in seq_along(plan$rep_plans)) {
+      rp <- plan$rep_plans[[k]]
+      prefix <- plan$valid_ids[k]
+      if (rp$have_fun) {
+        layer_names <- c(layer_names, paste(prefix, rp$fun, sep = "."))
+        lvl <- if (rp$type == "class") rp$class_levels else NULL
+        factor_levels <- c(factor_levels, rep(list(lvl), length(rp$fun)))
+      }
+      if (rp$members) {
+        mem_names <- make.names(
+          paste(rp$wflow_ids, paste0(".pred_", lvl1), sep = "."),
+          unique = TRUE
+        )
+        layer_names <- c(layer_names, paste(prefix, mem_names, sep = "."))
+        factor_levels <- c(factor_levels, rep(list(NULL), length(mem_names)))
+      }
+    }
+  } else if (plan$type == "prob") {
+    layer_names <- plan$fun
+    factor_levels <- rep(list(NULL), length(plan$fun))
+  } else {
+    layer_names <- paste(plan$fun, plan$class_fun, sep = ".")
+    lvl <- if (plan$class_fun == "majority") plan$class_levels else NULL
+    factor_levels <- rep(list(lvl), length(plan$fun))
+  }
+
+  pred_raster_core(
+    raster = raster,
+    is_stars = is_stars,
+    filename = filename,
+    n = n,
+    pred_fun = function(df) run_repeat_pred(plan, new_data = df),
+    layer_names = layer_names,
+    factor_levels = factor_levels
+  )
+}
+
+# Shared chunked raster prediction loop avoiding dplyr mutate/filter overhead,
+# extraneous `row` columns, and redundant matrix <-> data.frame copies
+pred_raster_core <- function(raster, is_stars, filename, n, pred_fun,
+                             layer_names, factor_levels) {
+  n_layers_out <- length(layer_names)
+  has_factors <- any(terra::is.factor(raster))
+
+  terra::readStart(raster)
+  on.exit(terra::readStop(raster), add = TRUE)
+
   pred_raster <- terra::rast(raster, nlyr = n_layers_out)
   pred_raster_out <- terra::writeStart(pred_raster, filename = filename, n = n)
+  any_valid <- FALSE
 
+  for (i in seq_len(pred_raster_out$n)) {
+    row_i <- pred_raster_out$row[i]
+    nrows_i <- pred_raster_out$nrows[i]
 
-  for (i in 1:pred_raster_out$n) {
-    # read the values
-    rast_sub_values <- terra::readValues(raster,
-      pred_raster_out$row[i],
-      pred_raster_out$nrows[i],
-      dataframe = TRUE
-    )
-    tot_df_rows <- nrow(rast_sub_values)
-    # add row numbers to the data frame
-    rast_sub_values <- rast_sub_values %>%
-      dplyr::mutate(row = dplyr::row_number()) %>%
-      dplyr::filter(stats::complete.cases(rast_sub_values))
-    # remove lines with any NA
-    # this is important, as the predict function will not work with NA values
-    # and we need to remove them before passing the data to the predict function
-
-    # create a data.frame with predictions that has the same number of rows
-    # as the original data frame
-    pred_all <- data.frame(matrix(NA_real_,
-      nrow = tot_df_rows,
-      ncol = n_layers_out
-    ))
-    names(pred_all) <- layer_names
-
-    # make predictions (only if we have some values to predict)
-    if (nrow(rast_sub_values) > 0) {
-      pred <- stats::predict(object, rast_sub_values, ...)
-      # if predict() returns character columns, coerce to factor
-      pred[] <- lapply(pred, function(x) if (is.character(x)) factor(x) else x)
-      pred_all[rast_sub_values$row, ] <- pred
-    }
-
-
-    # write the values
-    terra::writeValues(
-      pred_raster, as.matrix(pred_all),
-      pred_raster_out$row[i],
-      pred_raster_out$nrows[i]
-    )
-  }
-
-  for (i in seq_len(ncol(pred))) {
-    # if a given prediction is a factor, we need to convert the relevant layer
-    if (is.factor(pred %>% dplyr::pull(i))) {
-      levels_in_factor <- levels(pred %>% dplyr::pull(i))
-
-      levels(pred_raster[[i]]) <-
-        data.frame(
-          id = seq_along(levels_in_factor),
-          class = levels_in_factor
+    if (!has_factors) {
+      vals_mat <- terra::readValues(raster, row_i, nrows_i, mat = TRUE)
+      tot_df_rows <- nrow(vals_mat)
+      cc <- which(stats::complete.cases(vals_mat))
+      if (length(cc) > 0L) {
+        rast_sub_values <- as.data.frame(
+          if (length(cc) == tot_df_rows) {
+            vals_mat
+          } else {
+            vals_mat[cc, , drop = FALSE]
+          },
+          check.names = FALSE
         )
+      }
+      rm(vals_mat)
+    } else {
+      rast_sub_values <- terra::readValues(
+        raster, row_i, nrows_i,
+        dataframe = TRUE
+      )
+      tot_df_rows <- nrow(rast_sub_values)
+      cc <- which(stats::complete.cases(rast_sub_values))
+      if (length(cc) > 0L && length(cc) < tot_df_rows) {
+        rast_sub_values <- rast_sub_values[cc, , drop = FALSE]
+      }
+    }
+
+    pred_all <- matrix(NA_real_, nrow = tot_df_rows, ncol = n_layers_out)
+
+    if (length(cc) > 0L) {
+      any_valid <- TRUE
+      pred <- pred_fun(rast_sub_values)
+      for (j in seq_len(n_layers_out)) {
+        col_j <- pred[[j]]
+        if (is.character(col_j)) {
+          col_j <- factor(col_j, levels = factor_levels[[j]])
+        }
+        pred_all[cc, j] <- if (is.factor(col_j)) as.integer(col_j) else col_j
+      }
+      rm(pred)
+    }
+
+    terra::writeValues(pred_raster, pred_all, row_i, nrows_i)
+  }
+
+  if (!any_valid) {
+    terra::writeStop(pred_raster)
+    stop("We could not find any non-NA value in the raster")
+  }
+
+  for (i in seq_len(n_layers_out)) {
+    lvls <- factor_levels[[i]]
+    if (!is.null(lvls)) {
+      levels(pred_raster[[i]]) <- data.frame(
+        id = seq_along(lvls),
+        class = lvls
+      )
     }
   }
 
-  # update names of the prediction raster
   names(pred_raster) <- layer_names
-  # update if it is a factor
-  if (is.factor(pred %>% dplyr::pull(1))) {
+  if (!is.null(factor_levels[[1L]])) {
     names(pred_raster) <- paste0("binary_", names(pred_raster))
   }
 
-  # set the time to match the raster of origin
   terra::time(pred_raster, tstep = terra::timeInfo(raster)$step) <-
     rep(terra::time(raster)[1], terra::nlyr(pred_raster))
 
