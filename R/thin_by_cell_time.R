@@ -101,20 +101,17 @@ thin_by_cell_time <- function(data, raster, coords = NULL, time_col = "time",
 
   # Whether a (time slice, cell) pair can be kept does not depend on the order
   # of the points: check each occupied pair once, extracting values only for
-  # the occupied cells of each time slice
+  # the occupied cells (keep in-bounds cells when the raster defines geometry
+  # without values)
   first <- which(!duplicated(pair_key))
   pair_ok <- !is.na(cell_ids[first]) | !drop_na
-  if (drop_na && any(pair_ok)) {
-    ok_by_t <- split(which(pair_ok), ti_ord[first[pair_ok]])
-    for (t_chr in names(ok_by_t)) {
-      idx <- ok_by_t[[t_chr]]
-      r_t <- raster[[as.integer(t_chr)]]
-      # keep in-bounds cells when the raster defines geometry without values
-      if (terra::hasValues(r_t)) {
-        vals <- terra::extract(r_t, cell_ids[first[idx]])
-        pair_ok[idx] <- !is.na(vals[[1L]])
-      }
-    }
+  if (drop_na && any(pair_ok) && terra::hasValues(raster)) {
+    idx <- which(pair_ok)
+    vals <- cell_layer_values(raster,
+      cells = cell_ids[first[idx]],
+      layers = ti_ord[first[idx]]
+    )
+    pair_ok[idx] <- !is.na(vals)
   }
   point_ok <- pair_ok[match(pair_key, pair_key[first])]
 
@@ -164,6 +161,34 @@ thin_by_cell_time <- function(data, raster, coords = NULL, time_col = "time",
     ]
   }
   data_thin
+}
+
+# Values of `raster` at the given cells, each taken from its own layer. The
+# layers needed are extracted together for blocks of cells, one call per block
+# rather than one per layer, holding at most about max_values values at once
+cell_layer_values <- function(raster, cells, layers, max_values = 1e7) {
+  # keep only the layers needed
+  used <- sort(unique(layers))
+  if (length(used) < terra::nlyr(raster)) {
+    raster <- terra::subset(raster, used)
+  }
+  layer_pos <- match(layers, used)
+  # extract each cell once, in blocks of cells
+  u_cells <- unique(cells)
+  cell_pos <- match(cells, u_cells)
+  block <- max(1L, floor(max_values / length(used)))
+  vals <- rep(NA_real_, length(cells))
+  for (s in seq(1L, length(u_cells), by = block)) {
+    e <- min(s + block - 1L, length(u_cells))
+    # a matrix of cells (rows) by layers (columns)
+    m <- terra::extract(raster, u_cells[s:e], raw = TRUE)
+    in_block <- which(cell_pos >= s & cell_pos <= e)
+    vals[in_block] <- m[cbind(
+      cell_pos[in_block] - s + 1L,
+      layer_pos[in_block]
+    )]
+  }
+  vals
 }
 
 # A key identifying each (time index, cell) pair; NA cells (points outside the

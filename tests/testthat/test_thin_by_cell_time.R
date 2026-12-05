@@ -174,3 +174,18 @@ test_that("thin_by_cell_time works with Date times", {
   )
   expect_identical(thin_stars_date, thin_date)
 })
+
+test_that("cell_layer_values takes each value from its own layer", {
+  r <- terra::rast(ncols = 3, nrows = 2, nlyrs = 4)
+  terra::values(r) <- seq_len(24)
+  r[[3]][2] <- NA
+  cells <- c(1, 2, 6, 2, 5)
+  layers <- c(1, 3, 4, 4, 3)
+  expected <- c(1, NA, 24, 20, 17)
+  expect_identical(cell_layer_values(r, cells, layers), expected)
+  # the same in blocks of one cell
+  expect_identical(
+    cell_layer_values(r, cells, layers, max_values = 1),
+    expected
+  )
+})
