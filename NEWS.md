@@ -1,4 +1,7 @@
 # `tidysdm` dev
+* `control_ensemble_grid()`, `control_ensemble_resamples()`, and
+  `control_ensemble_bayes()` now accept `save_pred`, `save_workflow`, and `...`
+  to forward options such as `parallel_over` and `pkgs`
 * `maxnet_fit()` now deduplicates presences against background in O(n) before
   calling `maxnet::maxnet()` and forwards `...`; fix `maxent()` quosure
   capture, `tunable.maxent()` package metadata, and single-class prediction
