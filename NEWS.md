@@ -8,7 +8,9 @@
   `make_mask_from_presence()`: use O(M) exponential-key sampling and layer-1
   reads for `method = "bias"`, crop to `dist_max` before masking, match times
   in O(N log T) without repeated `bind_rows()`/`sf` rebuilds, and use
-  `sf::st_combine()` for presence masks
+  `sf::st_combine()` for presence masks; for a given seed, `method = "bias"`
+  now samples different points than earlier versions (from the same
+  distribution)
 * speed up spatial thinning: `thin_by_dist()` and `thin_by_dist_time()` now
   find neighbours on a grid (projected data) or with a spatial index (lonlat
   data) and thin a sparse adjacency graph, instead of dense O(N^2) matrices;
@@ -16,6 +18,9 @@
   raster cells, and `thin_by_cell_time()` matches times in O(N log T) and
   thins all time slices in a single pass; for a given seed, all keep the same
   points as before
+* `thin_by_dist()` and `thin_by_dist_time()` now return the rows of a
+  `data.frame` unchanged (the coordinates were moved to the last columns, and
+  `sf` attributes were left behind)
 * optimize `blockcv2rsample()` and `blockcv2initial_split()` to share a single
   copy of `data` via integer indices (O(n) instead of O(n^2) memory for LOO),
   stream `niche_overlap()` in 1-2 passes without temporary rasters, and speed
@@ -23,7 +28,9 @@
 * speed up `filter_collinear()`: compute VIFs in O(p^3) via correlation matrix
   inversion instead of repeated regressions, stream exact Pearson correlations
   from `SpatRaster` objects in chunks without full-raster materialisation, and
-  optimize `stars`, `data.frame`, and `cor_caret` paths
+  optimize `stars`, `data.frame`, and `cor_caret` paths; among exactly
+  collinear variables, `method = "vif_step"` now removes the first one (ties
+  between infinite VIFs were broken by rounding errors)
 * optimize `predict_raster()` by removing per-chunk `dplyr` overhead and triple
   output copies, and add dedicated `simple_ensemble` and `repeat_ensemble`
   methods that hoist setup out of the chunk loop
@@ -48,9 +55,13 @@
   capture, `tunable.maxent()` package metadata, and single-class prediction
 * `boyce_cont()` now computes overlapping window counts in O(N log N) via
   `findInterval()` (and prefix sums for case weights)
+* fix `boyce_cont()` with case weights from `hardhat` (e.g.
+  `hardhat::importance_weights()`, used when tuning with case weights)
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
   matrices in a single O(N log N) pass (removing the 1,000-quantile
-  approximation for large datasets) and add a `tss()` method for `sf` objects
+  approximation for large datasets, and the rounding of thresholds to 8
+  decimals, which could shift them past a data value) and add a `tss()`
+  method for `sf` objects; optimal thresholds and the metrics can change
 * `spatial_initial_split()`: `strategy` can now also be given by name (e.g.
   `"spatial_block_cv"`, from a configuration file), as
   `spatialsample::spatial_block_cv`, or as a function stored in a variable
@@ -118,6 +129,9 @@
 * fix `extrapol_mess()`, which matched the columns of `training` to the layers
   of `x` (or the columns of a `data.frame`) by position rather than by name;
   the `data.frame` method now also works with tibbles
+* `extrapol_mess()` for a `data.frame` now returns `NA` for rows where all
+  predictors are `NA`, as the raster methods do (it returned `Inf`, with a
+  warning)
 * fix `maxnet_fit()` (and thus fitting a `maxent()` model) when `data` is a
   plain `data.frame` rather than a tibble
 * fix `gam_formula()`, which added smooths for all predictors (including
