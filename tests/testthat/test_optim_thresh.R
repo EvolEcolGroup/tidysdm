@@ -81,3 +81,40 @@ test_that("optim_thresh achieves the target sensitivity", {
     "should be a number between 0 and 1"
   )
 })
+
+test_that("optim_thresh and tss_max/kap_max are exact for n > 1000", {
+  # 1,200 presences and 1,200 absences so the old 1,001-quantile shortcut
+  # would have subsampled thresholds
+  truth <- factor(
+    c(rep("presence", 1200), rep("absence", 1200)),
+    levels = c("presence", "absence")
+  )
+  # True optimum is at 0.5003 (between quantile breaks)
+  estimate <- c(
+    seq(0.5003, 0.9, length.out = 1200),
+    c(seq(0.1, 0.5002, length.out = 1199), 0.50025)
+  )
+  expect_identical(
+    optim_thresh(truth, estimate, metric = "tss_max"),
+    0.5003
+  )
+  expect_identical(
+    tss_max_vec(truth, estimate),
+    1
+  )
+  expect_identical(
+    kap_max_vec(truth, estimate),
+    1
+  )
+  # Floating-point boundary check for sensitivity (0.14 * 100 > 14 in IEEE 754)
+  truth_100 <- factor(
+    c(rep("presence", 100), rep("absence", 100)),
+    levels = c("presence", "absence")
+  )
+  est_100 <- c(
+    seq(0.01, 1.0, length.out = 100),
+    seq(0.0, 0.5, length.out = 100)
+  )
+  th_14 <- optim_thresh(truth_100, est_100, metric = c("sens", 0.14))
+  expect_identical(sum(est_100[1:100] >= th_14), 14L)
+})

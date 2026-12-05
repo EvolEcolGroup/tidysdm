@@ -1,4 +1,7 @@
 # `tidysdm` dev
+* `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
+  matrices in a single O(N log N) pass (removing the 1,000-quantile
+  approximation for large datasets) and add a `tss()` method for `sf` objects
 * `spatial_initial_split()`: `strategy` can now also be given by name (e.g.
   `"spatial_block_cv"`, from a configuration file), as
   `spatialsample::spatial_block_cv`, or as a function stored in a variable

@@ -32,17 +32,18 @@ optim_thresh <- function(truth, estimate, metric, event_level = "first") {
   }
   # separate estimates into presences and background
   if (identical(event_level, "first")) {
-    pres_level <- levels(truth)[1]
-    absence_level <- levels(truth)[2]
+    pres_idx <- 1L
+    absence_idx <- 2L
   } else if (identical(event_level, "second")) {
-    pres_level <- levels(truth)[2]
-    absence_level <- levels(truth)[1]
+    pres_idx <- 2L
+    absence_idx <- 1L
   } else {
     stop("event_level should be either 'first' or 'second'")
   }
 
-  presences <- estimate[truth == pres_level]
-  absences <- estimate[truth == absence_level]
+  truth_int <- as.integer(truth)
+  presences <- estimate[!is.na(truth_int) & truth_int == pres_idx]
+  absences <- estimate[!is.na(truth_int) & truth_int == absence_idx]
 
   if (length(metric) == 2 && metric[1] %in% c("sensitivity", "sens")) {
     optim_thresh_sens(presences, absences, as.numeric(metric[2]))
@@ -73,11 +74,29 @@ optim_thresh_sens <- function(presences, absences, sens_target) {
   if (is.na(sens_target) || sens_target < 0 || sens_target > 1) {
     stop("the target sensitivity should be a number between 0 and 1")
   }
-  conf_matrix_df <- conf_matrix_df(presences, absences)
-  sens <- (conf_matrix_df$tp / (conf_matrix_df$tp + conf_matrix_df$fn))
-  # sensitivity decreases as the threshold increases, so we take the highest
-  # threshold that still achieves the target sensitivity
-  return(max(conf_matrix_df$thresh[sens >= sens_target]))
+  if (anyNA(presences)) {
+    presences <- presences[!is.na(presences)]
+  }
+  if (sens_target == 0) {
+    if (anyNA(absences)) {
+      absences <- absences[!is.na(absences)]
+    }
+    return(max(presences, absences))
+  }
+  n_p <- length(presences)
+  # Find the smallest integer n_needed such that n_needed / n_p >= sens_target,
+  # accounting for floating-point rounding in sens_target * n_p
+  n_needed <- as.integer(ceiling(sens_target * n_p))
+  if (n_needed > 1L && (n_needed - 1L) / n_p >= sens_target) {
+    n_needed <- n_needed - 1L
+  }
+  while (n_needed < n_p && n_needed / n_p < sens_target) {
+    n_needed <- n_needed + 1L
+  }
+  # The highest threshold with at least n_needed presences >= t is the
+  # (n_p - n_needed + 1)-th smallest presence value, found in O(N_p)
+  k <- n_p - n_needed + 1L
+  sort(presences, partial = k)[k]
 }
 
 #' Find threshold that maximises TSS
@@ -89,12 +108,11 @@ optim_thresh_sens <- function(presences, absences, sens_target) {
 #' @returns the probability threshold for the event
 #' @keywords internal
 optim_thresh_tss_max <- function(presences, absences) {
-  conf_matrix_df <- conf_matrix_df(presences, absences)
-  sens <- (conf_matrix_df$tp / (conf_matrix_df$tp + conf_matrix_df$fn))
-  spec <- (conf_matrix_df$tn / (conf_matrix_df$tn + conf_matrix_df$fp))
-
-  tss <- (sens + spec) - 1
-  return(conf_matrix_df$thresh[which.max(tss)])
+  cm <- conf_matrix_df(presences, absences)
+  n_p <- sum(!is.na(presences))
+  n_a <- sum(!is.na(absences))
+  tss <- cm$tp / n_p + cm$tn / n_a - 1
+  cm$thresh[which.max(tss)]
 }
 
 #' Find threshold that maximises Kappa
@@ -106,19 +124,14 @@ optim_thresh_tss_max <- function(presences, absences) {
 #' @returns the probability threshold for the event
 #' @keywords internal
 optim_thresh_kap_max <- function(presences, absences) {
-  conf_matrix_df <- conf_matrix_df(presences, absences)
-  n <- rowSums(conf_matrix_df[, 2:5])
-  obs_accuracy <- (conf_matrix_df$tp + conf_matrix_df$tn) / n
+  cm <- conf_matrix_df(presences, absences)
+  n_p <- as.numeric(sum(!is.na(presences)))
+  n_a <- as.numeric(sum(!is.na(absences)))
+  n <- n_p + n_a
+  obs_accuracy <- (cm$tp + cm$tn) / n
   exp_accuracy <- (
-    (
-      (conf_matrix_df$tn + conf_matrix_df$fp) *
-        (conf_matrix_df$tn + conf_matrix_df$fn) / n
-    ) +
-      (
-        (conf_matrix_df$tp + conf_matrix_df$fn) *
-          (conf_matrix_df$tp + conf_matrix_df$fp) / n
-      )
-  ) / n
+    n_a * (cm$tn + cm$fn) + n_p * (cm$tp + cm$fp)
+  ) / (n * n)
   kap <- (obs_accuracy - exp_accuracy) / (1 - exp_accuracy)
-  return(conf_matrix_df$thresh[which.max(kap)])
+  cm$thresh[which.max(kap)]
 }

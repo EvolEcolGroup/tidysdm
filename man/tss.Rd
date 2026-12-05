@@ -3,6 +3,7 @@
 \name{tss}
 \alias{tss}
 \alias{tss.data.frame}
+\alias{tss.sf}
 \title{TSS - True Skill Statistics}
 \usage{
 tss(data, ...)
@@ -17,6 +18,8 @@ tss(data, ...)
   event_level = "first",
   ...
 )
+
+\method{tss}{sf}(data, ...)
 }
 \arguments{
 \item{data}{Either a data.frame containing the columns specified by the truth
