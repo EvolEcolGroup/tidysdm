@@ -32,10 +32,10 @@ library(tidysdm)
 #> ✔ broom        1.0.13     ✔ recipes      1.4.0 
 #> ✔ dials        1.4.5      ✔ rsample      1.3.2 
 #> ✔ dplyr        1.2.1      ✔ tailor       0.1.0 
-#> ✔ ggplot2      4.0.4      ✔ tidyr        1.3.2 
+#> ✔ ggplot2      4.0.5      ✔ tidyr        1.3.2 
 #> ✔ infer        1.1.0      ✔ tune         2.1.0 
 #> ✔ modeldata    1.6.0      ✔ workflows    1.3.0 
-#> ✔ parsnip      1.6.1      ✔ workflowsets 1.1.1 
+#> ✔ parsnip      1.7.0      ✔ workflowsets 1.1.1 
 #> ✔ purrr        1.2.2      ✔ yardstick    1.5.0
 #> ── Conflicts ───────────────────────────────────────── tidymodels_conflicts() ──
 #> ✖ purrr::discard() masks scales::discard()
@@ -718,21 +718,21 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (472ms)
+#> ✔ 1 of 4 resampling: default_glm (400ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (2.5s)
+#> ✔ 2 of 4 tuning:     default_rf (2.1s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
 #> There were issues with some computations   A: x1
-#> There were issues with some computations   A: x3
+#> There were issues with some computations   A: x2
 #> There were issues with some computations   A: x5
 #> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (8.4s)
+#> ✔ 3 of 4 tuning:     default_gbm (6.8s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (2.1s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.8s)
 ```
 
 Note that `workflow_set` correctly detects that we have no tuning
@@ -1158,19 +1158,19 @@ for (i_repeat in 1:3) {
 }
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (438ms)
+#> ✔ 1 of 2 resampling: default_glm (384ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (2.1s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.8s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (443ms)
+#> ✔ 1 of 2 resampling: default_glm (372ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (2.1s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.8s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (440ms)
+#> ✔ 1 of 2 resampling: default_glm (372ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (2.1s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.8s)
 ```
 
 Now we can create a `repeat_ensemble` from the list:
