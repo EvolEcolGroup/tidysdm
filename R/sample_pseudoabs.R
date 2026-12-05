@@ -46,31 +46,44 @@ sample_pseudoabs <- function(data, raster, n, coords = NULL,
                              method = "random", class_label = "pseudoabs",
                              return_pres = TRUE) {
   if (inherits(raster, "stars")) raster <- as(raster, "SpatRaster")
-  return_sf <- FALSE # flag whether we need to return an sf object
-  if (inherits(data, "sf")) {
-    bind_col <- TRUE
-    if (all(c("X", "Y") %in% names(data))) {
-      if (any(is.na(data[, c("X", "Y")]))) {
-        stop("sf object contains NA values in the X and Y coordinates")
-      } else if (all(
-        sf::st_drop_geometry(data[, c("X", "Y")]) ==
-          sf::st_coordinates(data)
-      )) {
-        bind_col <- FALSE
-      } else {
-        stop(
-          "sf object contains X and Y coordinates that do not match the ",
-          "sf point geometry"
-        )
-      }
-    }
-    if (bind_col) {
-      data <- data %>% dplyr::bind_cols(sf::st_coordinates(data))
-    }
-    crs_from_sf <- sf::st_crs(data)
-    return_sf <- TRUE
+  coord_info <- extract_sampling_coords(data, coords)
+  xy_pres <- coord_info$xy
+  coords <- coord_info$coords
+  return_sf <- coord_info$return_sf
+  crs_from_sf <- coord_info$crs
+
+  dist_bounds <- parse_pseudoabs_method(method)
+  pseudoabsences <- sample_pseudoabs_xy(
+    xy_pres = xy_pres,
+    raster = raster,
+    n = n,
+    coords = coords,
+    dist_min = dist_bounds$dist_min,
+    dist_max = dist_bounds$dist_max,
+    class_label = class_label
+  )
+
+  if (return_pres) {
+    presences <- tibble::as_tibble(as.data.frame(xy_pres))
+    names(presences) <- coords
+    presences$class <- "presence"
+    pseudoabsences <- dplyr::bind_rows(presences, pseudoabsences)
+    pseudoabsences$class <- stats::relevel(
+      factor(pseudoabsences$class),
+      ref = "presence"
+    )
   }
-  coords <- check_coords_names(data, coords)
+  if (return_sf) {
+    pseudoabsences <- sf::st_as_sf(
+      pseudoabsences,
+      coords = coords,
+      crs = crs_from_sf
+    )
+  }
+  pseudoabsences
+}
+
+parse_pseudoabs_method <- function(method) {
   dist_min <- dist_max <- NULL
   if (method[1] == "dist_disc") {
     if (length(method) != 3) {
@@ -103,45 +116,66 @@ sample_pseudoabs <- function(data, raster, n, coords = NULL,
       "'dist_max', or 'dist_disc'"
     )
   }
-  xy_pres <- as.matrix(as.data.frame(data)[, coords])
-  # get a one layer raster
-  sampling_raster <- raster[[1]]
-  names(sampling_raster) <- "class"
-  # turn presences into additional NAs
-  sampling_raster[stats::na.omit(
-    terra::cellFromXY(sampling_raster, xy_pres)
-  )] <- NA
+  list(dist_min = dist_min, dist_max = dist_max)
+}
 
-  # remove buffer < dist_min (or first parameter for disc)
-  if (!is.null(dist_min)) {
-    min_buffer <- terra::buffer(
-      terra::vect(xy_pres,
-        crs = terra::crs(sampling_raster)
-      ),
-      dist_min
-    )
-    sampling_raster <- terra::mask(sampling_raster,
+# Core single-slice pseudo-absence sampler: deduplicates presences, crops to
+# max_buffer before masking, applies dist_min on the cropped raster, and masks
+# presence cells after cropping
+sample_pseudoabs_xy <- function(xy_pres, raster, n, coords,
+                                dist_min = NULL, dist_max = NULL,
+                                class_label = "pseudoabs") {
+  sampling_raster <- raster[[1L]]
+  names(sampling_raster) <- "class"
+
+  xy_u <- unique(xy_pres)
+  pts_vect <- if (!is.null(dist_min) || !is.null(dist_max)) {
+    terra::vect(xy_u, crs = terra::crs(sampling_raster))
+  } else {
+    NULL
+  }
+
+  no_overlap <- FALSE
+  # Apply dist_max first so cropping shrinks the raster before dist_min / NA
+  if (!is.null(dist_max)) {
+    max_buffer <- terra::buffer(pts_vect, dist_max)
+    buf_ext <- terra::ext(max_buffer)
+    if (terra::relate(terra::ext(sampling_raster), buf_ext, "intersects")) {
+      sampling_raster <- terra::crop(sampling_raster, buf_ext)
+      sampling_raster <- terra::mask(
+        sampling_raster, max_buffer,
+        touches = FALSE
+      )
+    } else {
+      no_overlap <- TRUE
+    }
+  }
+
+  if (!no_overlap && !is.null(dist_min)) {
+    min_buffer <- terra::buffer(pts_vect, dist_min)
+    sampling_raster <- terra::mask(
+      sampling_raster,
       min_buffer,
       inverse = TRUE,
       touches = FALSE
     )
   }
-  # remove buffer >dist_max (or second parameter for disc)
-  if (!is.null(dist_max)) {
-    max_buffer <- terra::buffer(
-      terra::vect(xy_pres,
-        crs = terra::crs(sampling_raster)
-      ),
-      dist_max
-    )
-    sampling_raster <- terra::mask(sampling_raster, max_buffer, touches = FALSE)
+
+  if (no_overlap) {
+    cell_id <- integer(0)
+  } else {
+    # Exclude presence cells after any crop
+    pres_cells <- stats::na.omit(terra::cellFromXY(sampling_raster, xy_u))
+    if (length(pres_cells) > 0L) {
+      sampling_raster[pres_cells] <- NA
+    }
+    cell_id <- terra::cells(sampling_raster)
+    if (length(cell_id) > n) {
+      cell_id <- sample(x = cell_id, size = n)
+    }
   }
-  # now sample points
-  # cell ids excluding NAs
-  cell_id <- terra::cells(sampling_raster)
-  if (length(cell_id) > n) {
-    cell_id <- sample(x = cell_id, size = n)
-  } else if (length(cell_id) < n) {
+
+  if (length(cell_id) < n) {
     warning(
       "There are fewer available cells for raster '",
       terra::time(sampling_raster), "' (", nrow(xy_pres),
@@ -149,21 +183,9 @@ sample_pseudoabs <- function(data, raster, n, coords = NULL,
       " pseudoabsences. Only ", length(cell_id), " will be returned.\n"
     )
   }
+
   pseudoabsences <- as.data.frame(terra::xyFromCell(sampling_raster, cell_id))
-  # fix the coordinate names to be the same we started with
   names(pseudoabsences) <- coords
-  pseudoabsences <- pseudoabsences %>% dplyr::mutate(class = class_label)
-  if (return_pres) {
-    presences <- dplyr::as_tibble(xy_pres) %>%
-      dplyr::mutate(class = "presence")
-    pseudoabsences <- presences %>%
-      dplyr::bind_rows(pseudoabsences) %>%
-      dplyr::mutate(class = stats::relevel(factor(class), ref = "presence"))
-  }
-  # remove X and Y that were added to the sf object
-  if (return_sf) {
-    pseudoabsences <- sf::st_as_sf(pseudoabsences, coords = coords) %>%
-      sf::st_set_crs(crs_from_sf)
-  }
-  return(pseudoabsences)
+  pseudoabsences$class <- rep(class_label, nrow(pseudoabsences))
+  pseudoabsences
 }

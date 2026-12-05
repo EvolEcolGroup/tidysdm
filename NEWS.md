@@ -1,4 +1,10 @@
 # `tidysdm` dev
+* speed up `sample_background()`, `sample_pseudoabs()`,
+  `sample_background_time()`, `sample_pseudoabs_time()`, and
+  `make_mask_from_presence()`: use O(M) exponential-key sampling and layer-1
+  reads for `method = "bias"`, crop to `dist_max` before masking, match times
+  in O(N log T) without repeated `bind_rows()`/`sf` rebuilds, and use
+  `sf::st_combine()` for presence masks
 * speed up spatial thinning: `thin_by_dist()` and `thin_by_dist_time()` now use
   a spatial index (`sf::st_is_within_distance()`) and a sparse adjacency graph
   instead of dense O(N^2) matrices and O(N^3) loops; `thin_by_cell()` extracts

@@ -68,42 +68,45 @@ sample_background_time <- function(data, raster,
     stop("'time_buffer' should only be set with method 'dist_max'")
   }
 
-  # create a vector of times formatted as proper dates
-  time_lub <- data %>%
-    sf::st_drop_geometry() %>%
-    dplyr::pull(time_col)
-  time_lub <- lubridate_fun(time_lub)
+  # Validate method once
+  dist_max <- NULL
+  if (method[1] == "dist_max") {
+    if (length(method) != 2) {
+      stop("method 'dist_max' should have one threshold, e.g. c('dist_max',50)")
+    }
+    dist_max <- as.numeric(method[2])
+  } else if (!method[1] %in% c("random", "bias")) {
+    stop("method has to be one of 'random', 'dist_max', or 'bias'")
+  }
+
+  # Extract times directly without copying/dropping geometry
+  time_lub <- lubridate_fun(data[[time_col]])
   if (!inherits(time_lub, "POSIXct")) {
     stop("time is not a date (or cannot be coerced to one)")
   }
 
-  # create max and min date of influence for a presence with time_buffer
-  time_lub_min <- time_lub - lubridate::days(time_buffer)
-  time_lub_max <- time_lub + lubridate::days(time_buffer)
-
-  # if it is a SpatRasterDataset, use the first dataset
   if (inherits(raster, "SpatRasterDataset")) {
-    raster <- raster[[1]]
+    raster <- raster[[1L]]
+  }
+  if (inherits(raster, "stars")) {
+    raster <- stars_to_spatraster_time(raster)
   }
 
-  if (inherits(raster, "stars")) raster <- stars_to_spatraster_time(raster)
-
-  if (length(n_per_time_step) != terra::nlyr(raster)) {
+  n_lyr <- terra::nlyr(raster)
+  if (length(n_per_time_step) != n_lyr) {
     stop(
       "length of 'n_per_time_step' should be the same as the number ",
       "of layers in 'raster'"
     )
   }
 
-  # get the time steps
   time_steps <- terra::time(raster)
-  if (terra::timeInfo(raster)[1, 2] == "years") {
+  if (terra::timeInfo(raster)[1L, 2L] == "years") {
     time_steps <- lubridate::date_decimal(time_steps)
   }
   if (inherits(time_steps, "Date")) {
     time_steps <- as.POSIXct(time_steps)
   }
-  # check that time_steps is POSIXct
   if (!inherits(time_steps, "POSIXct")) {
     stop(
       "the units of the time axis of the raster are not defined;\n",
@@ -113,78 +116,94 @@ sample_background_time <- function(data, raster,
   }
   out_of_range_warning(time_lub, time_steps)
 
-  # convert time_lub dates into indices for the SpatRaster
-  time_indices_min <-
-    sapply(time_lub_min, function(a, b) {
-      which.min(abs(a - b))
-    }, time_steps)
-  time_indices_max <-
-    sapply(time_lub_max, function(a, b) {
-      which.min(abs(a - b))
-    }, time_steps)
+  # Extract coordinates once outside the time loop
+  coord_info <- extract_sampling_coords(data, coords)
+  xy_all <- coord_info$xy
+  coords_out <- coord_info$coords
+  return_sf <- coord_info$return_sf
 
+  # Only match times when dist_max needs per-timestep presences
+  idx_by_time <- NULL
+  time_indices_min <- NULL
+  time_indices_max <- NULL
+  if (method[1] == "dist_max") {
+    if (time_buffer == 0) {
+      ti <- match_nearest_time(time_lub, time_steps)
+      idx_by_time <- split(seq_len(nrow(xy_all)), ti)
+    } else {
+      time_indices_min <- match_nearest_time(
+        time_lub - lubridate::days(time_buffer),
+        time_steps
+      )
+      time_indices_max <- match_nearest_time(
+        time_lub + lubridate::days(time_buffer),
+        time_steps
+      )
+    }
+  }
 
-  background <- NULL
-
-  # we cycle over very time step in the raster
-  for (i_index in seq_len(terra::nlyr(raster))) {
-    # if we don't need to sample this layer, skip it
-    if (n_per_time_step[i_index] == 0) {
+  bg_list <- vector("list", n_lyr)
+  for (i_index in seq_len(n_lyr)) {
+    n_req <- n_per_time_step[i_index]
+    if (n_req == 0) {
       next
     }
-    # create a dataset with presences for this time step plus presences within
-    # the time buffer this is really only needed for dist_max; for other
-    # methods, min and max time indeces are the same thing
-    data_sub <- data %>% dplyr::filter(
-      i_index >= time_indices_min & i_index <= time_indices_max
-    )
-
-    # if we need to sample it but we have nopresences
-    if (nrow(data_sub) == 0) {
-      if (method[1] == "dist_max") {
+    if (method[1] == "dist_max") {
+      rows_i <- if (time_buffer == 0) {
+        idx_by_time[[as.character(i_index)]]
+      } else {
+        which(i_index >= time_indices_min & i_index <= time_indices_max)
+      }
+      if (length(rows_i) == 0L) {
         stop(
           "for time ", time_steps[i_index], " there no presences when ",
-          n_per_time_step[i_index],
+          n_req,
           " background points were requested; it is not possible to sample ",
           "from a 'dist_max' buffer without presences!"
         )
-      } else {
-        # create a fake set of presences to feed the sample_background function
-        data_sub <- data[1:2, ]
       }
+      xy_sub <- xy_all[rows_i, , drop = FALSE]
+    } else {
+      xy_sub <- xy_all[seq_len(min(2L, nrow(xy_all))), , drop = FALSE]
     }
 
-    # slice the region series based on the index;
     raster_sub <- terra::subset(raster, i_index)
-
-    data_sub <- sample_background(
-      data = data_sub,
+    bg_sub <- sample_background_xy(
+      xy_pres = xy_sub,
       raster = raster_sub,
-      n = n_per_time_step[i_index],
-      coords = coords,
-      method = method,
-      class_label = class_label,
-      return_pres = FALSE
+      n = n_req,
+      coords = coords_out,
+      method_name = method[1],
+      dist_max = dist_max,
+      class_label = class_label
     )
-    # we need to reattach time
-    data_sub <- data_sub %>% dplyr::mutate(time_step = time_steps[i_index])
-    background <- background %>% dplyr::bind_rows(data_sub)
+    bg_sub$time_step <- rep(time_steps[i_index], nrow(bg_sub))
+    bg_list[[i_index]] <- bg_sub
   }
+
+  background <- dplyr::bind_rows(bg_list)
+
+  if (return_sf) {
+    background <- sf::st_as_sf(
+      background,
+      coords = coords_out,
+      crs = coord_info$crs
+    )
+  }
+
   if (return_pres) {
-    if (inherits(data, "sf")) {
-      # use the geometry column name of the sampled points ("geometry"),
-      # whatever the name of the geometry column in data
+    if (return_sf) {
       presences <- sf::st_sf(geometry = sf::st_geometry(data))
     } else {
-      presences <- data[, names(background[1:2])]
+      presences <- data[, coords_out, drop = FALSE]
     }
-    presences <- presences %>% dplyr::mutate(
-      class = "presence",
-      time_step = time_lub
+    presences$class <- "presence"
+    presences$time_step <- time_lub
+    background <- dplyr::bind_rows(background, presences)
+    background$class <- stats::relevel(
+      factor(background$class),
+      ref = "presence"
     )
-    background <- background %>%
-      dplyr::bind_rows(presences) %>%
-      dplyr::mutate(class = stats::relevel(factor(class), ref = "presence"))
   }
-  return(background)
+  background
 }

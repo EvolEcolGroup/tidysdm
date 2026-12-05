@@ -65,37 +65,27 @@ sample_pseudoabs_time <- function(data, raster, n_per_presence,
                                   lubridate_fun = c,
                                   method = "random", class_label = "pseudoabs",
                                   return_pres = TRUE, time_buffer = 0) {
-  # create a vector of times formatted as proper dates
-  time_lub <- data %>%
-    sf::st_drop_geometry() %>%
-    dplyr::pull(time_col)
-  time_lub <- lubridate_fun(time_lub)
+  dist_bounds <- parse_pseudoabs_method(method)
+
+  time_lub <- lubridate_fun(data[[time_col]])
   if (!inherits(time_lub, "POSIXct")) {
     stop("time is not a date (or cannot be coerced to one)")
   }
-  # create max and min date of influence for a presence with time_buffer
-  time_lub_min <- time_lub - lubridate::days(time_buffer)
-  time_lub_max <- time_lub + lubridate::days(time_buffer)
 
-  # if raster is a stars object, cast it to a SpatRaster
   if (inherits(raster, "stars")) {
     raster <- stars_to_spatraster_time(raster)
   }
-
-  # if it is a SpatRasterDataset, use the first dataset
   if (inherits(raster, "SpatRasterDataset")) {
-    raster <- raster[[1]]
+    raster <- raster[[1L]]
   }
 
-  # get the time steps
   time_steps <- terra::time(raster)
-  if (terra::timeInfo(raster)[1, 2] == "years") {
+  if (terra::timeInfo(raster)[1L, 2L] == "years") {
     time_steps <- lubridate::date_decimal(time_steps)
   }
   if (inherits(time_steps, "Date")) {
     time_steps <- as.POSIXct(time_steps)
   }
-  # check that time_steps is POSIXct
   if (!inherits(time_steps, "POSIXct")) {
     stop(
       "the units of the time axis of the raster are not defined;\n",
@@ -106,63 +96,78 @@ sample_pseudoabs_time <- function(data, raster, n_per_presence,
 
   out_of_range_warning(time_lub, time_steps)
 
-  # convert time_lub dates into indices for the SpatRasterDatset
-  time_indices <-
-    sapply(time_lub, function(a, b) {
-      which.min(abs(a - b))
-    }, time_steps)
-  time_indices_min <-
-    sapply(time_lub_min, function(a, b) {
-      which.min(abs(a - b))
-    }, time_steps)
-  time_indices_max <-
-    sapply(time_lub_max, function(a, b) {
-      which.min(abs(a - b))
-    }, time_steps)
-
-
-  pseudoabsences <- NULL
-
-  for (i_index in unique(time_indices)) {
-    # count the presences in this time step
-    n_pres_this_time <- data %>%
-      dplyr::filter(time_indices == i_index) %>%
-      nrow()
-    # create a dataset with presences for this time step plus presences within
-    # the time buffer
-    data_sub <- data %>% dplyr::filter(
-      i_index >= time_indices_min & i_index <= time_indices_max
+  # Match timestamps in O(N log T); compute only once when time_buffer == 0
+  time_indices <- match_nearest_time(time_lub, time_steps)
+  if (time_buffer == 0) {
+    idx_by_time <- split(seq_len(nrow(data)), time_indices)
+  } else {
+    time_indices_min <- match_nearest_time(
+      time_lub - lubridate::days(time_buffer),
+      time_steps
     )
+    time_indices_max <- match_nearest_time(
+      time_lub + lubridate::days(time_buffer),
+      time_steps
+    )
+  }
 
-    # slice the region series based on the index;
+  # Extract coordinates once outside the loop and count presences via tabulate()
+  coord_info <- extract_sampling_coords(data, coords)
+  xy_all <- coord_info$xy
+  coords_out <- coord_info$coords
+  return_sf <- coord_info$return_sf
+
+  pres_counts <- tabulate(time_indices, nbins = terra::nlyr(raster))
+  unique_times <- unique(time_indices)
+  pa_list <- vector("list", length(unique_times))
+
+  for (k in seq_along(unique_times)) {
+    i_index <- unique_times[k]
+    n_pres_this_time <- pres_counts[i_index]
+    rows_i <- if (time_buffer == 0) {
+      idx_by_time[[as.character(i_index)]]
+    } else {
+      which(i_index >= time_indices_min & i_index <= time_indices_max)
+    }
+    xy_sub <- xy_all[rows_i, , drop = FALSE]
     raster_sub <- terra::subset(raster, i_index)
 
-    data_sub <- sample_pseudoabs(
-      data = data_sub,
+    pa_sub <- sample_pseudoabs_xy(
+      xy_pres = xy_sub,
       raster = raster_sub,
       n = n_per_presence * n_pres_this_time,
-      coords = coords,
-      method = method,
-      class_label = class_label,
-      return_pres = FALSE
+      coords = coords_out,
+      dist_min = dist_bounds$dist_min,
+      dist_max = dist_bounds$dist_max,
+      class_label = class_label
     )
-    # we need to reattach time
-    data_sub <- data_sub %>% dplyr::mutate(time_step = time_steps[i_index])
-    pseudoabsences <- pseudoabsences %>% dplyr::bind_rows(data_sub)
+    pa_sub$time_step <- rep(time_steps[i_index], nrow(pa_sub))
+    pa_list[[k]] <- pa_sub
   }
+
+  pseudoabsences <- dplyr::bind_rows(pa_list)
+
+  if (return_sf) {
+    pseudoabsences <- sf::st_as_sf(
+      pseudoabsences,
+      coords = coords_out,
+      crs = coord_info$crs
+    )
+  }
+
   if (return_pres) {
-    if (inherits(data, "sf")) {
-      # use the geometry column name of the sampled points ("geometry"),
-      # whatever the name of the geometry column in data
+    if (return_sf) {
       presences <- sf::st_sf(geometry = sf::st_geometry(data))
     } else {
-      presences <- data[, names(pseudoabsences[1:2])]
+      presences <- data[, coords_out, drop = FALSE]
     }
-    presences <- presences %>%
-      dplyr::mutate(class = "presence", time_step = time_lub)
-    pseudoabsences <- pseudoabsences %>%
-      dplyr::bind_rows(presences) %>%
-      dplyr::mutate(class = stats::relevel(factor(class), ref = "presence"))
+    presences$class <- "presence"
+    presences$time_step <- time_lub
+    pseudoabsences <- dplyr::bind_rows(pseudoabsences, presences)
+    pseudoabsences$class <- stats::relevel(
+      factor(pseudoabsences$class),
+      ref = "presence"
+    )
   }
-  return(pseudoabsences)
+  pseudoabsences
 }
