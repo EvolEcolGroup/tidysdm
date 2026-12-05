@@ -49,14 +49,15 @@ out_of_range_warning <- function(times, time_steps) {
           n = 2
         )[2]) / 2)
   )
-  if (any(times < range_minmax[1]) || any(times > range_minmax[2])) {
+  if (any(times < range_minmax[1], na.rm = TRUE) ||
+    any(times > range_minmax[2], na.rm = TRUE)) {
     warning(
       "Some dates are out of the range of the available time series.\n",
       "They will be assigned to the most extreme time point available, but\n",
       "this might not make sense. The potentially problematic dates are:\n",
       paste(
         as.character(
-          times[(times < range_minmax[1]) | (times > range_minmax[2])]
+          times[which((times < range_minmax[1]) | (times > range_minmax[2]))]
         ),
         collapse = ", "
       )
