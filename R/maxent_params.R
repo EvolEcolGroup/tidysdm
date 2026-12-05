@@ -49,8 +49,8 @@ tunable.maxent <- function(x, ...) {
   tibble::tibble(
     name = c("regularization_multiplier", "feature_classes"),
     call_info = list(
-      list(pkg = NULL, fun = "regularization_multiplier"),
-      list(pkg = NULL, fun = "feature_classes")
+      list(pkg = "tidysdm", fun = "regularization_multiplier"),
+      list(pkg = "tidysdm", fun = "feature_classes")
     ),
     source = "model_spec",
     component = "maxent",

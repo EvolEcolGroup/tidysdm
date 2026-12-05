@@ -64,7 +64,7 @@ maxent <-
     # Capture the arguments in quosures
     args <- list(
       feature_classes = rlang::enquo(feature_classes),
-      regularization_multiplier = regularization_multiplier
+      regularization_multiplier = rlang::enquo(regularization_multiplier)
     )
 
     # Save some empty slots for future parts of the specification

@@ -59,9 +59,11 @@ make_maxent <- function() {
     list(
       pre = NULL,
       post = function(x, object) {
-        class_vect <- rep(object$lvl[2], length(x))
-        class_vect[x == 1] <- object$lvl[1]
-        class_vect <- stats::relevel(factor(class_vect), ref = object$lvl[1])
+        class_vect <- structure(
+          2L - as.integer(x == 1),
+          levels = object$lvl,
+          class = "factor"
+        )
         tibble::tibble(class = class_vect)
       },
       func = c(pkg = "tidysdm", fun = "maxnet_predict"),

@@ -29,7 +29,7 @@ maxnet_fit(
 \item{addsamplestobackground}{logical, if TRUE then add to the background any
 presence sample that is not already there}
 
-\item{...}{currently not used.}
+\item{...}{additional arguments passed to \code{\link[maxnet:maxnet]{maxnet::maxnet()}}.}
 }
 \value{
 Maxnet returns an object of class \code{maxnet}, which is a list

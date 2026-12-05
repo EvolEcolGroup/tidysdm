@@ -18,7 +18,7 @@
 #'   presence sample that is not already there
 #' @param classes character, continuous feature classes desired, either
 #'   "default" or any subset of "lqpht" (for example, "lh")
-#' @param ... currently not used.
+#' @param ... additional arguments passed to [maxnet::maxnet()].
 #' @returns Maxnet returns an object of class \code{maxnet}, which is a list
 #'   consisting of a glmnet model with the following elements added:
 #' \describe{
@@ -53,37 +53,62 @@
 maxnet_fit <- function(formula, data, regmult = 1.0, classes = "default",
                        regfun = maxnet::maxnet.default.regularization,
                        addsamplestobackground = TRUE, ...) {
-  # extract the response as a vector (works for data.frame, tibble and sf)
-  response <- data[[form_resp(stats::terms(formula, data = data))]]
-  resp_levels <- levels(response) # nolint (false positive claiming this variable is not used)
-  response <- dplyr::recode_values(
-    response,
-    resp_levels[1] ~ 1,
-    resp_levels[2] ~ 0
-  )
-  # extract the responses
-  predictors <- data[, rsample::form_pred(stats::terms(formula, data = data)),
-    drop = FALSE
-  ]
+  # Parse terms once and extract response and predictors
+  tt <- stats::terms(formula, data = data)
+  response <- data[[form_resp(tt)]]
+  response <- as.integer(as.integer(response) == 1L)
+  predictors <- data[, rsample::form_pred(tt), drop = FALSE]
   # if predictors is an sf object, convert to data.frame by dropping geometry
   if (inherits(predictors, "sf")) {
     predictors <- sf::st_drop_geometry(predictors)
   }
 
-  maxnet_obj <- maxnet::maxnet(
+  # Build maxnet formula on the original presence/background data (matching
+  # maxnet::maxnet's evaluation order when f is passed explicitly)
+  f <- maxnet::maxnet.formula(
     p = response,
     data = predictors,
-    f = maxnet::maxnet.formula(
-      p = response,
-      data = predictors,
-      classes = classes
-    ),
-    regmult = regmult,
-    regfun = regfun,
-    addsamplestobackground = addsamplestobackground
+    classes = classes
   )
 
-  return(maxnet_obj)
+  # Fast O(n) replacement for maxnet::maxnet()'s O(n_pres * n_bg) nested apply
+  # loop when addsamplestobackground = TRUE
+  if (isTRUE(addsamplestobackground) && !anyNA(predictors)) {
+    is_pres <- response == 1L
+    if (any(is_pres) && any(!is_pres)) {
+      # Format each column into an exact string key (hex for doubles) so row
+      # membership against background matches identical() in O(n)
+      col_keys <- lapply(predictors, function(col) {
+        if (is.double(col)) {
+          sprintf("%a", col)
+        } else {
+          as.character(col)
+        }
+      })
+      row_keys <- if (length(col_keys) == 1L) {
+        col_keys[[1L]]
+      } else {
+        do.call(paste, c(col_keys, list(sep = "\r")))
+      }
+      to_add <- !(row_keys[is_pres] %in% row_keys[!is_pres])
+      if (any(to_add)) {
+        pres_rows <- which(is_pres)[to_add]
+        predictors <- rbind(predictors, predictors[pres_rows, , drop = FALSE])
+        response <- c(response, rep.int(0L, length(pres_rows)))
+      }
+    }
+    addsamplestobackground <- FALSE
+  }
+
+  maxnet::maxnet(
+    p = response,
+    data = predictors,
+    f = f,
+    regmult = regmult,
+    regfun = regfun,
+    addsamplestobackground = addsamplestobackground,
+    ...
+  )
 }
 
 

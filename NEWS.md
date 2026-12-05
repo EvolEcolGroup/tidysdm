@@ -1,4 +1,7 @@
 # `tidysdm` dev
+* `maxnet_fit()` now deduplicates presences against background in O(n) before
+  calling `maxnet::maxnet()` and forwards `...`; fix `maxent()` quosure
+  capture, `tunable.maxent()` package metadata, and single-class prediction
 * `boyce_cont()` now computes overlapping window counts in O(N log N) via
   `findInterval()` (and prefix sums for case weights)
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
