@@ -110,7 +110,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ### Data splitting
 
-- [ ] TODO MC **#4 High: [`3afee81`](https://github.com/EvolEcolGroup/tidysdm/commit/3afee815291d4f2b9208e464d6a2f2d6196ab640) Fix swapped counts in `check_splits_balance()`**
+- [X] MC **#4 High: [`3afee81`](https://github.com/EvolEcolGroup/tidysdm/commit/3afee815291d4f2b9208e464d6a2f2d6196ab640) Fix swapped counts in `check_splits_balance()`**
   - *Problem:* for an `rset`, the analysis counts were labelled
     `_assessment` and vice versa. For an initial split, the training counts
     were in the `_test` columns.
@@ -121,6 +121,8 @@ testthat::test_file("tests/testthat/test_<name>.R")
   - *Comment:* not a labelling issue but it actually inverts results. 
     Could add an additional check for labels, as the new test checks only counts observations in each class,
     an additional check on levels to be sure it is comparing presence_test to presence and not just to the first level available
+  - *Follow-up (`d0f5005`):* tightened `test_check_split_balance.R` to index
+    `table()` explicitly by `c("presence", "background")`.
   
 ### Variable selection (`filter_collinear()`)
 
@@ -152,7 +154,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ### Extrapolation
 
-- [ ] TODO MC **#8 High: [`d8d3211`](https://github.com/EvolEcolGroup/tidysdm/commit/d8d32115754b6d771f7a4ee5a7caebfb8bf6d76d) Match training variables to layers by name in `clamp_predictors()`**
+- [X] MC **#8 High: [`d8d3211`](https://github.com/EvolEcolGroup/tidysdm/commit/d8d32115754b6d771f7a4ee5a7caebfb8bf6d76d) Match training variables to layers by name in `clamp_predictors()`**
   - *Problem:* `terra::clamp()` applies its limits by layer order, but the
     limits were computed in the column order of `training`. Columns in a
     different order, or extra layers in the raster, were clamped with the
@@ -162,12 +164,8 @@ testthat::test_file("tests/testthat/test_<name>.R")
     in `training` are left unchanged.
   - *Test:* uses a toy raster with swapped training columns and an extra
     layer, with `use_na = TRUE/FALSE`, plus a `SpatRasterDataset`.
-  - *Comment:* Accept, but double check range of acceptable values. The error is 
-    not informative (either prints `"invalid metric"` or 
-    `Error in if (metric == "tss_max") { : the condition has length > 1`), but 
-    the issue might arise in analysis downstream if the error "invalid metrics"" is taken as an output.
-    Now the tests ensure that there is an error.
-    Do line 7&8 of `test_optim_thresh.R` need also to check values (do we have a range of acceptable values)?
+  - *Follow-up:* accepted as-is (previous comment belonged to #13 and was
+    addressed in `012983d`).
 - [X] MC,AP,EC,EK,JH **#9 High: [`eb005ab`](https://github.com/EvolEcolGroup/tidysdm/commit/eb005abb00754fc3e9935b6e0d7d397c10d17a3e) Match training variables by name in `extrapol_mess()`**
   - *Problem:* the method only checked `setequal()` on the names, then
     paired columns by position, so a different column order gave wrong
@@ -177,12 +175,14 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ### Model specification and fitting
 
-- [ ] TODO MC **#10 Medium: [`e388971`](https://github.com/EvolEcolGroup/tidysdm/commit/e388971ef9c0043a93953ae832fac837d392fec4) Fix `maxnet_fit()` for plain data.frames**
+- [X] MC **#10 Medium: [`e388971`](https://github.com/EvolEcolGroup/tidysdm/commit/e388971ef9c0043a93953ae832fac837d392fec4) Fix `maxnet_fit()` for plain data.frames**
   - *Problem:* `data[, col] %>% pull()` fails on a `data.frame`, which
     broke `maxent() %>% fit(..., data = <data.frame>)`.
   - *Test:* fitting on a `data.frame` gives the same result as fitting on
     a tibble, and `parsnip::fit()` works.
   - *Comment:* are line 59-61 necessary if the output is a vector?
+  - *Follow-up (`1e146cb`):* simplified response extraction to `data[[...]]`
+    (works for `data.frame`, tibble, and `sf`).
 - [X] MC,AP,EC,EK,JH **#11 Medium: [`e25d440`](https://github.com/EvolEcolGroup/tidysdm/commit/e25d4402d33149aa0c9e302ccecd42d023753b79) Fix `gam_formula()` with factors or a single numeric predictor**
   - *Problem:* three bugs:
     - factors were wrapped in `s()`
@@ -194,7 +194,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ### Ensembles: plotting, thresholds and prediction
 
-- [ ] TODO MC,EC,AP **#12 Medium: [`66d2153`](https://github.com/EvolEcolGroup/tidysdm/commit/66d215312b5f959596c58bab4f49ed18cf949c85) Rank the best workflow first in `autoplot.simple_ensemble()`**
+- [X] MC,EC,AP **#12 Medium: [`66d2153`](https://github.com/EvolEcolGroup/tidysdm/commit/66d215312b5f959596c58bab4f49ed18cf949c85) Rank the best workflow first in `autoplot.simple_ensemble()`**
   - *Problem:* the metric was sorted in increasing order, so the *worst*
     model got rank 1 for AUC, Boyce and TSS. The docs also said 95% where
     the bounds are 90% (`qnorm(0.95)`).
@@ -205,13 +205,17 @@ testthat::test_file("tests/testthat/test_<name>.R")
   - *Comment:* New small function `metric_direction` added at the end of the script.
     With this fix,if there are unknown/custom metrics they will still default to "maximize" only.
     qnorm(0.95)?
-- [X] TODO MC **#13 Medium: [`5a095f1`](https://github.com/EvolEcolGroup/tidysdm/commit/5a095f19bc16c1bf1df1778b11c3a6a8ca1ce887) Error on invalid metrics in `optim_thresh()`**
+  - *Follow-up:* accepted as-is; `std_errs = stats::qnorm(0.95)` matches
+    `workflowsets::autoplot.workflow_set()` and gives 90% two-sided bounds.
+- [X] MC **#13 Medium: [`5a095f1`](https://github.com/EvolEcolGroup/tidysdm/commit/5a095f19bc16c1bf1df1778b11c3a6a8ca1ce887) Error on invalid metrics in `optim_thresh()`**
   - *Problem:* the function returned the *string* `"invalid metric"` as
     the threshold.
   - *Test:* new `test_optim_thresh.R` covers valid metrics and invalid
     ones.
   - *Comment:* The first test might not be very strong/necessary: do we expect treshold to be 
     in a specific range or just `is.numeric`?
+  - *Follow-up (`012983d`):* added `[0, 1]` range checks in
+    `test_optim_thresh.R`.
 - [X] MC **#14 High: [`1a0e339`](https://github.com/EvolEcolGroup/tidysdm/commit/1a0e339b843e5f01cdede6f1c8a6139b087ef5e2) Fix threshold for a target sensitivity**
   - *Problem:* `which.min(sens > target)` gave a sensitivity below the
     target (e.g. 0.8 for a target of 0.85). If every threshold exceeded the
@@ -252,6 +256,8 @@ testthat::test_file("tests/testthat/test_<name>.R")
      should be correct (is there any case where level is not called "presence"?),
      but now `check_sdm_presence()` checks that the first level is the presence level, 
      accepting different names.
+  - *Follow-up (`eb5232c`):* added `skip_if_not_installed("earth")` to the
+    new `two_class_res` test in `test_predict_repeated_ensemble.R`.
      
 
 ### Data preparation and sampling
@@ -267,7 +273,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
     after `sf::st_read()` on a GeoPackage).
   - *Test:* `sample_background_time()` and `sample_pseudoabs_time()` on an
     `sf` with a `geom` column.
-- [ ] TODO **#20 Medium: [`651f388`](https://github.com/EvolEcolGroup/tidysdm/commit/651f38840e882749e34279c9de3e3c0279505fa1) Handle the time axis of `stars` objects consistently**
+- [X] **#20 Medium: [`651f388`](https://github.com/EvolEcolGroup/tidysdm/commit/651f38840e882749e34279c9de3e3c0279505fa1) Handle the time axis of `stars` objects consistently**
   - *Problem:* the three functions converted `stars` objects differently:
     - `sample_background_time()` lost "years" time axes
     - `sample_pseudoabs_time()` and `thin_by_cell_time()` failed with
@@ -276,7 +282,10 @@ testthat::test_file("tests/testthat/test_<name>.R")
     `R/misc.R`.
   - *Test:* `stars` with a "years" time axis for
     `sample_background_time()`, and with POSIXct times for all three.
-- [ ] TODO MC **#21 Medium: [`1c26776`](https://github.com/EvolEcolGroup/tidysdm/commit/1c2677689232cd150e928d648685051958d5e174) Fix `out_of_range_warning()` for a single time step**
+  - *Follow-up (`e298f14`):* coerced `Date` time steps to `POSIXct` in
+    `thin_by_cell_time()`, updated its roxygen docs, and added `Date` tests
+    for `stars` across all three `*_time()` functions.
+- [X] MC **#21 Medium: [`1c26776`](https://github.com/EvolEcolGroup/tidysdm/commit/1c2677689232cd150e928d648685051958d5e174) Fix `out_of_range_warning()` for a single time step**
   - *Problem:* the range had an NA bound, so every `*_time()` function
     failed on single-layer rasters.
   - *Test:* covers the unit, and `sample_pseudoabs_time()` with a single
@@ -284,11 +293,14 @@ testthat::test_file("tests/testthat/test_<name>.R")
   - *Comment:*: is this an edge case as you would not use *_time for only one 
     time step? Also, it has no natural yardstick for deciding when a date is 
     (too) far from the raster’s time, would the wrong date be accpted?
+  - *Follow-up (`1d881a3`):* `out_of_range_warning()` now warns for a
+    single-step raster when any date differs from that time step (silent
+    when all dates match).
 - [X] MC **#22 Medium: [`3feb609`](https://github.com/EvolEcolGroup/tidysdm/commit/3feb609c6fb93117c3ad956429853c5e97855eba) Compute time intervals in days in `thin_by_dist_time()`**
   - *Problem:* `difftime` chooses its units automatically, giving seconds
     near 1970-01-01, while `interval_min` is in days.
   - *Test:* points half a day apart near the origin are thinned.
-- [ ] TODO **#23 Low: [`df0d7d5`](https://github.com/EvolEcolGroup/tidysdm/commit/df0d7d57da09bbfcf499a52007b2f088af2e985c) Accept namespaced strategies in `spatial_initial_split()`**
+- [X] **#23 Low: [`df0d7d5`](https://github.com/EvolEcolGroup/tidysdm/commit/df0d7d57da09bbfcf499a52007b2f088af2e985c) Accept namespaced strategies in `spatial_initial_split()`**
   - *Problem:* `spatialsample::spatial_block_cv` was rejected as "not a
     function in spatialsample".
   - *Fix:* checks that the function belongs to the spatialsample
@@ -296,6 +308,8 @@ testthat::test_file("tests/testthat/test_<name>.R")
   - *Test:* a namespaced strategy gives the same split; a non-spatialsample
     function still gives an error.
   - *Comment:* it might not be necessary. MC, EK, JH, GTM, OP, ZSR
+  - *Follow-up:* accepted as-is (fixes calls with `spatialsample::...` or
+    strategy variables, including when `spatialsample` is not attached).
 - [X] MC **#24 Low: [`ea21b72`](https://github.com/EvolEcolGroup/tidysdm/commit/ea21b7213564223fc21f602aabefff20ef271627) Only warn about too few cells when there are fewer than `n`**
   - *Problem:* `sample_background()` and `sample_pseudoabs()` warned even
     when exactly `n` cells were available.
@@ -311,7 +325,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
 - [X] MC **#25 Low: [`f7280b3`](https://github.com/EvolEcolGroup/tidysdm/commit/f7280b301772d0d13ba5e2fc0c57b0ffec26546b) Pass `verbose` on in `prep.spatial_recipe()`**
   - *Problem:* `verbose` was hard-coded to `FALSE`.
   - *Test:* `expect_output()` with `verbose = TRUE`.
-- [ ] TODO **#26 High: [`d6bf76b`](https://github.com/EvolEcolGroup/tidysdm/commit/d6bf76be84b7059793f4be71e47166c0c04307c0) Fix positional arguments in `prep()` and `bake()` for spatial recipes**
+- [X] **#26 High: [`d6bf76b`](https://github.com/EvolEcolGroup/tidysdm/commit/d6bf76be84b7059793f4be71e47166c0c04307c0) Fix positional arguments in `prep()` and `bake()` for spatial recipes**
   - *Problem:* `NextMethod()` was called with arguments re-named
     explicitly. That *appends* to the original call rather than replacing
     positional arguments, which caused three problems:
@@ -325,6 +339,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
   - *Test:* positional `training` and `new_data`, column selection in
     `bake()`, and no deprecation warning. The old `expect_warning()`
     "@TODO" checks are now `expect_no_warning()`.
+  - *Follow-up:* accepted as-is.
 
 ### Packaging
 
@@ -347,7 +362,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
     - `horses`: 788
     - `lacertidae_background`: 34,677
   - Adds `test_datasets.R`.
-- [ ] TODO **#30 Docs: [`971b594`](https://github.com/EvolEcolGroup/tidysdm/commit/971b594919023c187157c4ee3324fc45989f5ddb) Fix formatting of several error and warning messages**
+- [X] **#30 Docs: [`971b594`](https://github.com/EvolEcolGroup/tidysdm/commit/971b594919023c187157c4ee3324fc45989f5ddb) Fix formatting of several error and warning messages**
   - Missing spaces ("numberof", "combinationof").
   - The `blockcv2rsample()` error did not list all supported classes.
   - `clamp_predictors()`:
@@ -358,6 +373,8 @@ testthat::test_file("tests/testthat/test_<name>.R")
   - Tests check each message.
   - *Comment:* `out_of_range_warning()`, the commit also dropped `which()` (does not 
     drop NA anymore - is this intended behviour?)
+  - *Follow-up (`b4e1d02`, `a65c2fd`):* restored `which()` and added
+    `na.rm = TRUE` in `out_of_range_warning()` so `NA`s are ignored.
 - [X] MC **#31 Docs: [`85622e8`](https://github.com/EvolEcolGroup/tidysdm/commit/85622e8bb7be3b4da77849dad2cdc135fdc88867) Fix documentation of the time sampling functions**
   - A literal `#' @details` appeared in `sample_pseudoabs_time()`.
   - `time_buffer` referred to method `'max_dist'` (it is `'dist_max'`).
