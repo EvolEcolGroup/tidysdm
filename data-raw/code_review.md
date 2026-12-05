@@ -38,7 +38,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ## Verification
 
-- [X] Full test suite: 656 expectations, 0 failures, 0 warnings, 0 skips
+- [X] Full test suite: 665 expectations, 0 failures, 0 warnings, 0 skips
   (all optional packages installed).
 - [X] `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings,
   0 notes.
@@ -70,6 +70,9 @@ testthat::test_file("tests/testthat/test_<name>.R")
   bug inherited from `caret::findCorrelation()`) can select a different
   uncorrelated subset (e.g. `bio13`/`bio15` instead of `bio14`/`bio19` on
   `lacerta_thin`). Check vignettes that call `filter_collinear()`.
+- [ ] **`spatial_initial_split()` deprecates `prop` in favour of `prop_test`**
+  (`5c05961`). Legacy `prop = ...` calls continue to work with a `lifecycle`
+  deprecation warning.
 
 ---
 
@@ -395,17 +398,22 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ## Open questions (not changed; decision needed)
 
-- [ ] **Weights when `metric_thresh` is set.** When `metric_thresh` is set,
+- [X] **Weights when `metric_thresh` is set.** When `metric_thresh` is set,
   `predict.simple_ensemble()` computes the `weighted_mean` and
   `weighted_median` weights from the `metric_thresh` metric. The code
   comment says this is intended. However, the docs of
   `predict.simple_ensemble()` and `calib_class_thresh()` say the weights
   are based on the metric used to tune the ensemble. Which behaviour is
   intended? Either the code or the docs should change.
-- [ ] **`prop` in `spatial_initial_split()`** is the testing proportion.
+  - *Resolved (`859b60f`):* kept the code behaviour and updated the docs of
+    `predict.simple_ensemble()`, `predict.repeat_ensemble()`, and
+    `calib_class_thresh()` to explain it accurately, with a test.
+- [X] **`prop` in `spatial_initial_split()`** is the testing proportion.
   This is the opposite of `rsample::initial_split()`, where it is the
   training proportion. Only the docs were clarified (#32); changing the
   behaviour would break existing code.
+  - *Resolved (`5c05961`):* renamed `prop` to `prop_test` and deprecated
+    `prop` via `lifecycle::deprecate_warn()`.
 - [X] **`tests/testthat/_test_predict_repeat_ensemble.R`** never runs
   (because of the leading underscore) and looks superseded by
   `test_predict_repeated_ensemble.R`. Delete it?
