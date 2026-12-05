@@ -103,9 +103,12 @@ extract_sampling_coords <- function(data, coords = NULL) {
         )
       }
     }
+    if (!is.null(coords) && !all(coords %in% c(names(data), "X", "Y"))) {
+      check_coords_names(data, coords)
+    }
     list(
       xy = xy,
-      coords = c("X", "Y"),
+      coords = if (is.null(coords)) c("X", "Y") else coords,
       return_sf = TRUE,
       crs = sf::st_crs(data)
     )
