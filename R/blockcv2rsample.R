@@ -34,7 +34,8 @@
 #' sb1_rsample <- blockcv2rsample(sb1, pa_data)
 #' class(sb1_rsample)
 #' autoplot(sb1_rsample)
-blockcv2rsample <- function(x, data) {
+# Shared validation for blockcv2rsample() and blockcv2initial_split()
+validate_blockcv_args <- function(x, data) {
   if (!requireNamespace("blockCV", quietly = TRUE)) {
     stop(
       "to use this function, first install package 'blockCV' with\n",
@@ -59,17 +60,21 @@ blockcv2rsample <- function(x, data) {
       "convert your data to `sf` and rebuild your `blockCV` object with it"
     )
   }
-  # Build splits (common to both models)
+}
+
+blockcv2rsample <- function(x, data) {
+  validate_blockcv_args(x, data)
+  # Pass integer row indices to make_splits.list() so all splits share one
+  # reference to `data` (O(n) memory instead of O(K * n) / O(n^2) for LOO)
   splits <- lapply(
     x$folds_list,
     function(this_fold) {
-      names(this_fold) <- c("analysis", "assessment")
-      # split data into two dataframes (to avoid issues with leave one croosval
-      # since make_split fails if x is a list and assesment is of length 1)
-      rsample::make_splits(data[this_fold$analysis, ],
-        assessment = data[this_fold$assessment, ,
-          drop = FALSE
-        ],
+      rsample::make_splits(
+        list(
+          analysis = as.integer(this_fold[[1L]]),
+          assessment = as.integer(this_fold[[2L]])
+        ),
+        data = data,
         class = "spatial_rsplit"
       )
     }

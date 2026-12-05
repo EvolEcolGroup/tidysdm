@@ -29,13 +29,19 @@
 #' training(split)
 #' testing(split)
 blockcv2initial_split <- function(x, data) {
-  # Convert blockCV object to an rsample rset
-  rset_obj <- blockcv2rsample(x, data)
+  validate_blockcv_args(x, data)
 
-  # Randomly select one fold
-  rsplit_initial <- rsample::get_rsplit(
-    rset_obj,
-    sample(nrow(rset_obj), 1)
+  # Randomly select one fold before building the rsplit (avoids constructing
+  # all K or n folds only to discard K - 1)
+  fold_idx <- sample.int(length(x$folds_list), 1L)
+  this_fold <- x$folds_list[[fold_idx]]
+  rsplit_initial <- rsample::make_splits(
+    list(
+      analysis = as.integer(this_fold[[1L]]),
+      assessment = as.integer(this_fold[[2L]])
+    ),
+    data = data,
+    class = "spatial_rsplit"
   )
 
   # Assign classes so rsample methods recognize it as an initial split

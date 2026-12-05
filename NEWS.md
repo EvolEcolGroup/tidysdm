@@ -1,4 +1,8 @@
 # `tidysdm` dev
+* optimize `blockcv2rsample()` and `blockcv2initial_split()` to share a single
+  copy of `data` via integer indices (O(n) instead of O(n^2) memory for LOO),
+  stream `niche_overlap()` in 1-2 passes without temporary rasters, and speed
+  up `check_splits_balance()`, `dist_pres_vs_bg()`, `pairs()`, and `recipe.sf()`
 * speed up `filter_collinear()`: compute VIFs in O(p^3) via correlation matrix
   inversion instead of repeated regressions, stream exact Pearson correlations
   from `SpatRaster` objects in chunks without full-raster materialisation, and

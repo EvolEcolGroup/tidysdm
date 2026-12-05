@@ -19,52 +19,59 @@ check_splits_balance <- function(splits, .col) {
     rlang::quo_get_expr() %>%
     rlang::as_string()
 
+  count_vec <- function(vec, idx) {
+    sub <- vec[idx]
+    if (is.factor(vec)) {
+      lvls <- levels(vec)
+      counts <- tabulate(sub, nbins = length(lvls))
+      names(counts) <- lvls
+      counts
+    } else {
+      c(table(sub))
+    }
+  }
+
   if (inherits(splits, "rset")) {
-    if (!(.col %in% names(splits$splits[[1]]$data))) {
+    if (!(.col %in% names(splits$splits[[1L]]$data))) {
       stop(".col should be a column in the data used to generate the splits")
     }
-    analysis_list <- lapply(splits$splits, function(x) {
-      table(
-        rsample::analysis(x) %>%
-          sf::st_drop_geometry() %>%
-          dplyr::pull(.col)
+    n_splits <- length(splits$splits)
+    analysis_list <- vector("list", n_splits)
+    assessment_list <- vector("list", n_splits)
+    for (i in seq_len(n_splits)) {
+      sp <- splits$splits[[i]]
+      col_vec <- sp$data[[.col]]
+      analysis_list[[i]] <- count_vec(
+        col_vec,
+        as.integer(sp, data = "analysis")
       )
-    })
+      assessment_list[[i]] <- count_vec(
+        col_vec,
+        as.integer(sp, data = "assessment")
+      )
+    }
     analysis_df <- do.call("rbind", analysis_list)
-    assessment_list <- lapply(splits$splits, function(x) {
-      table(
-        rsample::assessment(x) %>%
-          sf::st_drop_geometry() %>%
-          dplyr::pull(.col)
-      )
-    })
     assessment_df <- do.call("rbind", assessment_list)
-    dimnames(analysis_df)[[2]] <- paste0(
-      dimnames(analysis_df)[[2]],
+    dimnames(analysis_df)[[2L]] <- paste0(
+      dimnames(analysis_df)[[2L]],
       "_analysis"
     )
-    dimnames(assessment_df)[[2]] <- paste0(
-      dimnames(assessment_df)[[2]],
+    dimnames(assessment_df)[[2L]] <- paste0(
+      dimnames(assessment_df)[[2L]],
       "_assessment"
     )
-
-    balance_df <- dplyr::bind_cols(assessment_df, analysis_df)
+    balance_df <- dplyr::bind_cols(
+      tibble::as_tibble(assessment_df),
+      tibble::as_tibble(analysis_df)
+    )
   } else if (inherits(splits, "rsplit")) {
     if (!(.col %in% names(splits$data))) {
       stop(".col should be a column in the data used to generate the splits")
     }
-    training_df <- table(
-      rsample::training(splits) %>%
-        sf::st_drop_geometry() %>%
-        dplyr::pull(.col)
-    )
-    testing_df <- table(
-      rsample::testing(splits) %>%
-        sf::st_drop_geometry() %>%
-        dplyr::pull(.col)
-    )
-    # coerce to a df with only one row
-    balance_df <- as.data.frame(matrix(c(testing_df, training_df), nrow = 1))
+    col_vec <- splits$data[[.col]]
+    training_df <- count_vec(col_vec, as.integer(splits, data = "analysis"))
+    testing_df <- count_vec(col_vec, as.integer(splits, data = "assessment"))
+    balance_df <- as.data.frame(matrix(c(testing_df, training_df), nrow = 1L))
     names(balance_df) <- c(
       paste0(names(testing_df), "_test"),
       paste0(names(training_df), "_train")
@@ -74,5 +81,5 @@ check_splits_balance <- function(splits, .col) {
     stop("splits should be either a spatial_rset or a spatial_rsplit")
   }
 
-  return(balance_df)
+  balance_df
 }

@@ -25,10 +25,11 @@
 #' @import recipes
 
 recipe.sf <- function(x, ...) {
+  coords <- sf::st_coordinates(x)
   # we should check that all coordinates are points
   if (all(c("X", "Y") %in% names(x))) {
-    if (all(sf::st_drop_geometry(x[, c("X", "Y")]) == sf::st_coordinates(x))) {
-      x <- x %>% sf::st_drop_geometry()
+    if (all(x$X == coords[, 1L]) && all(x$Y == coords[, 2L])) {
+      x <- sf::st_drop_geometry(x)
     } else {
       stop(
         "sf object `x` contains `X` and `Y` coordinates that do not ",
@@ -36,9 +37,10 @@ recipe.sf <- function(x, ...) {
       )
     }
   } else {
-    x <- x %>%
-      dplyr::bind_cols(sf::st_coordinates(x)) %>%
-      sf::st_drop_geometry()
+    x <- sf::st_drop_geometry(x)
+    for (nm in colnames(coords)) {
+      x[[nm]] <- coords[, nm]
+    }
   }
 
   rec <- recipe(x, ...) %>%
