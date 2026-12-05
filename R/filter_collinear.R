@@ -14,6 +14,14 @@
 #' [`terra::SpatRaster`] and `data.frame`, only numeric variables will be
 #' considered.
 #'
+#' @details For `method = "cor_caret"`, note that `tidysdm` fixes a bug in
+#'   `caret::findCorrelation()` (`exact = TRUE`): when comparing a correlated
+#'   pair of variables `i` and `j`, `caret` compared the mean absolute
+#'   correlation of row `i` against all rows except `j` (`x[-j, ]`) rather than
+#'   against row `j` (`x[j, ]`). Because `tidysdm` compares row `i` directly
+#'   against row `j`, the retained subset can occasionally differ from
+#'   `caret::findCorrelation()`.
+#'
 #' @param x A [`terra::SpatRaster`] or `stars` object, a data.frame (with only
 #'   numeric variables)
 #' @param cutoff A numeric value used as a threshold to remove variables. For,

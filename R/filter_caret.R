@@ -139,7 +139,9 @@ filter_caret_algorithm <-
         if (!col_to_delete[i] && !col_to_delete[j]) {
           if (x[i, j] > cutoff) {
             mn1 <- mean(x2[i, ], na.rm = TRUE)
-            mn2 <- mean(x2[-j, ], na.rm = TRUE)
+            # caret::findCorrelation() used x2[-j, ] (all rows except j), which
+            # is a bug; compare against row j instead
+            mn2 <- mean(x2[j, ], na.rm = TRUE)
             if (verbose) {
               message(
                 "Compare row",

@@ -8,7 +8,7 @@ test_that("filter collinear variables with cor_caret", {
   set.seed(123)
   vars_to_keep <- filter_collinear(lacerta_thin)
   expect_true(all(c(
-    "bio02", "bio19", "altitude", "bio14", "bio08",
+    "bio02", "bio13", "bio15", "altitude", "bio08",
     "bio09", "bio03"
   )
   %in% vars_to_keep))
@@ -196,4 +196,22 @@ test_that("filter_collinear copes with only one variable left to test", {
     )
     expect_identical(sort(as.vector(vars_kept)), c("a", "c"))
   }
+})
+
+test_that("cor_caret compares variable i against variable j, not -j", {
+  # 5-variable valid correlation matrix: c, d, e have pairwise cor = 0.65
+  # (< 0.7), while a and b have cor = 0.80 (> 0.7). Because cor(a, c) = 0.05
+  # and cor(b, c) = 0, variable a has a higher mean absolute correlation
+  # (0.2125) than b (0.2000) and must be removed.
+  cm <- matrix(0, 5, 5, dimnames = list(letters[1:5], letters[1:5]))
+  cm["a", "b"] <- 0.80
+  cm["b", "a"] <- 0.80
+  cm["a", "c"] <- 0.05
+  cm["c", "a"] <- 0.05
+  cm[3:5, 3:5] <- 0.65
+  diag(cm) <- NA
+  kept <- filter_caret_algorithm(cm, cutoff = 0.7)
+  expect_true("b" %in% kept)
+  expect_false("a" %in% kept)
+  expect_identical(attr(kept, "to_remove"), "a")
 })
