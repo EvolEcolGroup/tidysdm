@@ -4,11 +4,19 @@
 \alias{sdm_spec_glm}
 \title{Model specification for a GLM for SDM}
 \usage{
-sdm_spec_glm(..., tune = "none")
+sdm_spec_glm(..., quadratic = FALSE, raw = FALSE, tune = "none")
 }
 \arguments{
 \item{...}{parameters to be passed to \code{\link[parsnip:logistic_reg]{parsnip::logistic_reg()}} to customise
 the model. See the help of that function for details.}
+
+\item{quadratic}{logical; if \code{TRUE}, fit a quadratic GLM expanding each
+continuous numeric predictor with a degree-2 polynomial. Defaults to
+\code{FALSE}.}
+
+\item{raw}{logical; only used when \code{quadratic = TRUE}. If \code{FALSE} (default),
+use orthogonal polynomials (\code{stats::poly(..., raw = FALSE)}); if \code{TRUE},
+use raw polynomials (\code{stats::poly(..., raw = TRUE)}).}
 
 \item{tune}{character defining the tuning strategy. As there are no
 hyperparameters to tune in a \emph{glm}, the only valid option is "none". This
@@ -23,8 +31,20 @@ This function returns a \link[parsnip:model_spec]{parsnip::model_spec} for a Gen
 to be used as a classifier of presences and absences in Species Distribution
 Model.
 }
+\details{
+When \code{quadratic = FALSE} (the default), a standard additive linear logistic
+GLM is fitted via \code{stats::glm()}. When \code{quadratic = TRUE}, every numeric
+predictor with more than two unique values is expanded into a degree-2
+polynomial at fit time (leaving factors and binary indicator columns as
+linear terms), allowing unimodal niche responses while sharing a single
+recipe across models in a \code{\link[workflowsets:workflow_set]{workflowsets::workflow_set()}}. Orthogonal
+polynomials (\code{stats::poly(x, degree = 2, raw = FALSE)}) are used by default
+for numerical stability on unscaled environmental predictors; set
+\code{raw = TRUE} to use raw polynomial terms.
+}
 \examples{
 my_spec_glm <- sdm_spec_glm()
+my_spec_glm_quad <- sdm_spec_glm(quadratic = TRUE)
 }
 \seealso{
 Other "sdm model specifications":

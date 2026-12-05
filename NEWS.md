@@ -1,4 +1,7 @@
 # `tidysdm` dev
+* `sdm_spec_glm()` gains `quadratic = TRUE` (and `raw = FALSE`) to fit a
+  quadratic logistic GLM (orthogonal degree-2 polynomials on continuous
+  predictors) directly inside a shared `workflow_set()`
 * `control_ensemble_grid()`, `control_ensemble_resamples()`, and
   `control_ensemble_bayes()` now accept `save_pred`, `save_workflow`, and `...`
   to forward options such as `parallel_over` and `pkgs`
