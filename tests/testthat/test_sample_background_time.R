@@ -292,4 +292,14 @@ test_that("sample_background_time works with stars", {
     return_pres = FALSE
   )
   expect_true(all(n_pt[3:5] == table(bg_stars$time_step)))
+  # stars with Date times
+  terra::time(this_raster) <- as.Date(terra::time(this_raster))
+  grid_stars <- stars::st_as_stars(this_raster, as_attributes = FALSE)
+  set.seed(123)
+  bg_stars_date <- sample_background_time(locations,
+    n = n_pt, raster = grid_stars, lubridate_fun = pastclim::ybp2date,
+    method = c("dist_max", buf_dist),
+    return_pres = FALSE
+  )
+  expect_true(all(n_pt[3:5] == table(bg_stars_date$time_step)))
 })

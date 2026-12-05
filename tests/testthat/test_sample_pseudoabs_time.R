@@ -292,6 +292,17 @@ test_that("sample_pseudoabs_time works with stars with POSIXct times", {
     return_pres = FALSE
   )
   expect_identical(pa_stars, pa_raster)
+  # and with Date times
+  terra::time(this_raster) <- as.Date(terra::time(this_raster))
+  grid_stars <- stars::st_as_stars(this_raster, as_attributes = FALSE)
+  set.seed(123)
+  pa_stars_date <- sample_pseudoabs_time(locations,
+    n = n_pt, raster = grid_stars,
+    lubridate_fun = pastclim::ybp2date,
+    method = c("dist_min", buf_dist),
+    return_pres = FALSE
+  )
+  expect_identical(pa_stars_date, pa_raster)
 })
 
 test_that("sample_pseudoabs_time works with a single time step", {
