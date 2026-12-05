@@ -38,7 +38,7 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ## Verification
 
-- [X] Full test suite: 652 expectations, 0 failures, 0 warnings, 0 skips
+- [X] Full test suite: 656 expectations, 0 failures, 0 warnings, 0 skips
   (all optional packages installed).
 - [X] `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings,
   0 notes.
@@ -65,6 +65,11 @@ testthat::test_file("tests/testthat/test_<name>.R")
   argument, as documented.
 - [ ] **`filter_collinear()` errors if any `to_keep` variable is missing**
   (#7). Previously the error only happened if all of them were missing.
+- [ ] **`filter_collinear(method = "cor_caret")` results can change**
+  (`59b04a7`). Comparing row `i` against row `j` rather than `-j` (fixing the
+  bug inherited from `caret::findCorrelation()`) can select a different
+  uncorrelated subset (e.g. `bio13`/`bio15` instead of `bio14`/`bio19` on
+  `lacerta_thin`). Check vignettes that call `filter_collinear()`.
 
 ---
 
@@ -404,12 +409,17 @@ testthat::test_file("tests/testthat/test_<name>.R")
 - [X] **`tests/testthat/_test_predict_repeat_ensemble.R`** never runs
   (because of the leading underscore) and looks superseded by
   `test_predict_repeated_ensemble.R`. Delete it?
-- [ ] **`filter_caret_algorithm()`** keeps caret's quirk of comparing
+  - *Resolved (`72b2389`):* deleted.
+- [X] **`filter_caret_algorithm()`** keeps caret's quirk of comparing
   `mean(x2[i, ])` with `mean(x2[-j, ])` (all rows except `j`) rather than
   with row `j`. This was kept for fidelity with `caret::findCorrelation()`.
   Should it be kept?
-- [ ] **`predict.simple_ensemble()` with a partially calibrated ensemble.**
+  - *Resolved (`59b04a7`):* fixed to `mean(x2[j, ])` and documented as a
+    deliberate bug fix relative to `caret::findCorrelation()`.
+- [X] **`predict.simple_ensemble()` with a partially calibrated ensemble.**
   If a requested `fun` has no calibrated threshold, every prediction
   silently becomes the absence class. This cannot happen through
   `calib_class_thresh()`, which always calibrates all four functions; it
   only happens if the attribute is edited by hand. Add a defensive error?
+  - *Resolved (`26b16a4`):* added an informative error when any requested
+    aggregating `fun` is missing from the calibration table.
