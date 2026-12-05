@@ -220,6 +220,20 @@ test_that("sample_background_time returns the correct objects", {
 })
 
 
+test_that("sample_background_time warns with the presences of the time step", {
+  # 60 points are requested for the fourth time step (3 years BP), which has
+  # only 55 non-NA cells and one presence
+  expect_warning(
+    sample_background_time(locations,
+      n = c(0, 0, 0, 60, 0), raster = grid_raster,
+      lubridate_fun = pastclim::ybp2date, return_pres = FALSE
+    ),
+    "(1 presences) than the requested 60",
+    fixed = TRUE
+  )
+})
+
+
 # note that due to shallow copying, the following code will change the raster if
 # it used further below (i.e. outside the test_that block)
 test_that("sample_background_time treats time correctly", {

@@ -122,13 +122,16 @@ sample_background_time <- function(data, raster,
   coords_out <- coord_info$coords
   return_sf <- coord_info$return_sf
 
-  # Only match times when dist_max needs per-timestep presences
+  # Match each presence to its nearest time step, to count the presences of
+  # each step (reported when a step has too few cells) and, for dist_max, to
+  # find the presences around which to sample
+  ti <- match_nearest_time(time_lub, time_steps)
+  n_pres_by_time <- tabulate(ti, nbins = n_lyr)
   idx_by_time <- NULL
   time_indices_min <- NULL
   time_indices_max <- NULL
   if (method[1] == "dist_max") {
     if (time_buffer == 0) {
-      ti <- match_nearest_time(time_lub, time_steps)
       idx_by_time <- split(seq_len(nrow(xy_all)), ti)
     } else {
       time_indices_min <- match_nearest_time(
@@ -163,8 +166,11 @@ sample_background_time <- function(data, raster,
         )
       }
       xy_sub <- xy_all[rows_i, , drop = FALSE]
+      n_pres <- length(rows_i)
     } else {
+      # random and bias sampling do not depend on the presences
       xy_sub <- xy_all[seq_len(min(2L, nrow(xy_all))), , drop = FALSE]
+      n_pres <- n_pres_by_time[i_index]
     }
 
     raster_sub <- terra::subset(raster, i_index)
@@ -175,7 +181,8 @@ sample_background_time <- function(data, raster,
       coords = coords_out,
       method_name = method[1],
       dist_max = dist_max,
-      class_label = class_label
+      class_label = class_label,
+      n_pres = n_pres
     )
     bg_sub$time_step <- rep(time_steps[i_index], nrow(bg_sub))
     bg_list[[i_index]] <- bg_sub

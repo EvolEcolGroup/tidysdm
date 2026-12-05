@@ -129,10 +129,12 @@ extract_sampling_coords <- function(data, coords = NULL) {
   }
 }
 
-# Core single-slice background sampler working directly on an N x 2 matrix
+# Core single-slice background sampler working directly on an N x 2 matrix;
+# n_pres is the number of presences reported when there are too few cells
 sample_background_xy <- function(xy_pres, raster, n, coords,
                                  method_name, dist_max = NULL,
-                                 class_label = "background") {
+                                 class_label = "background",
+                                 n_pres = nrow(xy_pres)) {
   sampling_raster <- raster[[1L]]
   names(sampling_raster) <- "class"
 
@@ -198,7 +200,7 @@ sample_background_xy <- function(xy_pres, raster, n, coords,
   if (length(cell_id) < n) {
     warning(
       "There are fewer available cells for raster '",
-      terra::time(sampling_raster), "' (", nrow(xy_pres),
+      terra::time(sampling_raster), "' (", n_pres,
       " presences) than the requested ", n,
       " background points. Only ", length(cell_id),
       " will be returned.\n"
