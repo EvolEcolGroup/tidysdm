@@ -1,4 +1,8 @@
 # `tidysdm` dev
+* speed up `extrapol_mess()` by pre-sorting training columns, streaming
+  predictors with `pmin.int()` (eliminating pixel-wise `apply()` loops),
+  skipping `NA` cells, and processing `SpatRasterDataset` time series in a
+  single pass
 * speed up `sample_background()`, `sample_pseudoabs()`,
   `sample_background_time()`, `sample_pseudoabs_time()`, and
   `make_mask_from_presence()`: use O(M) exponential-key sampling and layer-1

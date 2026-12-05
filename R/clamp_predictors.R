@@ -60,8 +60,8 @@ clamp_predictors.SpatRaster <- function(x, training, .col, use_na = FALSE) {
     )
   }
   training <- stats::na.omit(training)
-  # subset to the variables in training
-  extremes <- apply(training, 2, range, na.rm = TRUE)
+  # subset to the variables in training without coercing to a full matrix
+  extremes <- vapply(training, range, numeric(2), na.rm = TRUE)
   # terra::clamp applies the limits by layer order, so we match them to the
   # layers of x by name (layers that are not in training are not clamped)
   lower <- rep(-Inf, terra::nlyr(x))
@@ -103,8 +103,8 @@ clamp_predictors.SpatRasterDataset <- function(x,
     )
   }
   training <- stats::na.omit(training)
-  # subset to the variables in training
-  extremes <- apply(training, 2, range, na.rm = TRUE)
+  # subset to the variables in training without coercing to a full matrix
+  extremes <- vapply(training, range, numeric(2), na.rm = TRUE)
   # hack to be able to change the datasets
   # without converting to a list, it doesn't seem possible
   dataset_names <- terra::varnames(x)
