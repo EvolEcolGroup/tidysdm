@@ -42,108 +42,48 @@
 thin_by_dist_time <- function(data, dist_min, interval_min, coords = NULL,
                               time_col = "time", lubridate_fun = c,
                               dist_method = c("great_circle", "euclidean")) {
-  return_dataframe <-
-    FALSE # flag whether we need to return a data.frame
-  # cast to sf if needed
+  return_dataframe <- FALSE
+  orig_data <- data
   if (!inherits(data, "sf")) {
     coords <- check_coords_names(data = data, coords = coords)
-    data <-
-      sf::st_as_sf(data, coords = coords) %>% sf::st_set_crs(4326)
+    data <- sf::st_as_sf(data, coords = coords, crs = 4326)
     return_dataframe <- TRUE
   }
 
-  # use the proper method of distance calculation by changing projection if
-  # necessary
   dist_method <- match.arg(dist_method)
-  if (dist_method == "great_circle") {
-    # store the original projection
+  needs_transform <- dist_method == "great_circle" &&
+    sf::st_crs(data) != sf::st_crs(4326)
+  if (needs_transform) {
     original_crs <- sf::st_crs(data)
     data <- sf::st_transform(data, 4326)
   }
 
-  # create a vector of times formatted as proper dates
-  time_lub <- data[, time_col] %>%
-    as.data.frame() %>%
-    dplyr::select(dplyr::all_of(time_col))
-
-  time_lub <- lubridate_fun(time_lub[, time_col])
+  # Create a vector of times formatted as proper dates
+  time_lub <- lubridate_fun(data[[time_col]])
   if (!inherits(time_lub, "POSIXct")) {
     stop("time is not a date (or cannot be coerced to one)")
   }
-  # set the units explicitly, as the automatic units of a difftime depend on
-  # the values (e.g. seconds for times close to the origin)
+  # Set the units explicitly, as automatic difftime units depend on values
   time_in_days <- as.numeric(
     difftime(time_lub, lubridate::origin, units = "days")
   )
-  # compute an interval matrix (analogous to the dist_mat, but for time)
-  interval_mat <- as.matrix(stats::dist(time_in_days,
-    diag = TRUE,
-    upper = TRUE
-  )) < interval_min
 
-  # compute distances with sf, using the appropriate units for the projection
-  dist_mat <- sf::st_distance(data)
-  units(dist_min) <- units(dist_mat)
-  dist_mat <- dist_mat < dist_min
-
-  dist_mat <- dist_mat & interval_mat
-
-  ## Set the diagonal of the dist matrix to FALSE
-  diag(dist_mat) <- FALSE
-  ## Set any NA values in the dist matrix to FALSE
-  dist_mat[is.na(dist_mat)] <- FALSE
-
-  ## sum up the number of neighbours that are TRUE (i.e > dist_min)
-  n_neighbours <- rowSums(dist_mat)
-
-  # points to keep (we will drop them progressively)
-  points_to_keep <- rep(TRUE, length(n_neighbours))
-
-  ## Perform while loop based on two criteria
-  ## 1. The minimum distance between two occurences is less than the
-  ##    thinning parameter
-  ## 2. The number of rows in the resulting data set is greater than 1
-  while (any(dist_mat) && sum(points_to_keep) > 1) {
-    ## Identify the row(s) (occurence) that is within the thin.par distance
-    ## to the greatest number of other occurrences.
-    ## If there is more than one row, choose one at random to remove
-    ## TODO should we give the option of sampling from this, to increate
-    ## the stochasticity of the choices? We could sample with weights
-    ## proportional to the number neighbours
-    points_to_remove <- which(n_neighbours == max(n_neighbours))
-    if (length(points_to_remove) > 1) {
-      points_to_remove <- sample(points_to_remove, 1)
-    }
-
-    ## Assuming the row chosen above is removed, decrease the
-    ## SumVec object by how many other rows are influenced by its removal
-    n_neighbours <- n_neighbours - dist_mat[, points_to_remove]
-
-    ## Set the SumVec value for the row to be removed equal to 0
-    n_neighbours[points_to_remove] <- 0
-
-    ## Set the occ to be ignored in the next iteration of the while loop
-    dist_mat[points_to_remove, ] <- FALSE
-    dist_mat[, points_to_remove] <- FALSE
-
-    ## Note the occurrence for removal from the thinned data set
-    points_to_keep[points_to_remove] <- FALSE
-  }
-
-  ## Subset the original dataset
-  thinned_points <- data[points_to_keep, ]
-
-  # if we used great circle distances, we need to transform back
-  if (dist_method == "great_circle") {
-    thinned_points <- sf::st_transform(thinned_points, original_crs)
-  }
+  # Build sparse space-time neighbour list without allocating N x N matrices
+  nb <- sparse_dist_neighbors(
+    data,
+    dist_min = dist_min,
+    time_in_days = time_in_days,
+    interval_min = interval_min
+  )
+  points_to_keep <- thin_sparse_graph(nb)
 
   if (return_dataframe) {
-    thinned_points <- thinned_points %>%
-      dplyr::bind_cols(sf::st_coordinates(thinned_points)) %>% # re-add coords
-      as.data.frame() %>% # turn it into a data.frame
-      dplyr::select(-"geometry") %>% # remove the geometry column
-      dplyr::rename("{coords[1]}" := "X", "{coords[2]}" := "Y")
+    return(as.data.frame(orig_data[points_to_keep, , drop = FALSE]))
   }
-  return(thinned_points)
+
+  thinned_points <- data[points_to_keep, ]
+  if (needs_transform) {
+    thinned_points <- sf::st_transform(thinned_points, original_crs)
+  }
+  thinned_points
 }

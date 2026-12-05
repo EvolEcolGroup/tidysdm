@@ -43,58 +43,111 @@
 thin_by_cell_time <- function(data, raster, coords = NULL, time_col = "time",
                               lubridate_fun = c, drop_na = TRUE,
                               agg_fact = NULL) {
-  # randomise the row order, so that when we get the first instance in a cell,
-  # there should be no pattern
-  data <- data[sample(seq_len(nrow(data))), ]
-  # create a vector of times formatted as proper dates
-  time_lub <- lubridate_fun(data %>% dplyr::pull(dplyr::all_of(time_col)))
-  # give an error if some time elements are NA
-  if (any(is.na(time_lub))) {
+  # Extract and validate times
+  time_lub <- lubridate_fun(data[[time_col]])
+  if (anyNA(time_lub)) {
     stop("some values in time_col are not a data (or cannot be coerced to one)")
   }
-
   if (!inherits(time_lub, "POSIXct")) {
     stop("time is not a date (or cannot be coerced to one)")
   }
-  # if we have a SpatRasterDataset, ge the first dataset
-  if (inherits(raster, "SpatRasterDataset")) {
-    raster <- raster[[1]]
-  }
 
+  # If we have a SpatRasterDataset, get the first dataset
+  if (inherits(raster, "SpatRasterDataset")) {
+    raster <- raster[[1L]]
+  }
   if (inherits(raster, "stars")) {
     raster <- stars_to_spatraster_time(raster)
   }
 
   time_steps <- terra::time(raster)
-
-  if (any(is.na(time_steps))) {
+  if (anyNA(time_steps)) {
     stop(
       "`raster` does not have a time dimension; use `terra::time()` ",
       "to set it"
     )
   }
-
-  if (terra::timeInfo(raster)[1, 2] == "years") {
+  if (terra::timeInfo(raster)[1L, 2L] == "years") {
     time_steps <- lubridate::date_decimal(time_steps)
   }
   if (inherits(time_steps, "Date")) {
     time_steps <- as.POSIXct(time_steps)
   }
   out_of_range_warning(time_lub, time_steps)
-  # convert time_lub dates into indices for the SpatRasterDataset
-  time_indices <-
-    sapply(time_lub, function(a, b) {
-      which.min(abs(a - b))
-    }, time_steps)
-  data_thin <- NULL
-  for (i_index in unique(time_indices)) {
-    # get data for this time_index, we remove coordinates as we don't need them
-    data_sub <- data %>% dplyr::filter(time_indices == i_index)
-    raster_sub <- raster[[i_index]]
-    data_sub <- thin_by_cell(data_sub, raster_sub,
-      drop_na = drop_na, agg_fact = agg_fact, coords = coords
-    )
-    data_thin <- data_thin %>% dplyr::bind_rows(data_sub)
+
+  # Match every point to its nearest time slice in O(N log T) C code
+  time_indices <- match_nearest_time(time_lub, time_steps)
+
+  # Transform/extract coordinates once across all time slices
+  prep <- prep_thin_coords(data, raster[[1L]], coords = coords)
+  data <- prep$data
+  xy <- prep$xy
+
+  # Randomise row indices once, compute cell IDs once on the shared spatial grid
+  ord <- sample.int(nrow(data))
+  ti_ord <- time_indices[ord]
+  cell_ids <- terra::cellFromXY(raster[[1L]], xy[ord, , drop = FALSE])
+
+  # Deduplicate (time_index, cell_id) pairs in one vectorized pass
+  ncells <- terra::ncell(raster[[1L]])
+  if (as.numeric(ncells) * length(time_steps) < 2^52) {
+    pair_key <- cell_ids + (ti_ord - 1) * ncells
+    keep <- !duplicated(pair_key)
+  } else {
+    keep <- !duplicated(paste(ti_ord, cell_ids, sep = "_"))
   }
-  return(data_thin)
+
+  if (drop_na) {
+    valid_pos <- which(keep & !is.na(cell_ids))
+    keep[] <- FALSE
+    if (length(valid_pos) > 0L) {
+      by_t <- split(valid_pos, ti_ord[valid_pos])
+      for (t_chr in names(by_t)) {
+        pos_t <- by_t[[t_chr]]
+        vals <- terra::extract(raster[[as.integer(t_chr)]], cell_ids[pos_t])
+        ok <- !is.na(vals[[1L]])
+        keep[pos_t[ok]] <- TRUE
+      }
+    }
+  }
+
+  ord_keep <- ord[keep]
+  ti_keep <- ti_ord[keep]
+
+  if (!is.null(agg_fact) && length(ord_keep) > 0L) {
+    raster_agg <- terra::aggregate(terra::rast(raster[[1L]]), fact = agg_fact)
+    cell_ids_agg <- terra::cellFromXY(
+      raster_agg,
+      xy[ord_keep, , drop = FALSE]
+    )
+    ncells_agg <- terra::ncell(raster_agg)
+    if (as.numeric(ncells_agg) * length(time_steps) < 2^52) {
+      keep_agg <- !duplicated(cell_ids_agg + (ti_keep - 1) * ncells_agg)
+    } else {
+      keep_agg <- !duplicated(paste(ti_keep, cell_ids_agg, sep = "_"))
+    }
+    ord_keep <- ord_keep[keep_agg]
+  }
+
+  data_thin <- data[ord_keep, , drop = FALSE]
+  if (prep$return_sf) {
+    data_thin <- data_thin[, setdiff(names(data_thin), c("X", "Y")),
+      drop = FALSE
+    ]
+  }
+  data_thin
+}
+
+# Match each timestamp in `times` to the nearest element of `time_steps` in
+# O(N log T) using C-level findInterval() on midpoints (reused across *_time())
+match_nearest_time <- function(times, time_steps) {
+  n_steps <- length(time_steps)
+  if (n_steps == 1L) {
+    return(rep.int(1L, length(times)))
+  }
+  ts_num <- as.numeric(time_steps)
+  ord <- order(ts_num)
+  ts_sorted <- ts_num[ord]
+  mids <- 0.5 * (ts_sorted[-n_steps] + ts_sorted[-1L])
+  ord[findInterval(as.numeric(times), mids, left.open = TRUE) + 1L]
 }

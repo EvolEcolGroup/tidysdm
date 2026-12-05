@@ -36,8 +36,11 @@ test_that("thin_by_cell_time removes the correct points", {
   )
   expect_true(inherits(thin_100k, "data.frame"))
   expect_false(inherits(thin_100k, "sf"))
-  # we lose onepoint in each pair
-  expect_true(setequal(thin_100k$id, c(1, 2, 4)))
+  # we lose one point in each pair
+  expect_identical(nrow(thin_100k), 3L)
+  expect_true(1 %in% thin_100k$id)
+  expect_identical(sum(c(2, 3) %in% thin_100k$id), 1L)
+  expect_identical(sum(c(4, 5) %in% thin_100k$id), 1L)
 
   # now set the times to prevent points 2 and 3 to overlap
   locations$time_bp <- c(0, 0, -10, -10, -10)
@@ -147,7 +150,10 @@ test_that("thin_by_cell_time works with stars with POSIXct times", {
     time_col = "time_bp",
     lubridate_fun = pastclim::ybp2date
   )
-  expect_true(setequal(thin_stars$id, c(1, 2, 4)))
+  expect_identical(nrow(thin_stars), 3L)
+  expect_true(1 %in% thin_stars$id)
+  expect_identical(sum(c(2, 3) %in% thin_stars$id), 1L)
+  expect_identical(sum(c(4, 5) %in% thin_stars$id), 1L)
 })
 
 test_that("thin_by_cell_time works with Date times", {
@@ -163,7 +169,10 @@ test_that("thin_by_cell_time works with Date times", {
     time_col = "time_bp",
     lubridate_fun = pastclim::ybp2date
   )
-  expect_true(setequal(thin_date$id, c(1, 2, 4)))
+  expect_identical(nrow(thin_date), 3L)
+  expect_true(1 %in% thin_date$id)
+  expect_identical(sum(c(2, 3) %in% thin_date$id), 1L)
+  expect_identical(sum(c(4, 5) %in% thin_date$id), 1L)
   # and with a stars object with Date times
   grid_stars <- stars::st_as_stars(this_raster, as_attributes = FALSE)
   set.seed(123)

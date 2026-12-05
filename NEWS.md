@@ -1,4 +1,9 @@
 # `tidysdm` dev
+* speed up spatial thinning: `thin_by_dist()` and `thin_by_dist_time()` now use
+  a spatial index (`sf::st_is_within_distance()`) and a sparse adjacency graph
+  instead of dense O(N^2) matrices and O(N^3) loops; `thin_by_cell()` extracts
+  only candidate cells instead of scanning all raster cells, and
+  `thin_by_cell_time()` matches times in O(N log T) in a single pass
 * optimize `blockcv2rsample()` and `blockcv2initial_split()` to share a single
   copy of `data` via integer indices (O(n) instead of O(n^2) memory for LOO),
   stream `niche_overlap()` in 1-2 passes without temporary rasters, and speed
