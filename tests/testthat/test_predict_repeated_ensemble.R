@@ -477,6 +477,7 @@ test_that("predict errors when all repeats excluded by metric_thresh", {
 })
 
 test_that("class predictions use the first level as presence", {
+  skip_if_not_installed("earth")
   # two_class_res uses levels Class1 and Class2, rather than "presence"
   test_ens <- simple_ensemble() %>%
     add_member(two_class_res[1:3, ], metric = "roc_auc")
