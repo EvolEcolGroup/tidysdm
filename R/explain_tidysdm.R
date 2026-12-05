@@ -219,9 +219,14 @@ explain_simple_ensemble <- function(
   if (type != "classification") {
     stop("type has to be classification for a tidysdm ensemble")
   }
+  mold1 <- if (is.null(data) || is.null(y)) {
+    workflows::extract_mold(model$workflow[[1L]])
+  } else {
+    NULL
+  }
   if (is.null(data)) {
-    if (is.null(model$workflow[[1]]$pre$actions$recipe$recipe$steps)) {
-      data <- workflowsets::extract_mold(model$workflow[[1]])$predictors
+    if (is.null(model$workflow[[1L]]$pre$actions$recipe$recipe$steps)) {
+      data <- mold1$predictors
     } else {
       stop(
         "your recipe contains steps; please provide a copy of the ",
@@ -230,12 +235,7 @@ explain_simple_ensemble <- function(
     }
   }
   if (is.null(y)) {
-    y <- presence_to_binary(
-      workflowsets::extract_mold(
-        model$workflow[[1]]
-      )$outcomes %>%
-        dplyr::pull()
-    )
+    y <- presence_to_binary(mold1$outcomes[[1L]])
   } else {
     # ideally we would use check_sdm_presence to make sure that the response
     # variable is properly formatted (and not just a factor) the error message
@@ -248,9 +248,7 @@ explain_simple_ensemble <- function(
     }
   }
   if (is.null(predict_function)) {
-    predict_function <- function(model, newdata) {
-      stats::predict(model, newdata)$mean
-    }
+    predict_function <- predict_ensemble_mean_vec
   }
 
   # if predict_function_target_column is NULL, set it to 1
@@ -271,7 +269,7 @@ explain_simple_ensemble <- function(
     verbose = verbose,
     precalculate = precalculate,
     colorize = colorize,
-    model_info = NULL,
+    model_info = model_info,
     type = type
   )
 }
@@ -345,11 +343,22 @@ explain_simple_ens_by_wkflow <- function(
     )
   }
 
-  explainer_list <- list()
-  for (i in seq_len(nrow(model))) {
+  if (is.null(predict_function_target_column)) {
+    predict_function_target_column <- 1
+  }
+  y_bin <- if (!is.null(y) && is.factor(y)) presence_to_binary(y) else y
+
+  n_wf <- nrow(model)
+  explainer_list <- vector("list", n_wf)
+  for (i in seq_len(n_wf)) {
+    mold_i <- if (is.null(data) || is.null(y)) {
+      workflows::extract_mold(model$workflow[[i]])
+    } else {
+      NULL
+    }
     if (is.null(data)) {
       if (is.null(model$workflow[[i]]$pre$actions$recipe$recipe$steps)) {
-        data_train <- workflowsets::extract_mold(model$workflow[[i]])$predictors
+        data_train <- mold_i$predictors
       } else {
         stop(
           "your recipe contains steps; please provide a copy of the ",
@@ -359,23 +368,11 @@ explain_simple_ens_by_wkflow <- function(
     } else {
       data_train <- data
     }
-    if (is.null(y)) {
-      data_response <- presence_to_binary(
-        workflowsets::extract_mold(model$workflow[[i]])$outcomes %>%
-          dplyr::pull()
-      )
-    } else if (is.factor(y)) {
-      data_response <- presence_to_binary(y)
+    data_response <- if (is.null(y)) {
+      presence_to_binary(mold_i$outcomes[[1L]])
     } else {
-      data_response <- y
+      y_bin
     }
-
-    # if predict_function_target_column is NULL, set it to 1
-    # (which is the presence class)
-    if (is.null(predict_function_target_column)) {
-      predict_function_target_column <- 1
-    }
-
 
     explainer_list[[i]] <-
       DALEXtra::explain_tidymodels(
@@ -393,12 +390,17 @@ explain_simple_ens_by_wkflow <- function(
         type = "classification"
       )
   }
-  return(explainer_list)
+  explainer_list
+}
+
+# Fast top-level predict function for DALEX explainers (no captured local frame)
+predict_ensemble_mean_vec <- function(model, newdata) {
+  rowMeans(predict_workflows_prob_mat(model$workflow, new_data = newdata)$mat)
 }
 
 # convert a response factor into the numeric 0/1 vector expected by DALEX,
 # where 1 is the presence (the first level of the factor) and 0 is used for
 # absences or background points
 presence_to_binary <- function(x) {
-  as.numeric(x == levels(x)[1])
+  as.numeric(as.integer(x) == 1L)
 }

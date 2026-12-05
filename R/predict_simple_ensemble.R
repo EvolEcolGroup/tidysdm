@@ -50,234 +50,414 @@ predict.simple_ensemble <-
            class_thresh = NULL,
            members = FALSE,
            ...) {
-    # type check
-    if (!type %in% c("prob", "class")) {
-      stop("'type' can only take values 'prob' or 'class'")
-    }
+    plan <- prep_simple_pred(
+      object = object,
+      type = type,
+      fun = fun,
+      metric_thresh = metric_thresh,
+      class_thresh = class_thresh,
+      members = members
+    )
+    run_simple_pred(plan, new_data = new_data)
+  }
 
-    if (type == "class") {
-      if (fun[1] == "none") {
-        stop(
-          "classes can be generated only if an aggregating ",
-          "function is given"
-        )
-      }
-      if (members) {
-        message("classes are only provided for aggregated ensemble predictions")
-        members <- FALSE
-      }
-      if (is.null(class_thresh)) {
-        # warning if we return class without calibration
-        message("as no 'threshold' was defined, a default of 0.5 will be used")
-        class_thresh <- 0.5
-      }
+# Validate arguments, filter workflows passing metric_thresh, and look up
+# weights and calibration thresholds once (reused across predict_raster chunks)
+prep_simple_pred <- function(object,
+                             type = "prob",
+                             fun = "mean",
+                             metric_thresh = NULL,
+                             class_thresh = NULL,
+                             members = FALSE) {
+  if (!type %in% c("prob", "class")) {
+    stop("'type' can only take values 'prob' or 'class'")
+  }
 
-      # if the class_threshold is not numeric, then we need to ensure the model
-      # has been calibrated for the right metric
-      if (!is.numeric(class_thresh)) {
-        # check that we have an entry for this calibration
-        ref_calib_tb <- attr(object, "class_thresholds")
-        # give up immediately if ref_calib_tb is null
-        if (is.null(ref_calib_tb)) {
-          stop(
-            "this model needs to be first calibrated before classes can ",
-            "be produced\n",
-            "use 'calib_class_thresh()' first"
-          )
-        } else if (!any(unlist(lapply(
-          ref_calib_tb %>%
-            dplyr::pull("metric_thresh"),
-          identical,
-          metric_thresh
-        )) &
-          unlist(lapply(
-            ref_calib_tb %>%
-              dplyr::pull("class_thresh"),
-            identical,
-            class_thresh
-          )))) {
-          stop(
-            "this model needs to be first calibrated before classes can ",
-            "be produced\n",
-            "use 'calib_class_thresh()' first"
-          )
-        }
+  valid_funs <- c("mean", "median", "weighted_mean", "weighted_median")
+  thresh_by_fun <- NULL
+  class_levels <- NULL
 
-
-        # subset the calibration thresholds
-        ref_calib_tb <- ref_calib_tb[
-          (unlist(lapply(
-            ref_calib_tb %>%
-              dplyr::pull("metric_thresh"),
-            identical,
-            metric_thresh
-          )) &
-            unlist(lapply(
-              ref_calib_tb %>%
-                dplyr::pull("class_thresh"),
-              identical,
-              class_thresh
-            ))) &
-            ref_calib_tb$fun %in% fun,
-        ]
-        # ensure every valid requested aggregating function has a calibration
-        valid_funs <- c("mean", "median", "weighted_mean", "weighted_median")
-        if (all(fun %in% valid_funs)) {
-          missing_fun <- setdiff(fun, ref_calib_tb$fun)
-          if (length(missing_fun) > 0) {
-            stop(
-              "this model is not calibrated for the requested function(s): ",
-              paste(missing_fun, collapse = ", "),
-              "\nuse 'calib_class_thresh()' to calibrate the ensemble"
-            )
-          }
-        }
-      } else { # if class_thresh is numeric, fake a calib table
-        ref_calib_tb <- tibble::tibble(
-          fun = fun,
-          optim_value = rep(class_thresh, length(fun))
-        )
-      }
-
-      class_levels <- levels(
-        workflows::extract_mold((object$workflow[[1]]))$outcome %>%
-          dplyr::pull(1)
+  if (type == "class") {
+    if (fun[1] == "none") {
+      stop(
+        "classes can be generated only if an aggregating ",
+        "function is given"
       )
     }
+    if (members) {
+      message("classes are only provided for aggregated ensemble predictions")
+      members <- FALSE
+    }
+    if (is.null(class_thresh)) {
+      message("as no 'threshold' was defined, a default of 0.5 will be used")
+      class_thresh <- 0.5
+    }
 
-    # set up the aggregating function
-    have_fun <-
-      TRUE # boolean determining whether we have an aggregating function
-    if (inherits(fun, "character")) {
-      # check that we have valid values
-      if (!(((length(fun) == 1 && fun[1] == "none")) ||
-        all(fun %in% c(
-          "mean", "median", "weighted_mean",
-          "weighted_median"
-        )))) {
+    if (!is.numeric(class_thresh)) {
+      ref_calib_tb <- attr(object, "class_thresholds", exact = TRUE)
+      if (is.null(ref_calib_tb)) {
         stop(
-          "fun should be either 'none', or a combination of 'mean', ",
-          "'median', 'weighted_mean', and 'weighted_median'"
+          "this model needs to be first calibrated before classes can ",
+          "be produced\n",
+          "use 'calib_class_thresh()' first"
         )
       }
-      if (fun[1] == "none") {
-        have_fun <- FALSE
-        members <-
-          TRUE # without an aggregating function, we want the member predictions
+      same_metric <- vapply(
+        ref_calib_tb$metric_thresh, identical, logical(1), metric_thresh
+      )
+      same_class <- vapply(
+        ref_calib_tb$class_thresh, identical, logical(1), class_thresh
+      )
+      matched <- same_metric & same_class
+      if (!any(matched)) {
+        stop(
+          "this model needs to be first calibrated before classes can ",
+          "be produced\n",
+          "use 'calib_class_thresh()' first"
+        )
       }
+      ref_sub <- ref_calib_tb[matched & ref_calib_tb$fun %in% fun, ]
+      if (all(fun %in% valid_funs)) {
+        missing_fun <- setdiff(fun, ref_sub$fun)
+        if (length(missing_fun) > 0L) {
+          stop(
+            "this model is not calibrated for the requested function(s): ",
+            paste(missing_fun, collapse = ", "),
+            "\nuse 'calib_class_thresh()' to calibrate the ensemble"
+          )
+        }
+      }
+      thresh_by_fun <- stats::setNames(ref_sub$optim_value, ref_sub$fun)
     } else {
+      thresh_by_fun <- stats::setNames(rep(class_thresh, length(fun)), fun)
+    }
+
+    class_levels <- levels(
+      workflows::extract_mold(object$workflow[[1L]])$outcomes[[1L]]
+    )
+  }
+
+  have_fun <- TRUE
+  if (is.character(fun)) {
+    is_valid <- (length(fun) == 1L && fun[1L] == "none") ||
+      all(fun %in% valid_funs)
+    if (!is_valid) {
       stop(
         "fun should be either 'none', or a combination of 'mean', ",
         "'median', 'weighted_mean', and 'weighted_median'"
       )
     }
-
-    # filter models if we have a metric_thresh (and create weights based on this
-    # metric); this is done before predicting, so that we only predict with the
-    # models that pass the threshold
-    if (!is.null(metric_thresh)) {
-      if (!metric_thresh[1] %in% attr(object, "metrics")) {
-        stop(
-          "'metric_thresh' is not among the metrics estimated ",
-          "for this ensemble"
-        )
-      }
-      # values for this metric
-      metric_ens <-
-        dplyr::bind_rows(object$metrics) %>%
-        dplyr::filter(.data$.metric == metric_thresh[1])
-      # models passing the threshold; a model with a missing metric (e.g. a
-      # boyce_cont that was NA in all folds) fails it
-      pass_thresh <- !is.na(metric_ens$mean) &
-        metric_ens$mean > as.numeric(metric_thresh[2])
-      if (!any(pass_thresh)) {
-        stop("the current metric_threshold excludes all models")
-      }
-      # weights for the models that pass the threshold
-      metric_ens <- metric_ens$mean[pass_thresh]
-    } else {
-      # all models are used
-      pass_thresh <- rep(TRUE, nrow(object))
-      # we create weights based on the best_metric used to choose models in
-      # workflows
-      metric_ens <-
-        dplyr::bind_rows(object$metrics) %>%
-        dplyr::filter(.data$.metric == attr(object, "best_metric")) %>%
-        dplyr::pull(mean)
+    if (fun[1L] == "none") {
+      have_fun <- FALSE
+      members <- TRUE
     }
+  } else {
+    stop(
+      "fun should be either 'none', or a combination of 'mean', ",
+      "'median', 'weighted_mean', and 'weighted_median'"
+    )
+  }
 
-    # create list of predictions (only for the models passing the threshold);
-    # when new_data is NULL, predict each workflow on its own baked training
-    # predictors via its parsnip fit so recipes with steps (e.g. step_poly,
-    # step_dummy) are not re-baked
-    active_wfs <- object$workflow[pass_thresh]
-    if (is.null(new_data)) {
-      pred_list <- lapply(active_wfs, function(wf) {
-        stats::predict(
-          workflows::extract_fit_parsnip(wf),
-          new_data = workflows::extract_mold(wf)$predictors,
-          type = "prob"
-        )
-      })
-    } else {
-      pred_list <- lapply(
-        active_wfs,
-        stats::predict,
-        new_data = new_data,
-        type = "prob"
+  need_weights <- have_fun &&
+    any(fun %in% c("weighted_mean", "weighted_median"))
+
+  # Filter models if metric_thresh is supplied, and extract weights only when
+  # needed (avoiding dplyr::bind_rows overhead on unweighted calls)
+  if (!is.null(metric_thresh)) {
+    if (!metric_thresh[1L] %in% attr(object, "metrics")) {
+      stop(
+        "'metric_thresh' is not among the metrics estimated ",
+        "for this ensemble"
       )
     }
-    names(pred_list) <- object$wflow_id[pass_thresh]
-    # turn it into a data.frame
-    pred_list <- dplyr::bind_cols(data.frame(pred_list)) %>% tibble::as_tibble()
-    # remove every other column (so that we the probability for presences)
-    pred_list <- pred_list[, seq(1, ncol(pred_list), by = 2)]
-
-    # define the weighted functions
-    weighted_mean <- function(x, w = metric_ens) { # nolint
-      stats::weighted.mean(x, w = w)
+    metric_vals <- extract_ensemble_metric_vec(object, metric_thresh[1L])
+    pass_thresh <- !is.na(metric_vals) &
+      metric_vals > as.numeric(metric_thresh[2L])
+    if (!any(pass_thresh)) {
+      stop("the current metric_threshold excludes all models")
     }
-
-    weighted_median <- function(x, w = metric_ens) { # nolint
-      # use our internal function to get weighted medians
-      weighted_median_vec(x = x, w = w)
+    metric_ens <- metric_vals[pass_thresh]
+  } else {
+    pass_thresh <- rep(TRUE, nrow(object))
+    metric_ens <- if (need_weights) {
+      extract_ensemble_metric_vec(object, attr(object, "best_metric"))
+    } else {
+      NULL
     }
+  }
 
-    # if we have an aggregating function
-    if (have_fun) {
-      pred_ensemble <- list()
-      for (i_fun in fun) {
-        pred_ensemble[[i_fun]] <- apply(pred_list, 1, eval(parse(text = i_fun)))
+  list(
+    active_wfs = object$workflow[pass_thresh],
+    wflow_ids = object$wflow_id[pass_thresh],
+    type = type,
+    fun = fun,
+    have_fun = have_fun,
+    members = members,
+    weights = metric_ens,
+    thresh_by_fun = thresh_by_fun,
+    class_levels = class_levels
+  )
+}
 
-        # convert to classes
-        if (type == "class") {
-          pred_ensemble[[i_fun]] <- prob_to_binary(pred_ensemble[[i_fun]],
-            thresh = ref_calib_tb %>%
-              dplyr::filter(fun == i_fun) %>%
-              dplyr::pull("optim_value"),
-            class_levels = class_levels
-          )
+# Extract a numeric vector of mean metric values for `metric_name`, one per row
+# of a simple_ensemble, without dplyr::bind_rows()
+extract_ensemble_metric_vec <- function(object, metric_name) {
+  vapply(
+    object$metrics,
+    function(mt) {
+      idx <- match(metric_name, mt$.metric)
+      if (is.na(idx)) NA_real_ else mt$mean[idx]
+    },
+    numeric(1)
+  )
+}
+
+# Predict presence probabilities for a list of workflows, deduplicating
+# recipes::bake() across workflows sharing an identical recipe blueprint
+predict_workflows_prob_mat <- function(wfs, new_data, need_col_names = FALSE) {
+  m <- length(wfs)
+  col1_names <- if (need_col_names) character(m) else NULL
+
+  if (is.null(new_data)) {
+    first_pred <- stats::predict(
+      workflows::extract_fit_parsnip(wfs[[1L]]),
+      new_data = workflows::extract_mold(wfs[[1L]])$predictors,
+      type = "prob"
+    )
+    n <- nrow(first_pred)
+    pred_mat <- matrix(numeric(n * m), nrow = n, ncol = m)
+    pred_mat[, 1L] <- first_pred[[1L]]
+    if (need_col_names) col1_names[1L] <- names(first_pred)[1L]
+    if (m > 1L) {
+      for (j in 2L:m) {
+        pj <- stats::predict(
+          workflows::extract_fit_parsnip(wfs[[j]]),
+          new_data = workflows::extract_mold(wfs[[j]])$predictors,
+          type = "prob"
+        )
+        pred_mat[, j] <- pj[[1L]]
+        if (need_col_names) col1_names[j] <- names(pj)[1L]
+      }
+    }
+    return(list(mat = pred_mat, col1_names = col1_names))
+  }
+
+  # Cache baked predictors for workflows sharing an identical recipe
+  cached_recipes <- list()
+  cached_baked <- list()
+  pred_mat <- NULL
+
+  for (j in seq_len(m)) {
+    wf <- wfs[[j]]
+    bp <- wf$pre$mold$blueprint
+    use_bake_cache <- inherits(bp, "default_recipe_blueprint") &&
+      identical(bp$composition, "tibble")
+    if (use_bake_cache) {
+      rec <- workflows::extract_recipe(wf)
+      hit <- 0L
+      for (k in seq_along(cached_recipes)) {
+        if (identical(rec, cached_recipes[[k]])) {
+          hit <- k
+          break
         }
       }
-      pred_ensemble <- data.frame(pred_ensemble)
+      if (hit == 0L) {
+        baked <- recipes::bake(
+          rec,
+          new_data = new_data,
+          recipes::all_predictors()
+        )
+        hit <- length(cached_recipes) + 1L
+        cached_recipes[[hit]] <- rec
+        cached_baked[[hit]] <- baked
+      }
+      pj <- stats::predict(
+        workflows::extract_fit_parsnip(wf),
+        new_data = cached_baked[[hit]],
+        type = "prob"
+      )
     } else {
-      pred_ensemble <- NULL
+      pj <- stats::predict(wf, new_data = new_data, type = "prob")
     }
+    if (j == 1L) {
+      n <- nrow(pj)
+      pred_mat <- matrix(numeric(n * m), nrow = n, ncol = m)
+    }
+    pred_mat[, j] <- pj[[1L]]
+    if (need_col_names) col1_names[j] <- names(pj)[1L]
+  }
 
-    # add predictions for individual members if requested
-    if (members) {
-      if (!is.null(pred_ensemble)) {
-        # if we already have an aggregated prediction
-        pred_ensemble <-
-          pred_ensemble %>% dplyr::bind_cols(data.frame(pred_list))
+  list(mat = pred_mat, col1_names = col1_names)
+}
+
+# Vectorized row aggregation over an N x M prediction matrix (mean,
+# weighted_mean, median, weighted_median) using base R matrix ops and C radix
+# sort; processes large matrices in blocks to bound scratch memory
+aggregate_pred_mat <- function(pred_mat, fun, weights = NULL) {
+  n <- nrow(pred_mat)
+  m <- ncol(pred_mat)
+  out <- vector("list", length(fun))
+  names(out) <- fun
+
+  if (m == 1L) {
+    col1 <- pred_mat[, 1L]
+    for (i_fun in fun) {
+      out[[i_fun]] <- col1
+    }
+    return(out)
+  }
+
+  if ("mean" %in% fun) {
+    out[["mean"]] <- rowMeans(pred_mat)
+  }
+
+  if ("weighted_mean" %in% fun) {
+    if (anyNA(weights)) {
+      out[["weighted_mean"]] <- rep(NA_real_, n)
+    } else {
+      nz <- weights != 0
+      w_nz <- weights[nz]
+      if (length(w_nz) == 1L) {
+        out[["weighted_mean"]] <- pred_mat[, nz]
       } else {
-        # if fun=="none" we just return the member predictions
-        pred_ensemble <- data.frame(pred_list)
+        out[["weighted_mean"]] <- drop(
+          pred_mat[, nz, drop = FALSE] %*% w_nz
+        ) / sum(w_nz)
       }
     }
-
-    return(pred_ensemble)
   }
+
+  need_med <- "median" %in% fun
+  need_wmed <- "weighted_median" %in% fun
+  if (need_med && !need_wmed && m <= 3L) {
+    if (m == 2L) {
+      out[["median"]] <- 0.5 * (pred_mat[, 1L] + pred_mat[, 2L])
+    } else {
+      a <- pred_mat[, 1L]
+      b <- pred_mat[, 2L]
+      c_col <- pred_mat[, 3L]
+      med3 <- pmin(pmax(a, b), pmax(pmin(a, b), c_col))
+      if (anyNA(pred_mat)) {
+        med3[is.na(a) | is.na(b) | is.na(c_col)] <- NA_real_
+      }
+      out[["median"]] <- med3
+    }
+    need_med <- FALSE
+  }
+
+  if (need_med || need_wmed) {
+    med_res <- if (need_med) numeric(n) else NULL
+    wmed_res <- if (need_wmed) numeric(n) else NULL
+    w_norm <- if (need_wmed) weights / sum(weights) else NULL
+    all_nonneg <- if (need_wmed) !anyNA(w_norm) && all(w_norm >= 0) else TRUE
+    tol <- sqrt(.Machine$double.eps)
+
+    # Bound scratch memory to ~100 MB per block
+    block_rows <- max(1L, as.integer(floor(5e6 / m)))
+    starts <- seq.int(1L, n, by = block_rows)
+    for (s in starts) {
+      e <- min(n, s + block_rows - 1L)
+      idx_rows <- s:e
+      bn <- length(idx_rows)
+      sub_mat <- pred_mat[idx_rows, , drop = FALSE]
+
+      ord <- order(
+        rep.int(seq_len(bn), m),
+        as.vector(sub_mat),
+        method = "radix",
+        na.last = TRUE
+      )
+      sorted_x <- matrix(sub_mat[ord], nrow = m, ncol = bn)
+
+      if (need_med) {
+        if (m %% 2L == 1L) {
+          med_b <- sorted_x[(m + 1L) %/% 2L, ]
+        } else {
+          half <- m %/% 2L
+          med_b <- 0.5 * (sorted_x[half, ] + sorted_x[half + 1L, ])
+        }
+        if (anyNA(sub_mat)) {
+          # Because na.last = TRUE, any NA in a row lands in row m of sorted_x
+          med_b[is.na(sorted_x[m, ])] <- NA_real_
+        }
+        med_res[idx_rows] <- med_b
+      }
+
+      if (need_wmed) {
+        if (anyNA(w_norm)) {
+          wmed_res[idx_rows] <- NA_real_
+        } else {
+          col_id <- ((ord - 1L) %/% bn) + 1L
+          w_sorted <- matrix(w_norm[col_id], nrow = m, ncol = bn)
+          for (k in 2L:m) {
+            w_sorted[k, ] <- w_sorted[k - 1L, ] + w_sorted[k, ]
+          }
+          if (all_nonneg) {
+            ps <- colSums(w_sorted < 0.5 - tol) + 1L
+          } else {
+            ps <- rep.int(NA_integer_, bn)
+            for (k in m:1L) {
+              ps[w_sorted[k, ] >= 0.5 - tol] <- k
+            }
+          }
+          flat_idx <- ps + (seq_len(bn) - 1L) * m
+          wm_b <- sorted_x[flat_idx]
+          tied <- !is.na(ps) & abs(w_sorted[flat_idx] - 0.5) < tol & ps < m
+          if (any(tied)) {
+            wm_b[tied] <- 0.5 * (wm_b[tied] + sorted_x[flat_idx[tied] + 1L])
+          }
+          wmed_res[idx_rows] <- wm_b
+        }
+      }
+    }
+    if (need_med) out[["median"]] <- med_res
+    if (need_wmed) out[["weighted_median"]] <- wmed_res
+  }
+
+  out
+}
+
+# Execute a prepared prediction plan on new_data
+run_simple_pred <- function(plan, new_data = NULL) {
+  res_prob <- predict_workflows_prob_mat(
+    plan$active_wfs,
+    new_data = new_data,
+    need_col_names = plan$members
+  )
+  pred_mat <- res_prob$mat
+  n <- nrow(pred_mat)
+  out_cols <- list()
+
+  if (plan$have_fun) {
+    agg <- aggregate_pred_mat(pred_mat, plan$fun, weights = plan$weights)
+    if (plan$type == "class") {
+      for (i_fun in plan$fun) {
+        agg[[i_fun]] <- prob_to_binary(
+          agg[[i_fun]],
+          thresh = plan$thresh_by_fun[[i_fun]],
+          class_levels = plan$class_levels
+        )
+      }
+    }
+    out_cols <- agg
+  }
+
+  if (plan$members) {
+    mem_names <- make.names(
+      paste(plan$wflow_ids, res_prob$col1_names, sep = "."),
+      unique = TRUE
+    )
+    for (j in seq_along(mem_names)) {
+      out_cols[[mem_names[j]]] <- pred_mat[, j]
+    }
+  }
+
+  structure(
+    out_cols,
+    class = "data.frame",
+    row.names = .set_row_names(n)
+  )
+}
 
 
 #' Weighted median
@@ -293,13 +473,14 @@ predict.simple_ensemble <-
 #' @keywords internal
 #' @noRd
 weighted_median_vec <- function(x, w) {
-  w <- w[order(x)]
-  x <- x[order(x)]
+  ord <- order(x)
+  w <- w[ord]
+  x <- x[ord]
   prob <- cumsum(w) / sum(w)
   tol <- sqrt(.Machine$double.eps)
-  ps <- which(prob >= 0.5 - tol)[1]
+  ps <- which(prob >= 0.5 - tol)[1L]
   if (abs(prob[ps] - 0.5) < tol && ps < length(x)) {
-    return(mean(x[c(ps, ps + 1)]))
+    return(0.5 * (x[ps] + x[ps + 1L]))
   }
   x[ps]
 }
@@ -312,9 +493,9 @@ weighted_median_vec <- function(x, w) {
 #' @keywords internal
 
 prob_to_binary <- function(x, thresh, class_levels) {
-  classes_bin <- rep(class_levels[2], length(x))
-  classes_bin[x >= thresh] <- class_levels[1]
-  stats::relevel(factor(classes_bin, levels = class_levels),
-    ref = class_levels[1]
+  structure(
+    2L - as.integer(x >= thresh),
+    levels = class_levels,
+    class = "factor"
   )
 }

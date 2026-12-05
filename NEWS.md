@@ -1,4 +1,8 @@
 # `tidysdm` dev
+* vectorize `predict()` for `simple_ensemble` and `repeat_ensemble` (replacing
+  row-wise `apply()` loops and deduplicating recipe baking across workflows),
+  stream repeat aggregations in `predict.repeat_ensemble()`, and speed up
+  `bake.spatial_recipe()`, `explain_tidysdm()`, and `add_repeat()`
 * fix `gam_formula()` failing on recipes that derive new numeric columns
   (such as `step_pca()`) and avoid re-prepping already trained recipes
 * fix `calib_class_thresh()` and `predict.simple_ensemble(new_data = NULL)`

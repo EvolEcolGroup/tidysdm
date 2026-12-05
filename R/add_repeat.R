@@ -80,8 +80,61 @@ add_repeat.simple_ensemble <- function(x, rep, ...) {
 #' @rdname add_repeat
 #' @export
 add_repeat.list <- function(x, rep, ...) {
-  for (i in seq_along(rep)) {
-    x <- x %>% add_repeat(rep[[i]])
+  if (length(rep) == 0L) {
+    return(x)
   }
-  x
+  # Drop any existing calibration once
+  if (!is.null(attr(x, "class_thresholds_list", exact = TRUE))) {
+    if (nrow(x) > 0L) {
+      warning(
+        "adding a repeat removes the existing class threshold calibration; ",
+        "use 'calib_class_thresh()' again after adding all repeats"
+      )
+    }
+    attr(x, "class_thresholds_list") <- NULL
+  }
+
+  # Validate every element and assign sequential rep_ids before a single bind
+  if (nrow(x) == 0L) {
+    ref_best <- attr(rep[[1L]], "best_metric")
+    ref_metrics <- attr(rep[[1L]], "metrics")
+    ref_wflows <- rep[[1L]]$wflow_id
+    attr(x, "best_metric") <- ref_best
+    attr(x, "metrics") <- ref_metrics
+    next_num <- 1L
+  } else {
+    ref_best <- attr(x, "best_metric")
+    ref_metrics <- attr(x, "metrics")
+    ref_wflows <- unique(x$wflow_id)
+    next_num <- max(as.integer(substr(x$rep_id, 5L, nchar(x$rep_id)))) + 1L
+  }
+
+  tagged <- vector("list", length(rep))
+  for (i in seq_along(rep)) {
+    ri <- rep[[i]]
+    if (!inherits(ri, "simple_ensemble")) {
+      stop("no method available for this object type")
+    }
+    if (attr(ri, "best_metric") != ref_best) {
+      stop(
+        "the best metric in the repeated ensemble differs ",
+        "from the repeat being added"
+      )
+    }
+    if (!setequal(ref_metrics, attr(ri, "metrics"))) {
+      stop(
+        "the metrics in the repeated ensemble differ from ",
+        "the repeat being added"
+      )
+    }
+    if (!setequal(ref_wflows, ri$wflow_id)) {
+      stop(
+        "the models in the repeated ensemble differ ",
+        "from the repeat being added"
+      )
+    }
+    new_rep <- paste0("rep_", sprintf("%02d", next_num + i - 1L))
+    tagged[[i]] <- dplyr::mutate(ri, rep_id = new_rep, .before = "wflow_id")
+  }
+  dplyr::bind_rows(c(list(x), tagged))
 }
