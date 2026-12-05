@@ -156,13 +156,3 @@ vif_from_cor <- function(r_mat, cols = NULL) {
   names(out) <- var_names[cols]
   out
 }
-
-# estimate the variance inflation factor
-# vif_fast only works with continuous variables
-# note that cols are indices of the columns of interest
-vif_fast <- function(data_mat, cols = NULL) {
-  if (inherits(data_mat, "data.frame")) {
-    data_mat <- as.matrix(data_mat)
-  }
-  vif_from_cor(stats::cor(data_mat), cols = cols)
-}

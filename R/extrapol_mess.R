@@ -322,20 +322,3 @@ messi_sorted <- function(p, ref) {
   }
   res
 }
-
-.messi <- function(p, v) {
-  if (inherits(v, "data.frame")) {
-    v <- v[[1L]]
-  }
-  vs <- sort(v)
-  n <- length(vs)
-  ref <- list(
-    v = vs,
-    n = n,
-    minv = vs[1L],
-    maxv = vs[n],
-    inv_range = 100 / (vs[n] - vs[1L]),
-    scale_f = 100 / n
-  )
-  messi_sorted(p, ref)
-}
