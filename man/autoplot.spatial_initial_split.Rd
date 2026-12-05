@@ -36,7 +36,7 @@ convention for a standard \code{initial_split} object
 
 set.seed(123)
 block_initial <- spatial_initial_split(boston_canopy,
-  prop = 1 / 5, spatial_block_cv
+  prop_test = 1 / 5, spatial_block_cv
 )
 autoplot(block_initial)
 }

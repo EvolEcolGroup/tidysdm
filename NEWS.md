@@ -111,6 +111,8 @@
 * `filter_collinear(method = "cor_caret")`: fix comparison of mean absolute
   correlations to compare variable `i` against variable `j` rather than all
   rows except `j` (a bug inherited from `caret::findCorrelation()`)
+* `spatial_initial_split()`: rename `prop` to `prop_test` to clarify that it
+  gives the testing proportion (`prop` is deprecated)
 
 # `tidysdm` 1.0.4
 * improve documentation of `calib_class_threshold` and implement 

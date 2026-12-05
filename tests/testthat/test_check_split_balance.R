@@ -4,7 +4,7 @@ test_that("check_split_balance correctly summarises splits", {
   ))
   set.seed(1005)
   lacerta_initial <- spatial_initial_split(lacerta_thin,
-    prop = 1 / 5, spatial_block_cv,
+    prop_test = 1 / 5, spatial_block_cv,
     cellsize = grid_cellsize(lacerta_thin),
     offset = grid_offset(lacerta_thin) + 0.001
   )
