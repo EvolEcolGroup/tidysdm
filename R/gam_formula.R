@@ -38,7 +38,7 @@ gam_formula <- function(object, k = 10) {
   if (length(predictors_numeric) > 0L) {
     num_names <- vapply(
       predictors_numeric,
-      function(nm) deparse1(as.name(nm)),
+      function(nm) deparse1(as.name(nm), backtick = TRUE),
       character(1)
     )
     rhs <- paste0("s(", num_names, ", k = ", k, ")", collapse = " + ")
@@ -53,12 +53,12 @@ gam_formula <- function(object, k = 10) {
   if (length(predictors_linear) > 0L) {
     lin_names <- vapply(
       predictors_linear,
-      function(nm) deparse1(as.name(nm)),
+      function(nm) deparse1(as.name(nm), backtick = TRUE),
       character(1)
     )
     rhs <- paste(c(rhs, lin_names), collapse = " + ")
   }
-  resp_name <- deparse1(as.name(form_resp(base_formula)))
+  resp_name <- deparse1(as.name(form_resp(base_formula)), backtick = TRUE)
   stats::formula(paste(resp_name, "~", rhs))
 }
 

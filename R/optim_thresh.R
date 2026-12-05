@@ -84,6 +84,9 @@ optim_thresh_sens <- function(presences, absences, sens_target) {
     return(max(presences, absences))
   }
   n_p <- length(presences)
+  if (n_p == 0L) {
+    return(NA_real_)
+  }
   # Find the smallest integer n_needed such that n_needed / n_p >= sens_target,
   # accounting for floating-point rounding in sens_target * n_p
   n_needed <- as.integer(ceiling(sens_target * n_p))

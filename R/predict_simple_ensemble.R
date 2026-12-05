@@ -251,7 +251,8 @@ predict_workflows_prob_mat <- function(wfs, new_data, need_col_names = FALSE) {
     wf <- wfs[[j]]
     bp <- wf$pre$mold$blueprint
     use_bake_cache <- inherits(bp, "default_recipe_blueprint") &&
-      identical(bp$composition, "tibble")
+      identical(bp$composition, "tibble") &&
+      !isTRUE(bp$intercept)
     if (use_bake_cache) {
       rec <- workflows::extract_recipe(wf)
       hit <- 0L
@@ -354,7 +355,7 @@ aggregate_pred_mat <- function(pred_mat, fun, weights = NULL) {
 
     # Bound scratch memory to ~100 MB per block
     block_rows <- max(1L, as.integer(floor(5e6 / m)))
-    starts <- seq.int(1L, n, by = block_rows)
+    starts <- if (n > 0L) seq.int(1L, n, by = block_rows) else integer(0)
     for (s in starts) {
       e <- min(n, s + block_rows - 1L)
       idx_rows <- s:e

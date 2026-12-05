@@ -96,6 +96,9 @@ add_repeat.list <- function(x, rep, ...) {
 
   # Validate every element and assign sequential rep_ids before a single bind
   if (nrow(x) == 0L) {
+    if (!inherits(rep[[1L]], "simple_ensemble")) {
+      stop("no method available for this object type")
+    }
     ref_best <- attr(rep[[1L]], "best_metric")
     ref_metrics <- attr(rep[[1L]], "metrics")
     ref_wflows <- rep[[1L]]$wflow_id

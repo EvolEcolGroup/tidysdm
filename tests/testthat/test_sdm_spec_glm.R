@@ -89,4 +89,16 @@ test_that("sdm_spec_glm(quadratic = TRUE) fits orthogonal quadratic GLM", {
   expect_identical(nrow(ens), 2L)
   ens <- calib_class_thresh(ens, class_thresh = "tss_max")
   expect_identical(nrow(collect_class_thresh(ens)), 4L)
+
+  # Non-syntactic column names (requiring backticks) are still expanded
+  ns_df <- lacerta_df[, c("class", "bio05")]
+  names(ns_df)[2L] <- "bio 05"
+  wf_ns <- workflows::workflow() %>%
+    workflows::add_recipe(recipes::recipe(class ~ ., data = ns_df)) %>%
+    workflows::add_model(sdm_spec_glm(quadratic = TRUE)) %>%
+    parsnip::fit(data = ns_df)
+  expect_identical(
+    length(stats::coef(workflows::extract_fit_engine(wf_ns))),
+    3L
+  )
 })

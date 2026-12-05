@@ -226,6 +226,17 @@ test_that("vif_step handles exact linear collinearity (singular R)", {
   # One of {a, b, c} must be removed; independent d is always kept
   expect_length(kept, 3L)
   expect_true("d" %in% kept)
+  # When a non-nullspace column is correlated with the collinear subspace and
+  # the collinear columns are protected via to_keep, it must still be dropped
+  e <- a + b + rnorm(50, sd = 0.2)
+  mat2 <- cbind(a = a, b = b, c = a + b, e = e)
+  kept2 <- filter_collinear(
+    mat2,
+    method = "vif_step",
+    cutoff = 5,
+    to_keep = c("a", "b", "c")
+  )
+  expect_identical(as.character(kept2), c("a", "b", "c"))
 })
 
 test_that("streaming SpatRaster filter_collinear matches matrix method", {

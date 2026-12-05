@@ -153,7 +153,9 @@ sample_background_xy <- function(xy_pres, raster, n, coords,
     vals <- terra::values(sampling_raster, mat = FALSE)
     cell_id <- which(!is.na(vals))
     bias <- vals[cell_id]
-    if (length(cell_id) > n) {
+    if (n == 0L) {
+      cell_id <- integer(0)
+    } else if (length(cell_id) > n) {
       if (any(bias < 0)) {
         stop("bias values must be non-negative")
       }

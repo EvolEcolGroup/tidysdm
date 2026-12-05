@@ -139,12 +139,15 @@ vif_from_cor <- function(r_mat, cols = NULL) {
         ))
       }
       # Exact collinearity: columns with non-zero nullspace projection have
-      # infinite VIF; remaining columns get VIF from the non-singular subspace
+      # infinite VIF; for remaining columns, the exact VIF is the diagonal of
+      # the Moore-Penrose pseudoinverse R^+ (captures correlations with the
+      # collinear subspace as well)
       null_vecs <- eig$vectors[, !pos, drop = FALSE]
       in_null <- rowSums(null_vecs^2) > tol
       res <- rep(Inf, p)
-      if (any(!in_null)) {
-        res[!in_null] <- vif_from_cor(r_mat[!in_null, !in_null, drop = FALSE])
+      if (any(!in_null) && any(pos)) {
+        v_pos <- eig$vectors[!in_null, pos, drop = FALSE]
+        res[!in_null] <- rowSums(sweep(v_pos^2, 2L, eig$values[pos], "/"))
       }
       res
     }

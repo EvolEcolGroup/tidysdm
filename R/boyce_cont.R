@@ -272,6 +272,8 @@ contBoyce <- function(
     if (length(pres) == 0L || length(contrast) == 0L) {
       return(NA_real_)
     }
+  } else if (anyNA(pres) || anyNA(contrast)) {
+    return(NA_real_)
   }
 
   eps <- .Machine$double.eps

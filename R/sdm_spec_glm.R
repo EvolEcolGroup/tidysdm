@@ -86,9 +86,11 @@ glm_quad_fit <- function(formula,
   rhs_terms <- vapply(
     term_labels,
     function(term) {
-      if (term %in% names(data)) {
-        col <- data[[term]]
-        nm <- deparse1(as.name(term))
+      # terms() backtick-quotes non-syntactic column names (e.g. "`bio 1`")
+      clean_term <- gsub("^`|`$", "", term)
+      if (clean_term %in% names(data)) {
+        col <- data[[clean_term]]
+        nm <- deparse1(as.name(clean_term), backtick = TRUE)
         if (is.numeric(col) && length(unique(col[!is.na(col)])) > 2L) {
           sprintf(
             "stats::poly(%s, degree = 2L, raw = %s)",
@@ -106,7 +108,7 @@ glm_quad_fit <- function(formula,
     character(1)
   )
 
-  resp_nm <- deparse1(as.name(resp))
+  resp_nm <- deparse1(as.name(resp), backtick = TRUE)
   rhs <- if (length(rhs_terms) > 0L) paste(rhs_terms, collapse = " + ") else "1"
   quad_formula <- stats::as.formula(
     paste(resp_nm, "~", rhs),
