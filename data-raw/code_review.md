@@ -38,15 +38,12 @@ testthat::test_file("tests/testthat/test_<name>.R")
 
 ## Verification
 
-- [ ] Full test suite: 634 expectations, 0 failures, 0 warnings, 0 skips
+- [X] Full test suite: 652 expectations, 0 failures, 0 warnings, 0 skips
   (all optional packages installed).
-- [ ] `R CMD check --no-manual --ignore-vignettes`: 0 errors and 0 warnings.
-  There was 1 NOTE ("unable to verify current time"), which came from the
-  check environment, not the package.
-- [ ] `lintr::lint_package()`: no new lints. The only lints are the
-  `object_usage_linter` warnings for `%>%`, which are also present on the
-  base commit.
-- [ ] `spelling::spell_check_package()`: no errors.
+- [X] `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings,
+  0 notes.
+- [X] `lintr::lint_package()`: 0 lints.
+- [X] `spelling::spell_check_package()`: no errors.
 - [ ] Vignettes were **not** built during the review. They need the data
   downloads, so they should be checked separately. Output from DALEX and
   `autoplot()` will change (see below).
