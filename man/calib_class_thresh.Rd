@@ -50,8 +50,8 @@ pruned, which is defined by \code{metric_thresh}, and how predictions are
 combined. \code{calib_class_threshold} considers the four possible combining
 options available via the parameter \code{fun} in \link{predict.simple_ensemble}; note
 that the weighted functions \code{weighted_mean} and \code{weighted_median} use weights
-based on the metric used to tune the ensemble, and so they might make little
-sense if used in conjunction with a different metric. The updated simple
+based on the metric in \code{metric_thresh} when it is provided, or on the metric
+used to tune the ensemble otherwise. The updated simple
 ensemble contains information on the optimal thresholds for the given
 combination of \code{class_thresh}, \code{metric_thresh} and \code{fun}, and these will be
 used when predicting classes with \link{predict.simple_ensemble}.

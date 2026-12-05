@@ -38,7 +38,9 @@ argument is only used if \code{type} is "class".}
 \item{metric_thresh}{a vector of length 2 giving a metric and its threshold,
 which will be used to prune which models in the ensemble will be used for
 the prediction. The 'metrics' need to have been computed when the workflow
-was tuned. Examples are c("accuracy",0.8) or c("boyce_cont",0.7)}
+was tuned. When a weighted function (\code{weighted_mean} or \code{weighted_median})
+is used, this metric is also used to compute the weights. Examples are
+\code{c("accuracy", 0.8)} or \code{c("boyce_cont", 0.7)}.}
 
 \item{class_thresh}{probability threshold used to convert probabilities into
 classes. It can be a number (between 0 and 1), or a character metric
@@ -65,7 +67,8 @@ a tibble of predictions
 Predict for a new dataset by using a repeat ensemble. Predictions from
 individual models are combined according to \code{fun}: if a weighted function is
 used (\code{weighted_mean} or \code{weighted_median}), weights are based on the metric
-used to tune models in the ensemble (see \code{\link{repeat_ensemble}}).
+in \code{metric_thresh} when it is provided, or on the metric used to tune models
+in the ensemble (see \code{\link{repeat_ensemble}}) otherwise.
 }
 \examples{
 # we need a dataset to predict, we extract it from one of the models

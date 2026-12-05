@@ -8,8 +8,8 @@
 #' combined. `calib_class_threshold` considers the four possible combining
 #' options available via the parameter `fun` in [predict.simple_ensemble]; note
 #' that the weighted functions `weighted_mean` and `weighted_median` use weights
-#' based on the metric used to tune the ensemble, and so they might make little
-#' sense if used in conjunction with a different metric. The updated simple
+#' based on the metric in `metric_thresh` when it is provided, or on the metric
+#' used to tune the ensemble otherwise. The updated simple
 #' ensemble contains information on the optimal thresholds for the given
 #' combination of `class_thresh`, `metric_thresh` and `fun`, and these will be
 #' used when predicting classes with [predict.simple_ensemble].

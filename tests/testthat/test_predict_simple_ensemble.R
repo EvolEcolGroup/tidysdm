@@ -177,3 +177,19 @@ test_that("predict with weighted_median returns one value per location", {
   pred <- predict(test_ens[1:2, ], fun = c("median", "weighted_median"))
   expect_equal(pred$weighted_median, pred$median)
 })
+
+test_that("weighted_mean uses metric_thresh metric for weights when provided", {
+  test_ens <- simple_ensemble() %>%
+    add_member(two_class_res[1:3, ], metric = "roc_auc")
+  pred_mem <- predict(test_ens, new_data = two_class_dat, fun = "none")
+  acc_weights <- dplyr::bind_rows(test_ens$metrics) %>%
+    dplyr::filter(.data$.metric == "accuracy") %>%
+    dplyr::pull("mean")
+  pred_wt <- predict(test_ens,
+    new_data = two_class_dat,
+    fun = "weighted_mean",
+    metric_thresh = c("accuracy", 0.5)
+  )
+  expected <- apply(pred_mem, 1, stats::weighted.mean, w = acc_weights)
+  expect_equal(pred_wt$weighted_mean, expected)
+})

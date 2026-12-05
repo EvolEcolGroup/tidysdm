@@ -3,7 +3,8 @@
 #' Predict for a new dataset by using a repeat ensemble. Predictions from
 #' individual models are combined according to `fun`: if a weighted function is
 #' used (`weighted_mean` or `weighted_median`), weights are based on the metric
-#' used to tune models in the ensemble (see [`repeat_ensemble`]).
+#' in `metric_thresh` when it is provided, or on the metric used to tune models
+#' in the ensemble (see [`repeat_ensemble`]) otherwise.
 #' @param object an repeat_ensemble object
 #' @param new_data a data frame in which to look for variables with which to
 #'   predict.
@@ -20,7 +21,9 @@
 #' @param metric_thresh a vector of length 2 giving a metric and its threshold,
 #'   which will be used to prune which models in the ensemble will be used for
 #'   the prediction. The 'metrics' need to have been computed when the workflow
-#'   was tuned. Examples are c("accuracy",0.8) or c("boyce_cont",0.7)
+#'   was tuned. When a weighted function (`weighted_mean` or `weighted_median`)
+#'   is used, this metric is also used to compute the weights. Examples are
+#'   `c("accuracy", 0.8)` or `c("boyce_cont", 0.7)`.
 #' @param class_thresh probability threshold used to convert probabilities into
 #'   classes. It can be a number (between 0 and 1), or a character metric
 #'   (currently "tss_max" or "sensitivity"). For sensitivity, an additional
