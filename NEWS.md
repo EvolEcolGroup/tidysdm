@@ -106,6 +106,8 @@
 * `dist_pres_vs_bg()` and `plot_pres_vs_bg()` now only use numeric variables
   (as intended), rather than failing if other columns (e.g. factors or ids)
   are present
+* `predict.simple_ensemble()` now errors if a requested aggregating `fun` is
+  missing from the ensemble's calibration table
 
 # `tidysdm` 1.0.4
 * improve documentation of `calib_class_threshold` and implement 

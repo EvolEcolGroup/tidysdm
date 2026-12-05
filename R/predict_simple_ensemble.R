@@ -117,6 +117,18 @@ predict.simple_ensemble <-
             ))) &
             ref_calib_tb$fun %in% fun,
         ]
+        # ensure every valid requested aggregating function has a calibration
+        valid_funs <- c("mean", "median", "weighted_mean", "weighted_median")
+        if (all(fun %in% valid_funs)) {
+          missing_fun <- setdiff(fun, ref_calib_tb$fun)
+          if (length(missing_fun) > 0) {
+            stop(
+              "this model is not calibrated for the requested function(s): ",
+              paste(missing_fun, collapse = ", "),
+              "\nuse 'calib_class_thresh()' to calibrate the ensemble"
+            )
+          }
+        }
       } else { # if class_thresh is numeric, fake a calib table
         ref_calib_tb <- tibble::tibble(
           fun = fun,

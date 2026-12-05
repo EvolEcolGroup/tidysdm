@@ -127,6 +127,22 @@ test_that("simple_ensemble prediction errors", {
   )
   # expect no error if new_data is null
   expect_no_error(predict(test_ens, new_data = NULL))
+  # error if a requested fun is missing from the calibration table
+  test_ens_part <- calib_class_thresh(test_ens, class_thresh = "tss_max")
+  attr(test_ens_part, "class_thresholds") <- attr(
+    test_ens_part,
+    "class_thresholds"
+  ) %>%
+    dplyr::filter(.data$fun != "median")
+  expect_error(
+    predict(test_ens_part,
+      new_data = two_class_dat,
+      type = "class",
+      fun = c("mean", "median"),
+      class_thresh = "tss_max"
+    ),
+    "not calibrated for the requested function\\(s\\): median"
+  )
 })
 
 test_that("weighted_median_vec computes the weighted median", {
