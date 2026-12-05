@@ -19,6 +19,10 @@ test_that("out_of_range_warning catches extreme values", {
     out_of_range_warning(times = c(-5, 20, 1000), time_steps = time_steps),
     "problematic dates are:\n-5, 1000$"
   )
-  # with a single time step, there is no range to check
-  expect_null(out_of_range_warning(times = times, time_steps = 10))
+  # with a single time step, warn if any date differs from it, otherwise NULL
+  expect_null(out_of_range_warning(times = c(10, 10), time_steps = 10))
+  expect_warning(
+    out_of_range_warning(times = times, time_steps = 10),
+    "only a single time step"
+  )
 })

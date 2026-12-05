@@ -9,8 +9,15 @@
 
 out_of_range_warning <- function(times, time_steps) {
   # with a single time step, there is no step to define a range, and all
-  # times will be assigned to that time step
+  # times will be assigned to that time step (warn if any date differs from it)
   if (length(time_steps) < 2) {
+    if (length(time_steps) == 1 && any(times != time_steps, na.rm = TRUE)) {
+      warning(
+        "The raster has only a single time step, so dates cannot be ",
+        "checked against a time range.\n",
+        "All dates will be assigned to the single available time step."
+      )
+    }
     return(NULL)
   }
   time_steps_ordered <- sort(time_steps)

@@ -85,7 +85,8 @@
   times were `POSIXct`), `sample_pseudoabs_time()` and `thin_by_cell_time()`
   (which previously failed if times were `POSIXct` or `Date`)
 * fix the `*_time()` functions (e.g. `sample_pseudoabs_time()` and
-  `thin_by_cell_time()`) for rasters with a single time step
+  `thin_by_cell_time()`) for rasters with a single time step (warning if any
+  date differs from that time step)
 * fix `thin_by_dist_time()` when times are within a day of 1970-01-01, for
   which time intervals were computed in seconds rather than days
 * `spatial_initial_split()` now accepts a `strategy` given with its namespace

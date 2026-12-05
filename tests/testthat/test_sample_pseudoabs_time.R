@@ -309,10 +309,23 @@ test_that("sample_pseudoabs_time works with a single time step", {
   this_raster <- terra::deepcopy(grid_raster[[1]])
   pastclim::time_bp(this_raster) <- 2
   set.seed(123)
-  pa_single <- sample_pseudoabs_time(locations[1:2, ],
-    n = n_pt, raster = this_raster,
-    lubridate_fun = pastclim::ybp2date,
-    return_pres = FALSE
+  expect_no_warning(
+    pa_single <- sample_pseudoabs_time(locations[1:2, ],
+      n = n_pt, raster = this_raster,
+      lubridate_fun = pastclim::ybp2date,
+      return_pres = FALSE
+    )
   )
   expect_identical(nrow(pa_single), as.integer(2 * n_pt))
+  # warn when some dates differ from the single available time step
+  set.seed(123)
+  expect_warning(
+    pa_single_all <- sample_pseudoabs_time(locations,
+      n = n_pt, raster = this_raster,
+      lubridate_fun = pastclim::ybp2date,
+      return_pres = FALSE
+    ),
+    "only a single time step"
+  )
+  expect_identical(nrow(pa_single_all), as.integer(4 * n_pt))
 })
