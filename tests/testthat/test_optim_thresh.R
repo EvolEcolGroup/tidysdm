@@ -7,6 +7,8 @@ test_that("optim_thresh returns thresholds for valid metrics", {
     )
     expect_true(is.numeric(this_thresh))
     expect_length(this_thresh, 1)
+    expect_gte(this_thresh, 0)
+    expect_lte(this_thresh, 1)
   }
 })
 
