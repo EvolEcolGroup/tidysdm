@@ -53,12 +53,8 @@
 maxnet_fit <- function(formula, data, regmult = 1.0, classes = "default",
                        regfun = maxnet::maxnet.default.regularization,
                        addsamplestobackground = TRUE, ...) {
-  # extract the response and turn it into a numeric vector (drop = FALSE
-  # ensures that we get a data.frame also when data is a plain data.frame)
-  response <- data[, form_resp(stats::terms(formula, data = data)),
-    drop = FALSE
-  ] %>%
-    dplyr::pull(1)
+  # extract the response as a vector (works for data.frame, tibble and sf)
+  response <- data[[form_resp(stats::terms(formula, data = data))]]
   resp_levels <- levels(response) # nolint (false positive claiming this variable is not used)
   response <- dplyr::recode_values(
     response,
