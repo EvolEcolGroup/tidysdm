@@ -28,7 +28,8 @@
   output copies, and add dedicated `simple_ensemble` and `repeat_ensemble`
   methods that hoist setup out of the chunk loop
 * vectorize `predict()` for `simple_ensemble` and `repeat_ensemble` (replacing
-  row-wise `apply()` loops and deduplicating recipe baking across workflows),
+  row-wise `apply()` loops and preprocessing new data once for members that
+  share a preprocessor),
   stream repeat aggregations in `predict.repeat_ensemble()`, and speed up
   `bake.spatial_recipe()`, `explain_tidysdm()`, and `add_repeat()`
 * fix `gam_formula()` failing on recipes that derive new numeric columns

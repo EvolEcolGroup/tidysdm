@@ -252,3 +252,27 @@ test_that("weighted_mean uses metric_thresh metric for weights when provided", {
   expected <- apply(pred_mem, 1, stats::weighted.mean, w = acc_weights)
   expect_equal(pred_wt$weighted_mean, expected)
 })
+
+test_that("ensemble members predict as predict.workflow() does", {
+  # data with a factor predictor
+  dat <- two_class_dat
+  dat$zone <- factor(ifelse(dat$A > 1.5, "high", "low"),
+    levels = c("low", "high")
+  )
+  # a workflow with a recipe, and one with a formula
+  wf_rec <- workflows::workflow(
+    recipes::recipe(Class ~ ., data = dat),
+    parsnip::logistic_reg()
+  ) %>% parsnip::fit(dat)
+  wf_form <- workflows::workflow(Class ~ A + zone, parsnip::logistic_reg()) %>%
+    parsnip::fit(dat)
+  wfs <- list(wf_rec, wf_form, wf_rec)
+  # new data with the factor given as character
+  nd <- dat[1:50, ]
+  nd$zone <- as.character(nd$zone)
+  expect_no_warning(pred <- predict_workflows_prob_mat(wfs, nd)$mat)
+  pred_wf <- sapply(wfs, function(wf) {
+    predict(wf, new_data = nd, type = "prob")[[1]]
+  })
+  expect_identical(pred, pred_wf)
+})

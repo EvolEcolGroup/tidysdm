@@ -33,6 +33,7 @@ Imports:
     dials,
     dplyr (>= 1.2.0),
     ggplot2,
+    hardhat,
     lifecycle,
     lubridate,
     maxnet,

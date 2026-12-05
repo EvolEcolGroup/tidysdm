@@ -212,8 +212,8 @@ extract_ensemble_metric_vec <- function(object, metric_name) {
   )
 }
 
-# Predict presence probabilities for a list of workflows, deduplicating
-# recipes::bake() across workflows sharing an identical recipe blueprint
+# Predict presence probabilities for a list of workflows, preprocessing
+# new_data only once for workflows sharing an identical blueprint
 predict_workflows_prob_mat <- function(wfs, new_data, need_col_names = FALSE) {
   m <- length(wfs)
   col1_names <- if (need_col_names) character(m) else NULL
@@ -255,47 +255,37 @@ predict_workflows_prob_mat <- function(wfs, new_data, need_col_names = FALSE) {
     return(list(mat = pred_mat, col1_names = col1_names))
   }
 
-  # Cache baked predictors for unstepped recipe workflows sharing an identical
-  # recipe and without tailor postprocessors (stepped recipes and postprocessed
-  # workflows stay on the full predict.workflow() path)
-  cached_recipes <- list()
-  cached_baked <- list()
+  # predict.workflow() forges the predictors with the blueprint of the mold
+  # (hardhat::forge(), which validates and preprocesses new_data), then
+  # predicts with the parsnip fit. Do the same, but forge only once for
+  # workflows sharing an identical blueprint (e.g. members of a workflow_set
+  # with the same preprocessor); workflows with a postprocessor go through
+  # predict.workflow() itself
+  cached_bps <- list()
+  cached_forged <- list()
   pred_mat <- NULL
 
   for (j in seq_len(m)) {
     wf <- wfs[[j]]
-    bp <- wf$pre$mold$blueprint
-    rec <- if (inherits(bp, "default_recipe_blueprint")) {
-      workflows::extract_recipe(wf)
-    } else {
-      NULL
-    }
-    use_bake_cache <- !is.null(rec) &&
-      length(rec$steps) == 0L &&
-      identical(bp$composition, "tibble") &&
-      !isTRUE(bp$intercept) &&
-      is.null(wf$post$actions$tailor)
-    if (use_bake_cache) {
+    if (is.null(wf$post$actions$tailor)) {
+      bp <- workflows::extract_mold(wf)$blueprint
       hit <- 0L
-      for (k in seq_along(cached_recipes)) {
-        if (identical(rec, cached_recipes[[k]])) {
+      for (k in seq_along(cached_bps)) {
+        if (identical(bp, cached_bps[[k]])) {
           hit <- k
           break
         }
       }
       if (hit == 0L) {
-        baked <- recipes::bake(
-          rec,
-          new_data = new_data,
-          recipes::all_predictors()
-        )
-        hit <- length(cached_recipes) + 1L
-        cached_recipes[[hit]] <- rec
-        cached_baked[[hit]] <- baked
+        hit <- length(cached_bps) + 1L
+        cached_bps[[hit]] <- bp
+        cached_forged[[hit]] <- hardhat::forge(new_data,
+          blueprint = bp
+        )$predictors
       }
       pj <- stats::predict(
         workflows::extract_fit_parsnip(wf),
-        new_data = cached_baked[[hit]],
+        new_data = cached_forged[[hit]],
         type = "prob"
       )
     } else {
