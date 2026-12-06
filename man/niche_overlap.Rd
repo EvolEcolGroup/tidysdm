@@ -26,7 +26,9 @@ and Warren's I (based on the Hellinger distance).
 Only the cells where both \code{x} and \code{y} have values are used (as in
 \code{dismo::nicheOverlap()}), so that both metrics compare the two niches over
 the same cells. The values of each raster are scaled to sum to 1 over those
-cells, giving \eqn{p_x} and \eqn{p_y} in each cell.
+cells, giving \eqn{p_x} and \eqn{p_y} in each cell. If either raster sums
+to zero over those cells (or they share no cells), the overlap is undefined,
+and an error is raised.
 \itemize{
 \item \code{"Schoener"}: Schoener's D,
 \eqn{1 - \frac{1}{2} \sum |p_x - p_y|}{1 - sum(|p_x - p_y|) / 2}

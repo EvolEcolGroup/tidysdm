@@ -7,7 +7,9 @@
 #' Only the cells where both `x` and `y` have values are used (as in
 #' `dismo::nicheOverlap()`), so that both metrics compare the two niches over
 #' the same cells. The values of each raster are scaled to sum to 1 over those
-#' cells, giving \eqn{p_x} and \eqn{p_y} in each cell.
+#' cells, giving \eqn{p_x} and \eqn{p_y} in each cell. If either raster sums
+#' to zero over those cells (or they share no cells), the overlap is undefined,
+#' and an error is raised.
 #' - `"Schoener"`: Schoener's D,
 #'   \eqn{1 - \frac{1}{2} \sum |p_x - p_y|}{1 - sum(|p_x - p_y|) / 2}
 #'   (Schoener 1968; Warren et al. 2008), from 0 (no overlap) to 1 (identical
@@ -79,9 +81,17 @@ niche_overlap <- function(x, y, method = c("Schoener", "Hellinger")) {
     shared <- !is.na(vx) & !is.na(vy)
     vx <- vx[shared]
     vy <- vy[shared]
-    # scale each raster to sum to 1 over the shared cells
-    px <- vx / sum(vx)
-    py <- vy / sum(vy)
+    # scale each raster to sum to 1 over the shared cells; the overlap is
+    # undefined if either has no mass there
+    sx <- sum(vx)
+    sy <- sum(vy)
+    if (!(sx > 0 && sy > 0)) {
+      stop(
+        "x and y need values above zero in the cells where both have values"
+      )
+    }
+    px <- vx / sx
+    py <- vy / sy
     d_sum <- if (want_d) sum(abs(px - py), na.rm = TRUE) else 0
     h_sum <- if (want_i) sum((sqrt(px) - sqrt(py))^2, na.rm = TRUE) else 0
   } else {
@@ -110,6 +120,12 @@ niche_overlap <- function(x, y, method = c("Schoener", "Hellinger")) {
       v <- read_shared(i)
       sx <- sx + sum(v$x)
       sy <- sy + sum(v$y)
+    }
+    # the overlap is undefined if either raster has no mass in those cells
+    if (!(sx > 0 && sy > 0)) {
+      stop(
+        "x and y need values above zero in the cells where both have values"
+      )
     }
     # second pass: the sums of the metrics, with each raster scaled to sum
     # to 1 over the shared cells

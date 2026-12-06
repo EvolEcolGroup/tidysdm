@@ -66,7 +66,8 @@
   `1 - H / sqrt(2)`; the previous values are `1 - sqrt(1 - I)`
 * fix `niche_overlap()` for rasters with missing values in different cells:
   only the cells where both have values are now used (as in
-  `dismo::nicheOverlap()`)
+  `dismo::nicheOverlap()`), and an error is raised if either raster has no
+  values above zero there (it gave `D = I = 1`)
 * fix `predict_raster()` with several categorical layers (e.g.
   `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
   with "cannot close a file that is not open"

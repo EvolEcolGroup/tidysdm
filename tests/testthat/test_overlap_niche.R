@@ -91,5 +91,15 @@ test_that("niche_overlap uses only the cells where both rasters have values", {
     niche_overlap(terra::rast(x_file), terra::rast(y_file)),
     list(D = 1, I = 1)
   )
+  # the overlap is undefined when x has no mass in the shared cells
+  terra::values(x) <- c(1, 0, 1, NA)
+  terra::values(y) <- c(NA, 1, NA, 1)
+  expect_error(niche_overlap(x, y), "need values above zero")
+  terra::writeRaster(x, x_file, overwrite = TRUE)
+  terra::writeRaster(y, y_file, overwrite = TRUE)
+  expect_error(
+    niche_overlap(terra::rast(x_file), terra::rast(y_file)),
+    "need values above zero"
+  )
   unlink(c(x_file, y_file))
 })
