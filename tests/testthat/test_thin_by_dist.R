@@ -108,6 +108,14 @@ test_that("sparse neighbours match a full distance matrix", {
     coords = c("x", "y"), crs = 3857
   )
   expect_identical(sum(lengths(sparse_dist_neighbors(far_pts, 0.1))), 0L)
+  # the precision of the geometry does not hide close pairs (sf index path)
+  prec_pts <- sf::st_as_sf(data.frame(x = c(0.49, 0.51), y = c(0, 0)),
+    coords = c("x", "y"), crs = 3857
+  )
+  # a threshold of 0.1 m, with units
+  thresh <- sf::st_distance(prec_pts[1, ], prec_pts[2, ]) / 0.2
+  sf::st_precision(prec_pts) <- 1
+  expect_identical(sparse_dist_neighbors(prec_pts, thresh), list(2L, 1L))
   # no point is closer than a zero distance, so all are kept
   expect_identical(
     nrow(thin_by_dist(grid_pts, dist_min = 0, dist_method = "euclidean")),

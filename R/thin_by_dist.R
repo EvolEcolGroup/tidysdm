@@ -111,6 +111,10 @@ sparse_dist_neighbors <- function(data,
 # Pairs of points (i < j) strictly closer than dist_min, using the sf spatial
 # index; distances follow sf::st_distance() (great circle with s2 for lonlat)
 sf_pairs_within <- function(geom, dist_min) {
+  # sf::st_distance() ignores the precision of the geometry, but the GEOS
+  # predicate below rounds coordinates to it: use full precision, so that the
+  # candidates include every pair closer than dist_min
+  sf::st_precision(geom) <- 0
   # Spatial index query (returns pairs with dist <= dist_min, both directions)
   nb <- unclass(sf::st_is_within_distance(geom, dist = dist_min))
   ei <- rep.int(seq_along(nb), lengths(nb))
