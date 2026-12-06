@@ -43,4 +43,8 @@ maxnet_predict(
 
 ## Value
 
-a tibble of predictions
+one prediction per row of `newdata`: for `type = "prob"`, a one-column
+matrix of probabilities; for `type = "class"`, a numeric vector of
+classes (1, presence, where the probability is at least 0.5; 0
+otherwise). Rows with missing values in the variables of the model are
+predicted as `NA`.

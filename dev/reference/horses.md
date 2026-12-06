@@ -22,4 +22,5 @@ A `tibble` with 788 rows and 3 variables:
 
 - time_bp:
 
-  time in years before present
+  time in years before present, as negative numbers (e.g. -14000 for
+  14,000 years ago), as in `pastclim`

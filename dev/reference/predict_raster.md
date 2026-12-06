@@ -71,7 +71,8 @@ predict_raster(
 
   the name of the output file raster file; this is only needed to save
   large rasters, and can be left blank for rasters that can be kept in
-  memory.
+  memory. The file has the layer names, categories and time of the
+  returned raster.
 
 - n:
 
