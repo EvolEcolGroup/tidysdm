@@ -97,7 +97,7 @@ test_that("thin_by_cell with agg_fact gives the same points for a seed", {
   expect_identical(thinned$id, c(5L, 4L))
 })
 
-test_that("thin_by_cell keeps categorical cells with codes missing from the table", {
+test_that("thin_by_cell keeps categorical codes missing from the table", {
   r <- terra::rast(
     nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 0, ymax = 2,
     crs = "EPSG:4326"
