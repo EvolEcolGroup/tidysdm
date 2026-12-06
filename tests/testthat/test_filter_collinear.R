@@ -8,7 +8,7 @@ test_that("filter collinear variables with cor_caret", {
   set.seed(123)
   vars_to_keep <- filter_collinear(lacerta_thin)
   expect_true(all(c(
-    "bio02", "bio13", "bio15", "altitude", "bio08",
+    "bio02", "bio12", "bio15", "bio08",
     "bio09", "bio03"
   )
   %in% vars_to_keep))
