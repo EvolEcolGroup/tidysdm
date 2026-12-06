@@ -71,7 +71,8 @@ sparse_dist_neighbors <- function(data,
                                   time_in_days = NULL,
                                   interval_min = NULL) {
   n <- nrow(data)
-  if (n <= 1L) {
+  # no pair can be strictly closer than a zero (or negative) distance
+  if (n <= 1L || as.numeric(dist_min) <= 0) {
     return(vector("list", n))
   }
 

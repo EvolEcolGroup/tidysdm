@@ -101,4 +101,9 @@ test_that("sparse neighbours match a full distance matrix", {
     sum(lengths(sparse_dist_neighbors(grid_pts, 1000.001))),
     80L
   )
+  # no point is closer than a zero distance, so all are kept
+  expect_identical(
+    nrow(thin_by_dist(grid_pts, dist_min = 0, dist_method = "euclidean")),
+    25L
+  )
 })
