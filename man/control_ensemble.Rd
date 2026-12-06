@@ -6,11 +6,21 @@
 \alias{control_ensemble_bayes}
 \title{Control wrappers}
 \usage{
-control_ensemble_grid()
+control_ensemble_grid(save_pred = TRUE, save_workflow = TRUE, ...)
 
-control_ensemble_resamples()
+control_ensemble_resamples(save_pred = TRUE, save_workflow = TRUE, ...)
 
-control_ensemble_bayes()
+control_ensemble_bayes(save_pred = TRUE, save_workflow = TRUE, ...)
+}
+\arguments{
+\item{save_pred}{A logical for whether out-of-sample predictions should be
+saved. Defaults to \code{TRUE}.}
+
+\item{save_workflow}{A logical for whether the workflow should be appended
+to the output. Defaults to \code{TRUE} (required by \code{\link[=add_member]{add_member()}}).}
+
+\item{...}{Additional arguments passed to \code{\link[tune:control_grid]{tune::control_grid()}},
+\code{\link[tune:control_resamples]{tune::control_resamples()}}, or \code{\link[tune:control_bayes]{tune::control_bayes()}}.}
 }
 \value{
 A \link[tune:control_grid]{tune::control_grid}, \link[tune:control_bayes]{tune::control_bayes},
@@ -26,7 +36,12 @@ preprocessors, is supplied in the resampling results object!
 
 To integrate ensemble settings with your existing control settings, note
 that these functions just call the appropriate \verb{tune::control_*} function
-with the arguments \verb{save_pred = TRUE, save_workflow = TRUE}.
+with \verb{save_pred = TRUE, save_workflow = TRUE} by default, and forward any
+additional arguments via \code{...} (for example \code{parallel_over = "everything"}
+or \code{pkgs = "tidysdm"}). Setting \code{save_pred = FALSE} reduces memory use and
+serialization overhead when only building \code{\link[=simple_ensemble]{simple_ensemble()}} or
+\code{\link[=repeat_ensemble]{repeat_ensemble()}} objects (out-of-fold predictions are only needed for
+\code{stacks} or \code{\link[tune:collect_predictions]{tune::collect_predictions()}}).
 
 These wrappers are equivalent to the ones used in the \code{stacks} package.
 }

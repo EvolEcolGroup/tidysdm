@@ -53,14 +53,25 @@ make_mask_from_presence <- function(data,
     stop("data must be an sf object")
   }
 
+  # Deduplicate point coordinates and combine without full geometric union
+  geom <- sf::st_geometry(data)
+  if (all(sf::st_geometry_type(geom) == "POINT")) {
+    xy <- sf::st_coordinates(geom)[, 1:2, drop = FALSE]
+    dup <- duplicated(xy)
+    if (any(dup)) {
+      geom <- geom[!dup]
+    }
+  }
+  combined <- sf::st_combine(geom)
+
   # Create mask
   if (method == "buffer") {
     if (buffer <= 0) {
       stop("buffer must be a positive value")
     }
-    mask <- sf::st_buffer(sf::st_union(data), buffer)
+    mask <- sf::st_buffer(combined, buffer)
   } else {
-    mask <- sf::st_convex_hull(sf::st_union(data))
+    mask <- sf::st_convex_hull(combined)
     if (buffer > 0) {
       mask <- sf::st_buffer(mask, buffer)
     }

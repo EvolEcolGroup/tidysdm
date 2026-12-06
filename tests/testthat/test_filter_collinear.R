@@ -215,3 +215,93 @@ test_that("cor_caret compares variable i against variable j, not -j", {
   expect_false("a" %in% kept)
   expect_identical(attr(kept, "to_remove"), "a")
 })
+
+test_that("vif_step handles exact linear collinearity (singular R)", {
+  set.seed(10)
+  a <- rnorm(50)
+  b <- rnorm(50)
+  d <- rnorm(50)
+  mat <- cbind(a = a, b = b, c = a + 2 * b, d = d)
+  kept <- filter_collinear(mat, method = "vif_step", cutoff = 5)
+  # One of {a, b, c} must be removed; independent d is always kept
+  expect_length(kept, 3L)
+  expect_true("d" %in% kept)
+  # When a non-nullspace column is correlated with the collinear subspace and
+  # the collinear columns are protected via to_keep, it must still be dropped
+  e <- a + b + rnorm(50, sd = 0.2)
+  mat2 <- cbind(a = a, b = b, c = a + b, e = e)
+  kept2 <- filter_collinear(
+    mat2,
+    method = "vif_step",
+    cutoff = 5,
+    to_keep = c("a", "b", "c")
+  )
+  expect_identical(as.character(kept2), c("a", "b", "c"))
+})
+
+test_that("streaming SpatRaster filter_collinear matches matrix method", {
+  set.seed(20)
+  r <- terra::rast(nrows = 20, ncols = 20, nlyrs = 4)
+  v1 <- rnorm(400)
+  v2 <- v1 * 0.95 + rnorm(400, sd = 0.2)
+  v3 <- rnorm(400)
+  v4 <- v3 * 0.9 + rnorm(400, sd = 0.3)
+  v1[1:10] <- NA
+  v3[15:25] <- NA
+  terra::values(r) <- cbind(v1, v2, v3, v4)
+  names(r) <- c("x1", "x2", "x3", "x4")
+  m <- stats::na.omit(terra::as.matrix(r))
+  for (meth in c("cor_caret", "vif_step", "vif_cor")) {
+    expect_identical(
+      filter_collinear(r, method = meth),
+      filter_collinear(m, method = meth)
+    )
+  }
+})
+
+test_that("vif_from_cor gives Inf only to exactly collinear variables", {
+  # a2 duplicates a; c correlates with both (r = 0.5); d is independent
+  vars <- c("a", "a2", "c", "d")
+  r_mat <- diag(4)
+  dimnames(r_mat) <- list(vars, vars)
+  r_mat["a", "a2"] <- r_mat["a2", "a"] <- 1
+  r_mat[c("a", "a2"), "c"] <- r_mat["c", c("a", "a2")] <- 0.5
+  expect_error(chol(r_mat))
+  vifs <- vif_from_cor(r_mat)
+  expect_identical(unname(vifs[c("a", "a2")]), c(Inf, Inf))
+  # the others are 1 / (1 - R^2): R^2 = 0.5^2 for c, and 0 for d
+  expect_equal(unname(vifs[c("c", "d")]), c(1 / (1 - 0.25), 1))
+})
+
+test_that("filter_collinear checks rasters and methods", {
+  climate_present <- terra::readRDS(system.file(
+    "extdata/lacerta_climate_present_10m.rds",
+    package = "tidysdm"
+  ))
+  expect_error(
+    filter_collinear(climate_present[[1]]),
+    "at least 2 numeric variables are needed"
+  )
+  expect_error(
+    filter_collinear(climate_present, to_keep = "blah"),
+    "to_keep includes variables that are not present"
+  )
+  expect_error(
+    filter_collinear(climate_present, method = "blah"),
+    "the selected method is not valid"
+  )
+  climate_df <- as.data.frame(climate_present, na.rm = TRUE)
+  expect_error(
+    filter_collinear(climate_df, to_keep = "blah"),
+    "to_keep includes variables that are not present"
+  )
+  # rank correlations are computed from all the cells of the raster
+  expect_identical(
+    filter_collinear(climate_present,
+      method = "vif_cor", cor_type = "spearman", cutoff = 0.7
+    ),
+    filter_collinear(climate_df,
+      method = "vif_cor", cor_type = "spearman", cutoff = 0.7
+    )
+  )
+})

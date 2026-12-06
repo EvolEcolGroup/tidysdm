@@ -71,4 +71,54 @@ test_that("thin_by_cell works correctly with coords and sf", {
   set.seed(123)
   new_obs_xy_rep <- thin_by_cell(occ, r, coords = c("X", "Y"))
   expect_equal(new_obs$id, new_obs_xy_rep$id)
+
+  # geometry-only raster (no stored values) keeps in-bounds points
+  r_empty <- terra::rast(r)
+  expect_false(terra::hasValues(r_empty))
+  thinned_empty <- thin_by_cell(occ, r_empty, drop_na = TRUE)
+  expect_identical(nrow(thinned_empty), 2L)
+})
+
+test_that("thin_by_cell with agg_fact gives the same points for a seed", {
+  r <- terra::rast(
+    ncols = 4, nrows = 4, xmin = 0, xmax = 4, ymin = 0, ymax = 4,
+    crs = "EPSG:4326"
+  )
+  terra::values(r) <- 1
+  # four points in one aggregated (2 x 2) cell, and two in another
+  occ <- data.frame(
+    id = 1:6,
+    x = c(0.5, 1.5, 0.5, 1.5, 2.5, 3.5),
+    y = c(0.5, 0.5, 1.5, 1.5, 2.5, 3.5)
+  )
+  set.seed(123)
+  thinned <- thin_by_cell(occ, r, coords = c("x", "y"), agg_fact = 2)
+  # one point per aggregated cell, the same as in earlier versions
+  expect_identical(thinned$id, c(5L, 4L))
+})
+
+test_that("thin_by_cell keeps categorical codes missing from the table", {
+  r <- terra::rast(
+    nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 0, ymax = 2,
+    crs = "EPSG:4326"
+  )
+  terra::values(r) <- c(1, 2, 3, NA)
+  # code 3 has no category, but its cell has a value
+  levels(r) <- data.frame(id = 1:2, cat = c("a", "b"))
+  occ <- data.frame(x = c(0.5, 1.5, 0.5, 1.5), y = c(1.5, 1.5, 0.5, 0.5))
+  thinned <- thin_by_cell(occ, r, coords = c("x", "y"))
+  expect_identical(nrow(thinned), 3L)
+})
+
+test_that("thin_by_cell stops if X cannot be moved to X_original", {
+  r <- terra::rast(
+    nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 0, ymax = 2,
+    crs = "EPSG:4326"
+  )
+  terra::values(r) <- 1
+  occ <- sf::st_as_sf(
+    data.frame(x = c(0.5, 1.5), y = 0.5, X = 1:2, X_original = c("a", "b")),
+    coords = c("x", "y"), crs = 4326
+  )
+  expect_error(thin_by_cell(occ, r), "already has 'X_original'")
 })

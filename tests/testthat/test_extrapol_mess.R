@@ -151,3 +151,24 @@ test_that("extrapol_mess matches training variables to layers by name", {
     expected_mess
   )
 })
+
+test_that("extrapol_mess handles file-backed SpatRasterDataset", {
+  r1 <- terra::rast(nrows = 4, ncols = 4, nlyrs = 2, vals = seq_len(32))
+  r2 <- terra::rast(nrows = 4, ncols = 4, nlyrs = 2, vals = seq_len(32) + 100)
+  terra::time(r1, tstep = "years") <- c(2000, 2010)
+  terra::time(r2, tstep = "years") <- c(2000, 2010)
+  f1 <- tempfile(fileext = ".tif")
+  f2 <- tempfile(fileext = ".tif")
+  on.exit(unlink(c(f1, f2)), add = TRUE)
+  r1_disk <- terra::writeRaster(r1, f1, overwrite = TRUE)
+  r2_disk <- terra::writeRaster(r2, f2, overwrite = TRUE)
+  terra::time(r1_disk, tstep = "years") <- c(2000, 2010)
+  terra::time(r2_disk, tstep = "years") <- c(2000, 2010)
+  sds_mem <- terra::sds(list(a = r1, b = r2))
+  sds_disk <- terra::sds(list(a = r1_disk, b = r2_disk))
+  tr <- data.frame(a = c(5, 10, 20), b = c(105, 110, 120))
+  expect_equal(
+    as.matrix(extrapol_mess(sds_disk, tr)),
+    as.matrix(extrapol_mess(sds_mem, tr))
+  )
+})

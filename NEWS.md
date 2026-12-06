@@ -1,4 +1,81 @@
 # `tidysdm` dev
+* speed up `extrapol_mess()` by pre-sorting training columns, streaming
+  predictors with `pmin.int()` (eliminating pixel-wise `apply()` loops),
+  skipping `NA` cells, and processing `SpatRasterDataset` time series in a
+  single pass
+* speed up `sample_background()`, `sample_pseudoabs()`,
+  `sample_background_time()`, `sample_pseudoabs_time()`, and
+  `make_mask_from_presence()`: use O(M) exponential-key sampling and layer-1
+  reads for `method = "bias"`, crop to `dist_max` before masking, match times
+  in O(N log T) without repeated `bind_rows()`/`sf` rebuilds, and use
+  `sf::st_combine()` for presence masks
+* `sample_background()` and `sample_background_time()` with
+  `method = "bias"` now sample different points for a given seed than
+  earlier versions (from the same distribution), so results based on them
+  change
+* speed up spatial thinning: `thin_by_dist()` and `thin_by_dist_time()` now
+  find neighbours on a grid (projected data) or with a spatial index (lonlat
+  data) and thin a sparse adjacency graph, instead of dense O(N^2) matrices;
+  `thin_by_cell()` extracts only candidate cells instead of scanning all
+  raster cells, and `thin_by_cell_time()` matches times in O(N log T) and
+  thins all time slices in a single pass; for a given seed, all keep the same
+  points as before
+* `thin_by_dist()` and `thin_by_dist_time()` now return the rows of a
+  `data.frame` unchanged (the coordinates were moved to the last columns, and
+  `sf` attributes were left behind)
+* optimize `blockcv2rsample()` and `blockcv2initial_split()` to share a single
+  copy of `data` via integer indices (O(n) instead of O(n^2) memory for LOO),
+  stream `niche_overlap()` in 1-2 passes without temporary rasters, and speed
+  up `check_splits_balance()`, `dist_pres_vs_bg()`, `pairs()`, and `recipe.sf()`
+* speed up `filter_collinear()`: compute VIFs in O(p^3) via correlation matrix
+  inversion instead of repeated regressions, stream exact Pearson correlations
+  from `SpatRaster` objects in chunks without full-raster materialisation, and
+  optimize `stars`, `data.frame`, and `cor_caret` paths; among exactly
+  collinear variables, `method = "vif_step"` now removes the first one (ties
+  between infinite VIFs were broken by rounding errors)
+* optimize `predict_raster()` by removing per-chunk `dplyr` overhead and triple
+  output copies, and add dedicated `simple_ensemble` and `repeat_ensemble`
+  methods that hoist setup out of the chunk loop
+* vectorize `predict()` for `simple_ensemble` and `repeat_ensemble` (replacing
+  row-wise `apply()` loops and preprocessing new data once for members that
+  share a preprocessor),
+  stream repeat aggregations in `predict.repeat_ensemble()`, and speed up
+  `bake.spatial_recipe()`, `explain_tidysdm()`, and `add_repeat()`
+* fix `gam_formula()` failing on recipes that derive new numeric columns
+  (such as `step_pca()`) and avoid re-prepping already trained recipes
+* fix `calib_class_thresh()` and `predict.simple_ensemble(new_data = NULL)`
+  failing on ensembles whose recipes contain preprocessing steps such as
+  `step_poly()` or `step_dummy()`
+* `sdm_spec_glm()` gains `quadratic = TRUE` (and `raw = FALSE`) to fit a
+  quadratic logistic GLM (orthogonal degree-2 polynomials on continuous
+  predictors) directly inside a shared `workflow_set()`
+* `control_ensemble_grid()`, `control_ensemble_resamples()`, and
+  `control_ensemble_bayes()` now accept `save_pred`, `save_workflow`, and `...`
+  to forward options such as `parallel_over` and `pkgs`
+* `maxnet_fit()` now deduplicates presences against background in O(n) before
+  calling `maxnet::maxnet()` and forwards `...`; fix `maxent()` quosure
+  capture, `tunable.maxent()` package metadata, and single-class prediction
+* `boyce_cont()` now computes overlapping window counts in O(N log N) via
+  `findInterval()` (and prefix sums for case weights)
+* fix `boyce_cont()` with case weights from `hardhat` (e.g.
+  `hardhat::importance_weights()`, used when tuning with case weights)
+* fix class predictions of ensembles where the probability is `NA`: they
+  are now `NA` (they were the second class)
+* fix Warren's I in `niche_overlap()`: it now uses the corrected formula,
+  `1 - H^2 / 2` (as ENMTools, `dismo` and `ecospat`), instead of
+  `1 - H / sqrt(2)`; the previous values are `1 - sqrt(1 - I)`
+* fix `niche_overlap()` for rasters with missing values in different cells:
+  only the cells where both have values are now used (as in
+  `dismo::nicheOverlap()`), and an error is raised if either raster has no
+  values above zero there (it gave `D = I = 1`)
+* fix `predict_raster()` with several categorical layers (e.g.
+  `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
+  with "cannot close a file that is not open"
+* `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
+  matrices in a single O(N log N) pass (removing the 1,000-quantile
+  approximation for large datasets, and the rounding of thresholds to 8
+  decimals, which could shift them past a data value) and add a `tss()`
+  method for `sf` objects; optimal thresholds and the metrics can change
 * `spatial_initial_split()`: `strategy` can now also be given by name (e.g.
   `"spatial_block_cv"`, from a configuration file), as
   `spatialsample::spatial_block_cv`, or as a function stored in a variable
@@ -66,6 +143,9 @@
 * fix `extrapol_mess()`, which matched the columns of `training` to the layers
   of `x` (or the columns of a `data.frame`) by position rather than by name;
   the `data.frame` method now also works with tibbles
+* `extrapol_mess()` for a `data.frame` now returns `NA` for rows where all
+  predictors are `NA`, as the raster methods do (it returned `Inf`, with a
+  warning)
 * fix `maxnet_fit()` (and thus fitting a `maxent()` model) when `data` is a
   plain `data.frame` rather than a tibble
 * fix `gam_formula()`, which added smooths for all predictors (including

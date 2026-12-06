@@ -43,4 +43,13 @@ test_that("gam_formula only uses smooths for numeric predictors", {
     gam_formula(recipe(lacerta_thin, formula = class ~ topo)),
     "there are no numeric predictors"
   )
+  # handles derived numeric columns (step_pca) and binary dummies (step_dummy)
+  rec_pca <- recipe(lacerta_thin, formula = class ~ bio05 + bio06 + topo) %>%
+    recipes::step_pca(bio05, bio06, num_comp = 2) %>%
+    recipes::step_dummy(topo)
+  expect_equal(
+    gam_formula(rec_pca, k = 5),
+    class ~ s(PC1, k = 5) + s(PC2, k = 5) + topo_TRUE.,
+    ignore_formula_env = TRUE
+  )
 })

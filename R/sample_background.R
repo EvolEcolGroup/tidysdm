@@ -45,31 +45,12 @@ sample_background <- function(data, raster, n, coords = NULL,
                               method = "random", class_label = "background",
                               return_pres = TRUE) {
   if (inherits(raster, "stars")) raster <- as(raster, "SpatRaster")
-  return_sf <- FALSE # flag whether we need to return an sf object
-  if (inherits(data, "sf")) {
-    bind_col <- TRUE
-    if (all(c("X", "Y") %in% names(data))) {
-      if (any(is.na(data[, c("X", "Y")]))) {
-        stop("sf object contains NA values in the X and Y coordinates")
-      } else if (all(
-        sf::st_drop_geometry(data[, c("X", "Y")]) ==
-          sf::st_coordinates(data)
-      )) {
-        bind_col <- FALSE
-      } else {
-        stop(
-          "sf object contains X and Y coordinates that do not match ",
-          "the sf point geometry"
-        )
-      }
-    }
-    if (bind_col) {
-      data <- data %>% dplyr::bind_cols(sf::st_coordinates(data))
-    }
-    crs_from_sf <- sf::st_crs(data)
-    return_sf <- TRUE
-  }
-  coords <- check_coords_names(data, coords)
+  coord_info <- extract_sampling_coords(data, coords)
+  xy_pres <- coord_info$xy
+  coords <- coord_info$coords
+  return_sf <- coord_info$return_sf
+  crs_from_sf <- coord_info$crs
+
   dist_max <- NULL
   if (method[1] == "dist_max") {
     if (length(method) != 2) {
@@ -79,59 +60,151 @@ sample_background <- function(data, raster, n, coords = NULL,
   } else if (!method[1] %in% c("random", "bias")) {
     stop("method has to be one of 'random', 'dist_max', or 'bias'")
   }
-  xy_pres <- as.matrix(as.data.frame(data)[, coords])
-  # get a one layer raster
-  sampling_raster <- raster[[1]]
+
+  background <- sample_background_xy(
+    xy_pres = xy_pres,
+    raster = raster,
+    n = n,
+    coords = coords,
+    method_name = method[1],
+    dist_max = dist_max,
+    class_label = class_label
+  )
+
+  if (return_pres) {
+    presences <- tibble::as_tibble(as.data.frame(xy_pres))
+    names(presences) <- coords
+    presences$class <- "presence"
+    background <- dplyr::bind_rows(presences, background)
+    background$class <- stats::relevel(
+      factor(background$class),
+      ref = "presence"
+    )
+  }
+  if (return_sf) {
+    background <- sf::st_as_sf(background, coords = coords, crs = crs_from_sf)
+  }
+  background
+}
+
+# Shared coordinate extraction/validation for sample_background* and
+# sample_pseudoabs* without mutating `data` via bind_cols()
+extract_sampling_coords <- function(data, coords = NULL) {
+  if (inherits(data, "sf")) {
+    xy <- sf::st_coordinates(data)[, 1:2, drop = FALSE]
+    if (all(c("X", "Y") %in% names(data))) {
+      if (anyNA(data$X) || anyNA(data$Y)) {
+        stop("sf object contains NA values in the X and Y coordinates")
+      }
+      if (!all(data$X == xy[, 1L]) || !all(data$Y == xy[, 2L])) {
+        stop(
+          "sf object contains X and Y coordinates that do not match ",
+          "the sf point geometry"
+        )
+      }
+    }
+    if (!is.null(coords) && !all(coords %in% c(names(data), "X", "Y"))) {
+      check_coords_names(data, coords)
+    }
+    # If the user explicitly selected existing non-X/Y columns, honour them
+    if (
+      !is.null(coords) &&
+        !identical(coords, c("X", "Y")) &&
+        all(coords %in% names(data))
+    ) {
+      xy <- cbind(data[[coords[1L]]], data[[coords[2L]]])
+      colnames(xy) <- coords
+    }
+    list(
+      xy = xy,
+      coords = if (is.null(coords)) c("X", "Y") else coords,
+      return_sf = TRUE,
+      crs = sf::st_crs(data)
+    )
+  } else {
+    coords <- check_coords_names(data, coords)
+    xy <- cbind(data[[coords[1L]]], data[[coords[2L]]])
+    colnames(xy) <- coords
+    list(xy = xy, coords = coords, return_sf = FALSE, crs = NULL)
+  }
+}
+
+# Core single-slice background sampler working directly on an N x 2 matrix;
+# n_pres is the number of presences reported when there are too few cells
+sample_background_xy <- function(xy_pres, raster, n, coords,
+                                 method_name, dist_max = NULL,
+                                 class_label = "background",
+                                 n_pres = nrow(xy_pres)) {
+  sampling_raster <- raster[[1L]]
   names(sampling_raster) <- "class"
 
-  # remove buffer >dist_max
+  no_overlap <- FALSE
   if (!is.null(dist_max)) {
+    xy_u <- unique(xy_pres)
     max_buffer <- terra::buffer(
-      terra::vect(xy_pres,
-        crs = terra::crs(sampling_raster)
-      ),
+      terra::vect(xy_u, crs = terra::crs(sampling_raster)),
       dist_max
     )
-    sampling_raster <- terra::mask(sampling_raster, max_buffer, touches = FALSE)
+    buf_ext <- terra::ext(max_buffer)
+    if (terra::relate(terra::ext(sampling_raster), buf_ext, "intersects")) {
+      sampling_raster <- terra::crop(sampling_raster, buf_ext)
+      sampling_raster <- terra::mask(
+        sampling_raster, max_buffer,
+        touches = FALSE
+      )
+    } else {
+      no_overlap <- TRUE
+    }
   }
 
-
-  # now sample points
-  # cell ids excluding NAs
-  cell_id <- terra::cells(sampling_raster)
-  # if bias extract the bias values to use as weights for sampling
-  if (method[1] == "bias") {
-    bias <- terra::extract(raster, cell_id)
-    bias <- bias[, 1] / sum(bias[, 1])
+  if (no_overlap) {
+    cell_id <- integer(0)
+  } else if (method_name == "bias") {
+    # Read only layer 1 (not all layers of `raster`) in a single pass
+    vals <- terra::values(sampling_raster, mat = FALSE)
+    cell_id <- which(!is.na(vals))
+    bias <- vals[cell_id]
+    if (n == 0L) {
+      cell_id <- integer(0)
+    } else if (length(cell_id) > n) {
+      if (any(bias < 0)) {
+        stop("bias values must be non-negative")
+      }
+      pos <- bias > 0
+      n_pos <- sum(pos)
+      if (n_pos < n) {
+        stop("too few positive probabilities")
+      }
+      # Exact O(M) Efraimidis-Spirakis exponential-key weighted sampling
+      # without replacement: the cells with the n smallest keys, in
+      # increasing order of key, have the same joint distribution (which
+      # cells, and in which order) as base::sample()
+      cell_pos <- cell_id[pos]
+      keys <- stats::rexp(n_pos) / bias[pos]
+      thresh <- sort(keys, partial = n)[n]
+      idx <- which(keys <= thresh)
+      idx <- idx[order(keys[idx])][seq_len(n)]
+      cell_id <- cell_pos[idx]
+    }
   } else {
-    bias <- NULL
+    cell_id <- terra::cells(sampling_raster)
+    if (length(cell_id) > n) {
+      cell_id <- sample(x = cell_id, size = n, replace = FALSE)
+    }
   }
-  if (length(cell_id) > n) {
-    cell_id <- sample(x = cell_id, size = n, prob = bias, replace = FALSE)
-  } else if (length(cell_id) < n) {
+
+  if (length(cell_id) < n) {
     warning(
       "There are fewer available cells for raster '",
-      terra::time(sampling_raster), "' (", nrow(xy_pres),
+      terra::time(sampling_raster), "' (", n_pres,
       " presences) than the requested ", n,
       " background points. Only ", length(cell_id),
       " will be returned.\n"
     )
   }
+
   background <- as.data.frame(terra::xyFromCell(sampling_raster, cell_id))
-  # fix the coordinate names to be the same we started with
   names(background) <- coords
-  background <- background %>% dplyr::mutate(class = class_label)
-  if (return_pres) {
-    presences <- dplyr::as_tibble(xy_pres) %>%
-      dplyr::mutate(class = "presence")
-    background <- presences %>%
-      dplyr::bind_rows(background) %>%
-      dplyr::mutate(class = stats::relevel(factor(class), ref = "presence"))
-  }
-  # remove X and Y that were added to the sf object
-  if (return_sf) {
-    background <- sf::st_as_sf(background, coords = coords) %>%
-      sf::st_set_crs(crs_from_sf)
-  }
-  return(background)
+  background$class <- rep(class_label, nrow(background))
+  background
 }

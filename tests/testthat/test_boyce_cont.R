@@ -89,3 +89,95 @@ test_that("boyce_cont checks min_windows", {
     )
   }
 })
+
+test_that("boyce_cont matches unweighted and weighted calculations", {
+  # Equal weights must equal unweighted
+  w_ones <- rep(1, nrow(two_class_example))
+  expect_equal(
+    boyce_cont_vec(
+      two_class_example$truth, two_class_example$Class1,
+      case_weights = w_ones
+    ),
+    boyce_cont_vec(two_class_example$truth, two_class_example$Class1),
+    tolerance = 1e-12
+  )
+  # Duplicating rows must equal weighting them by 2
+  idx <- seq_len(40)
+  sub_df <- two_class_example[idx, ]
+  w_two <- ifelse(seq_len(40) <= 20, 2, 1)
+  dup_df <- rbind(sub_df[1:20, ], sub_df)
+  expect_equal(
+    boyce_cont_vec(sub_df$truth, sub_df$Class1, case_weights = w_two),
+    boyce_cont_vec(dup_df$truth, dup_df$Class1),
+    tolerance = 1e-12
+  )
+})
+
+test_that("boyce_cont handles missing values, one-sided weights, few windows", {
+  is_pres <- two_class_example$truth == "Class1"
+  pres <- two_class_example$Class1[is_pres]
+  contrast <- two_class_example$Class1[!is_pres]
+  w_p <- seq_along(pres) %% 3 + 1
+  w_c <- seq_along(contrast) %% 2 + 1
+  ref <- contBoyce(pres, contrast, presWeight = w_p, contrastWeight = w_c)
+  # missing values (or weights) are dropped with na.rm = TRUE
+  expect_equal(
+    contBoyce(c(pres, NA, 0.5), c(NA, contrast),
+      presWeight = c(w_p, 1, NA), contrastWeight = c(1, w_c), na.rm = TRUE
+    ),
+    ref
+  )
+  expect_identical(
+    contBoyce(c(0.5, NA), contrast, presWeight = c(NA, 1), na.rm = TRUE),
+    NA_real_
+  )
+  # and give NA otherwise
+  expect_identical(contBoyce(c(pres, NA), contrast), NA_real_)
+  expect_identical(contBoyce(c(NA_real_, NA_real_), contrast), NA_real_)
+  # weights on one side only: the other side has weights of 1
+  expect_equal(
+    contBoyce(pres, contrast, presWeight = w_p),
+    contBoyce(pres, contrast,
+      presWeight = w_p, contrastWeight = rep(1, length(contrast))
+    )
+  )
+  expect_equal(
+    contBoyce(pres, contrast, contrastWeight = w_c),
+    contBoyce(pres, contrast,
+      presWeight = rep(1, length(pres)), contrastWeight = w_c
+    )
+  )
+  # presences all at the lowest prediction fall in a single window
+  expect_warning(
+    res <- contBoyce(rep(0, 5), seq(0, 1, length.out = 20)),
+    "only 1 distinct window"
+  )
+  expect_identical(res, NA_real_)
+  # presences of zero weight fall in no window
+  expect_warning(
+    res <- contBoyce(pres, contrast, presWeight = rep(0, length(pres))),
+    "only 0 distinct window"
+  )
+  expect_identical(res, NA_real_)
+})
+
+test_that("boyce_cont works with the second level and with sf objects", {
+  # the second level as event is the first level of the reversed factor
+  rev_example <- two_class_example
+  rev_example$truth <- factor(rev_example$truth,
+    levels = rev(levels(rev_example$truth))
+  )
+  expect_equal(
+    boyce_cont(two_class_example, truth, Class2, event_level = "second"),
+    boyce_cont(rev_example, truth, Class2)
+  )
+  # sf objects give the same as their data frame
+  example_sf <- sf::st_as_sf(
+    cbind(two_class_example, x = seq_len(nrow(two_class_example)), y = 0),
+    coords = c("x", "y")
+  )
+  expect_equal(
+    boyce_cont(example_sf, truth, Class1),
+    boyce_cont(two_class_example, truth, Class1)
+  )
+})

@@ -10,26 +10,53 @@
 
 
 conf_matrix_df <- function(presences, absences) {
-  # Threshold breaks (nice idea from flexsdm):
-  if (length(presences) > 1000) {
-    thresh <- as.vector(stats::quantile(presences, seq(0, 1, 0.001)))
-  } else {
-    thresh <- presences
+  # Drop any missing values (yardstick *_vec strips them; optim_thresh may not)
+  if (anyNA(presences)) {
+    presences <- presences[!is.na(presences)]
   }
-  if (length(absences) > 1000) {
-    thresh <- c(thresh, as.vector(stats::quantile(absences, seq(0, 1, 0.001))))
-  } else {
-    thresh <- c(thresh, absences)
+  if (anyNA(absences)) {
+    absences <- absences[!is.na(absences)]
   }
-  # think whether we want to round here
-  thresh <- sort(unique(round(thresh, 8)))
 
-  # confusion matrix at different thresholds, 1 flattened matrix per row
-  return(data.frame(
-    thresh = thresh,
-    tp = unlist(lapply(thresh, FUN = function(x) sum(presences >= x))),
-    fp = unlist(lapply(thresh, FUN = function(x) sum(absences >= x))),
-    fn = unlist(lapply(thresh, FUN = function(x) sum(presences < x))),
-    tn = unlist(lapply(thresh, FUN = function(x) sum(absences < x)))
-  ))
+  n_p <- length(presences)
+  n_a <- length(absences)
+  n <- n_p + n_a
+  if (n == 0L) {
+    return(structure(
+      list(
+        thresh = numeric(0),
+        tp = integer(0),
+        fp = integer(0),
+        fn = integer(0),
+        tn = integer(0)
+      ),
+      class = "data.frame",
+      row.names = integer(0)
+    ))
+  }
+
+  # Sort all predictions once and compute exact confusion counts at every
+  # unique threshold in a single O(N log N) pass
+  vals <- c(presences, absences)
+  is_pres <- c(rep.int(1L, n_p), rep.int(0L, n_a))
+  ord <- order(vals)
+  vals_s <- vals[ord]
+  is_pres_s <- is_pres[ord]
+
+  # First index of each distinct threshold (sorted ascending)
+  first_idx <- which(c(TRUE, vals_s[-1L] != vals_s[-n]))
+  thresh <- vals_s[first_idx]
+
+  # Predictions strictly before first_idx[k] are strictly < thresh[k]
+  cum_p <- c(0L, cumsum(is_pres_s))
+  fn <- cum_p[first_idx]
+  tn <- (first_idx - 1L) - fn
+  tp <- n_p - fn
+  fp <- n_a - tn
+
+  structure(
+    list(thresh = thresh, tp = tp, fp = fp, fn = fn, tn = tn),
+    class = "data.frame",
+    row.names = .set_row_names(length(thresh))
+  )
 }

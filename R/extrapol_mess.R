@@ -77,30 +77,32 @@ extrapol_mess.SpatRaster <- function(x, training, .col, filename = "", ...) {
     stop("insufficient number of reference points")
   }
 
+  # Pre-sort reference columns once across all raster blocks
+  refs <- prep_mess_ref(training)
+
   out <- terra::rast(x)
   nl <- terra::nlyr(x)
   terra::readStart(x)
-  on.exit(terra::readStop(x))
-  if (nl == 1) {
+  on.exit(terra::readStop(x), add = TRUE)
+  if (nl == 1L) {
     names(out) <- "mess"
     b <- terra::writeStart(out, filename, ...)
-    for (i in 1:b$n) {
+    for (i in seq_len(b$n)) {
       vv <- terra::readValues(x, b$row[i], b$nrows[i])
-      p <- .messi(vv, training)
+      p <- messi_sorted(vv, refs[[1L]])
       terra::writeValues(out, p, b$row[i], b$nrows[i])
     }
   } else {
-    terra::nlyr(out) <- 1
+    terra::nlyr(out) <- 1L
     names(out) <- "mess"
     b <- terra::writeStart(out, filename, ...)
-    for (i in 1:b$n) {
+    for (i in seq_len(b$n)) {
       vv <- terra::readValues(x, b$row[i], b$nrows[i], mat = TRUE)
-      vv <- sapply(
-        seq_len(ncol(training)),
-        function(i) .messi(vv[, i], training[, i])
-      )
-      suppressWarnings(m <- apply(vv, 1, min, na.rm = TRUE))
-      m[!is.finite(m)] <- NA
+      m <- messi_sorted(vv[, 1L], refs[[1L]])
+      for (k in 2L:nl) {
+        m <- pmin.int(m, messi_sorted(vv[, k], refs[[k]]), na.rm = TRUE)
+      }
+      m[!is.finite(m)] <- NA_real_
       terra::writeValues(out, m, b$row[i], b$nrows[i])
     }
   }
@@ -140,13 +142,16 @@ extrapol_mess.data.frame <- function(x, training, .col, ...) {
     stop("insufficient number of reference points")
   }
 
-  if (ncol(x) == 1) {
-    data.frame(mess = .messi(x[, 1], training))
-  } else {
-    x <- sapply(seq_len(ncol(x)), function(i) .messi(x[, i], training[, i]))
-    rmess <- apply(x, 1, min, na.rm = TRUE)
-    data.frame(mess = rmess)
+  refs <- prep_mess_ref(training)
+  nc <- ncol(x)
+  m <- messi_sorted(x[[1L]], refs[[1L]])
+  if (nc > 1L) {
+    for (k in 2L:nc) {
+      m <- pmin.int(m, messi_sorted(x[[k]], refs[[k]]), na.rm = TRUE)
+    }
+    m[!is.finite(m)] <- NA_real_
   }
+  data.frame(mess = m)
 }
 
 
@@ -163,64 +168,157 @@ extrapol_mess.SpatRasterDataset <- function(x, training, .col, ...) {
   if (.col != "") {
     training <- training %>% dplyr::select(-dplyr::one_of(.col))
   }
+  training <- training %>% sf::st_drop_geometry()
 
-  # check this is a valid region_series
-  # TODO
-
-  # get times from the first layer
-  if (!terra::timeInfo(x[[1]])$time) {
+  # get times from the first dataset
+  if (!terra::timeInfo(x[[1L]])$time) {
     stop(
       "The rasters in `SpatRasterDataset` 'x' have no time info; define ",
       "times with terra::time"
     )
   }
-  if (terra::timeInfo(x[[1]])$step != "years") {
+  if (terra::timeInfo(x[[1L]])$step != "years") {
     stop(
       "The time step of `x` is not `years`; you will need to extract one ",
       "time step at a time manually and compute the MESS on each SpatRaster"
     )
   }
-  raster_times <- terra::time(x[[1]])
 
-  # null mess raster to fill in
-  mess_rast <- NULL
-  # cycle over the time steps
-  for (i_time in seq_along(raster_times)) {
-    # get a slice
-    this_slice <- pastclim::slice_region_series(x,
-      time_ce = raster_times[i_time]
-    )
-    # apply mess to the slice
-    this_mess <- extrapol_mess(this_slice, training = training)
-    if (is.null(mess_rast)) {
-      mess_rast <- this_mess
-    } else {
-      terra::add(mess_rast) <- this_mess
+  var_names <- names(x)
+  if (!setequal(names(training), var_names)) {
+    stop("`x` and `training` should contain the same variables")
+  }
+  training <- as.data.frame(training)[, var_names, drop = FALSE]
+  training <- stats::na.omit(training)
+  if (nrow(training) < 2) {
+    stop("insufficient number of reference points")
+  }
+
+  refs <- prep_mess_ref(training)
+  raster_times <- terra::time(x[[1L]])
+  n_vars <- length(var_names)
+  n_times <- length(raster_times)
+
+  # Retain extracted SpatRaster handles once so file-backed readStart() /
+  # readValues() / readStop() operate on the exact same reader objects
+  rasters <- lapply(seq_len(n_vars), function(k) x[[k]])
+
+  # Match each dataset's layer order to raster_times once
+  time_orders <- vector("list", n_vars)
+  for (k in seq_len(n_vars)) {
+    ord_k <- match(raster_times, terra::time(rasters[[k]]))
+    if (anyNA(ord_k)) {
+      stop("all datasets in `x` must share the same time steps")
+    }
+    if (!identical(ord_k, seq_len(n_times))) {
+      time_orders[[k]] <- ord_k
     }
   }
-  # now sort out the names
-  names(mess_rast) <- paste0("mess_", raster_times)
-  terra::time(mess_rast) <- terra::time(x[[1]])
-  return(mess_rast)
+
+  # Process all time steps and variables in a single chunked writeStart pass
+  out <- terra::rast(rasters[[1L]])
+  names(out) <- paste0("mess_", raster_times)
+  b <- terra::writeStart(out, "")
+  n_opened <- 0L
+  on.exit(
+    {
+      for (k in seq_len(n_opened)) {
+        terra::readStop(rasters[[k]])
+      }
+    },
+    add = TRUE
+  )
+  for (k in seq_len(n_vars)) {
+    terra::readStart(rasters[[k]])
+    n_opened <- k
+  }
+
+  for (i in seq_len(b$n)) {
+    row_i <- b$row[i]
+    nrows_i <- b$nrows[i]
+    vk <- terra::readValues(rasters[[1L]], row_i, nrows_i, mat = TRUE)
+    if (!is.null(time_orders[[1L]])) {
+      vk <- vk[, time_orders[[1L]], drop = FALSE]
+    }
+    m <- messi_sorted(as.vector(vk), refs[[1L]])
+    if (n_vars > 1L) {
+      for (k in 2L:n_vars) {
+        vk <- terra::readValues(rasters[[k]], row_i, nrows_i, mat = TRUE)
+        if (!is.null(time_orders[[k]])) {
+          vk <- vk[, time_orders[[k]], drop = FALSE]
+        }
+        m <- pmin.int(m, messi_sorted(as.vector(vk), refs[[k]]), na.rm = TRUE)
+      }
+      m[!is.finite(m)] <- NA_real_
+    }
+    terra::writeValues(
+      out,
+      matrix(m, nrow = nrow(vk), ncol = n_times),
+      row_i,
+      nrows_i
+    )
+  }
+
+  terra::time(out) <- raster_times
+  terra::writeStop(out)
+  out
 }
 
+# Pre-sort training reference vectors once per predictor
+prep_mess_ref <- function(training) {
+  lapply(training, function(v) {
+    vs <- sort(v)
+    n <- length(vs)
+    minv <- vs[1L]
+    maxv <- vs[n]
+    list(
+      v = vs,
+      n = n,
+      minv = minv,
+      maxv = maxv,
+      inv_range = 100 / (maxv - minv),
+      scale_f = 100 / n
+    )
+  })
+}
 
-.messi <- function(p, v) {
-  if (inherits(v, "data.frame")) {
-    v <- v %>% dplyr::pull()
+# Compute univariate MESS on a numeric vector using pre-sorted reference stats,
+# skipping NA cells before findInterval() and using exact integer edge checks
+messi_sorted <- function(p, ref) {
+  if (anyNA(p)) {
+    ok <- which(!is.na(p))
+    res <- rep(NA_real_, length(p))
+    if (length(ok) == 0L) {
+      return(res)
+    }
+    p_ok <- p[ok]
+    idx <- findInterval(p_ok, ref$v)
+    val <- 2 * idx * ref$scale_f
+    hi <- 2L * idx > ref$n & idx < ref$n
+    val[hi] <- 200 - val[hi]
+    z0 <- idx == 0L
+    if (any(z0)) {
+      val[z0] <- (p_ok[z0] - ref$minv) * ref$inv_range
+    }
+    z1 <- idx == ref$n
+    if (any(z1)) {
+      val[z1] <- (ref$maxv - p_ok[z1]) * ref$inv_range
+    }
+    res[ok] <- val
+    return(res)
   }
-  v <- sort(v)
-  f <- 100 * findInterval(p, v) / length(v)
-  minv <- v[1]
-  maxv <- v[length(v)]
-  res <- 2 * f
-  f[is.na(f)] <- -99
-  i <- f > 50 & f < 100
-  res[i] <- 200 - res[i]
 
-  i <- f == 0
-  res[i] <- 100 * (p[i] - minv) / (maxv - minv)
-  i <- f == 100
-  res[i] <- 100 * (maxv - p[i]) / (maxv - minv)
+  idx <- findInterval(p, ref$v)
+  res <- 2 * idx * ref$scale_f
+  hi <- 2L * idx > ref$n & idx < ref$n
+  res[hi] <- 200 - res[hi]
+  z0 <- idx == 0L
+  if (any(z0)) {
+    res[z0] <- (p[z0] - ref$minv) * ref$inv_range
+  }
+  z1 <- idx == ref$n
+  if (any(z1)) {
+    res[z1] <- (ref$maxv - p[z1]) * ref$inv_range
+  }
   res
 }

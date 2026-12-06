@@ -138,7 +138,7 @@ boyce_cont.data.frame <- function(data,
 #' @export
 boyce_cont.sf <- function(data, ...) {
   data %>%
-    dplyr::as_tibble() %>%
+    sf::st_drop_geometry() %>%
     boyce_cont(...)
 }
 
@@ -204,21 +204,16 @@ boyce_cont_estimator_impl <- function(truth,
     )
   }
   # separate estimates into presences and background
-  if (identical(event_level, "first")) {
-    pres_level <- levels(truth)[1]
-    contrast_level <- levels(truth)[2]
-  } else {
-    pres_level <- levels(truth)[2]
-    contrast_level <- levels(truth)[1]
-  }
-  pres <- estimate[truth == pres_level]
-  contrast <- estimate[truth == contrast_level]
+  pres_idx <- if (identical(event_level, "first")) 1L else 2L
+  is_pres <- as.integer(truth) == pres_idx
+  pres <- estimate[is_pres]
+  contrast <- estimate[!is_pres]
   if (!is.null(case_weights)) {
-    presWeight <- case_weights[truth == pres_level]
-    contrastWeight <- case_weights[truth == contrast_level]
+    presWeight <- case_weights[is_pres]
+    contrastWeight <- case_weights[!is_pres]
   } else {
-    presWeight <- rep(1, length(pres))
-    contrastWeight <- rep(1, length(contrast))
+    presWeight <- NULL
+    contrastWeight <- NULL
   }
   contBoyce(
     pres = pres, contrast = contrast,
@@ -228,14 +223,13 @@ boyce_cont_estimator_impl <- function(truth,
 }
 
 
-# copy of contBoyce from enmSdm, with the addition of min_windows (which is not
-# in the enmSdm original)
+# fast implementation of contBoyce (originally from enmSdm) with min_windows
 
 contBoyce <- function(
   pres,
   contrast,
-  presWeight = rep(1, length(pres)),
-  contrastWeight = rep(1, length(contrast)),
+  presWeight = NULL,
+  contrastWeight = NULL,
   numBins = 101,
   binWidth = 0.1,
   autoWindow = TRUE,
@@ -245,14 +239,16 @@ contBoyce <- function(
   min_windows = 3,
   ...
 ) {
-  # if all NAs
+  # handle empty or all-NA inputs
   if (
-    all(is.na(pres)) ||
+    length(pres) == 0L ||
+      length(contrast) == 0L ||
+      all(is.na(pres)) ||
       all(is.na(contrast)) ||
-      all(is.na(presWeight)) ||
-      all(is.na(contrastWeight))
+      (!is.null(presWeight) && all(is.na(presWeight))) ||
+      (!is.null(contrastWeight) && all(is.na(contrastWeight)))
   ) {
-    return(NA)
+    return(NA_real_)
   }
 
   # catch errors
@@ -260,115 +256,130 @@ contBoyce <- function(
     stop('Argument "binWidth" must be between 0 and 1.')
   }
 
+  if (na.rm) {
+    ok_p <- !is.na(pres)
+    if (!is.null(presWeight)) {
+      ok_p <- ok_p & !is.na(presWeight)
+      presWeight <- presWeight[ok_p]
+    }
+    pres <- pres[ok_p]
+    ok_c <- !is.na(contrast)
+    if (!is.null(contrastWeight)) {
+      ok_c <- ok_c & !is.na(contrastWeight)
+      contrastWeight <- contrastWeight[ok_c]
+    }
+    contrast <- contrast[ok_c]
+    if (length(pres) == 0L || length(contrast) == 0L) {
+      return(NA_real_)
+    }
+  } else if (anyNA(pres) || anyNA(contrast)) {
+    return(NA_real_)
+  }
+
   eps <- .Machine$double.eps
+  weighted <- !is.null(presWeight) || !is.null(contrastWeight)
+  if (weighted) {
+    if (is.null(presWeight)) {
+      presWeight <- rep(1, length(pres))
+    }
+    if (is.null(contrastWeight)) {
+      contrastWeight <- rep(1, length(contrast))
+    }
+    op <- order(pres)
+    pres_s <- pres[op]
+    pw_s <- presWeight[op]
+    oc <- order(contrast)
+    contrast_s <- contrast[oc]
+    cw_s <- contrastWeight[oc]
+  } else {
+    pres_s <- sort(pres)
+    contrast_s <- sort(contrast)
+  }
 
   # right hand side of each class (assumes max value is >0)
   lowest <- if (autoWindow) {
-    min(c(pres, contrast), na.rm = na.rm)
+    min(pres_s[1L], contrast_s[1L])
   } else {
     0
   }
   highest <- if (autoWindow) {
-    max(c(pres, contrast), na.rm = na.rm) + eps
+    max(pres_s[length(pres_s)], contrast_s[length(contrast_s)]) + eps
   } else {
     1 + eps
   }
-
 
   windowWidth <- binWidth * (highest - lowest)
 
   lows <- seq(lowest, highest - windowWidth, length.out = numBins)
   highs <- seq(lowest + windowWidth + eps, highest, length.out = numBins)
 
-  ##########
-  ## MAIN ##
-  ##########
+  # Count presences and contrast points in [lows[i], highs[i]) in C via
+  # findInterval() on sorted vectors (O(N log N + numBins) instead of O(101*N))
+  p_lo <- findInterval(lows, pres_s, left.open = TRUE)
+  p_hi <- findInterval(highs, pres_s, left.open = TRUE)
+  c_lo <- findInterval(lows, contrast_s, left.open = TRUE)
+  c_hi <- findInterval(highs, contrast_s, left.open = TRUE)
 
-  ## initiate variables to store predicted/expected (P/E) values
-  freqPres <- freqContrast <- rep(NA, length(numBins))
-
-  ### tally proportion of test presences/background sites in each class
-  for (countClass in 1:numBins) {
-    # number of presence predictions in this class
-    presInBin <- pres >= lows[countClass] & pres < highs[countClass]
-    presInBin <- presInBin * presWeight
-    freqPres[countClass] <- sum(presInBin, na.rm = na.rm)
-
-    # number of background predictions in this class
-    bgInBin <- contrast >= lows[countClass] & contrast < highs[countClass]
-    bgInBin <- bgInBin * contrastWeight
-    freqContrast[countClass] <- sum(bgInBin, na.rm = na.rm)
-  } # next predicted value class
+  if (weighted) {
+    cum_pw <- c(0, cumsum(pw_s))
+    cum_cw <- c(0, cumsum(cw_s))
+    freqPres <- cum_pw[p_hi + 1L] - cum_pw[p_lo + 1L]
+    freqContrast <- cum_cw[c_hi + 1L] - cum_cw[c_lo + 1L]
+    total_pres_w <- cum_pw[length(cum_pw)]
+    total_contrast_w <- cum_cw[length(cum_cw)]
+  } else {
+    freqPres <- p_hi - p_lo
+    freqContrast <- c_hi - c_lo
+    total_pres_w <- length(pres_s)
+    total_contrast_w <- length(contrast_s)
+  }
 
   # mean bin prediction
-  meanPred <- rowMeans(cbind(lows, highs))
+  meanPred <- 0.5 * (lows + highs)
 
   # add small number to each bin that has 0 background frequency but does have a
   # presence frequency > 0
-  if (any(freqPres > 0 & freqContrast == 0)) {
-    smallValue <- min(0.5 * c(
-      presWeight[presWeight > 0],
-      contrastWeight[contrastWeight > 0]
-    ))
-    freqContrast[freqPres > 0 & freqContrast == 0] <- smallValue
+  add_small <- freqPres > 0 & freqContrast == 0
+  if (any(add_small)) {
+    smallValue <- if (weighted) {
+      0.5 * min(pw_s[pw_s > 0], cw_s[cw_s > 0])
+    } else {
+      0.5
+    }
+    freqContrast[add_small] <- smallValue
   }
 
-  # remove classes with 0 presence frequency
-  if (dropZeros && 0 %in% freqPres) {
-    zeros <- which(freqPres == 0)
-    meanPred[zeros] <- NA
-    freqPres[zeros] <- NA
-    freqContrast[zeros] <- NA
+  # keep bins with non-zero background frequency (and non-zero presence if
+  # dropZeros is TRUE)
+  keep <- !is.na(meanPred) & freqContrast > 0
+  if (dropZeros) {
+    keep <- keep & freqPres > 0
   }
-
-  # remove classes with 0 background frequency
-  if (any(0 %in% freqContrast)) {
-    zeros <- which(freqContrast == 0)
-    meanPred[zeros] <- NA
-    freqPres[zeros] <- NA
-    freqContrast[zeros] <- NA
-  }
-
-  P <- freqPres / sum(presWeight, na.rm = TRUE)
-  E <- freqContrast / sum(contrastWeight, na.rm = TRUE)
-  PE <- P / E
-
-  # nolint start
-  # # plot (transfer the code to a boyce_curve function in the future)
-  # if (graph) {
-  #   graphics::par(mfrow=c(1, 2))
-  #   lims <- c(0, max(P, E, na.rm=TRUE))
-  #   plot(E, P, col='white', xlab='Expected', ylab='Predicted',
-  #      main='P/E\nNumbered from lowest to highest class',
-  #      xlim=lims, ylim=lims)
-  #   graphics::text(E, P, labels=1:numBins, col=1:20)
-  #   plot(meanPred, PE, type='l', xlab='Mean Prediction in Bin',
-  #      ylab='P/E Ratio', main='CBI\nNumbered from lowest to highest class')
-  #   graphics::text(meanPred, PE, labels=1:numBins, col='blue')
-  # }
-  # nolint end
-
-  # remove NAs
-  na_in_either <- (is.na(meanPred) | is.na(PE))
 
   # tidysdm addition (not in enmSdm): count the distinct windows left, and
   # return NA if there are fewer than min_windows, as the correlation is not
   # informative with so few windows (with 2 windows, it is always 1 or -1).
-  # Windows overlap, so several windows can contain the same set of
-  # predictions (e.g. 3 distinct prediction values can fill 13 windows); such
-  # windows count only once. As each window is an interval, the set of
-  # predictions it contains is defined by the first and last distinct
-  # prediction value that it covers.
-  pred_values <- sort(unique(c(pres, contrast)))
-  # index of the first value >= lows (i.e. one more than the number of values
-  # below lows)
-  first_value <- findInterval(lows, pred_values, left.open = TRUE) + 1
-  # index of the last value < highs
-  last_value <- findInterval(highs, pred_values, left.open = TRUE)
-  # number of distinct windows among those left
-  n_windows <- length(unique(
-    paste(first_value, last_value)[!na_in_either]
-  ))
+  # Because lows[keep] and highs[keep] are strictly increasing, (first_value,
+  # last_value) pairs are monotonically non-decreasing, so identical pairs are
+  # always contiguous.
+  if (any(keep)) {
+    all_s <- sort(c(pres_s, contrast_s))
+    pred_values <- all_s[c(TRUE, all_s[-1L] != all_s[-length(all_s)])]
+    first_value <- findInterval(lows[keep], pred_values, left.open = TRUE) + 1L
+    last_value <- findInterval(highs[keep], pred_values, left.open = TRUE)
+    k <- length(first_value)
+    n_windows <- if (k <= 1L) {
+      k
+    } else {
+      1L + sum(
+        first_value[-1L] != first_value[-k] |
+          last_value[-1L] != last_value[-k]
+      )
+    }
+  } else {
+    n_windows <- 0L
+  }
+
   if (n_windows < min_windows) {
     warning(
       "boyce_cont: only ", n_windows, " distinct window(s) with presences ",
@@ -380,10 +391,10 @@ contBoyce <- function(
     return(NA_real_)
   }
 
-  meanPred <- meanPred[!na_in_either]
-  PE <- PE[!na_in_either]
+  P <- freqPres[keep] / total_pres_w
+  E <- freqContrast[keep] / total_contrast_w
+  PE <- P / E
 
   # calculate continuous Boyce index (cbi)
-  cbi <- stats::cor(x = meanPred, y = PE, method = method)
-  cbi
+  stats::cor(x = meanPred[keep], y = PE, method = method)
 }

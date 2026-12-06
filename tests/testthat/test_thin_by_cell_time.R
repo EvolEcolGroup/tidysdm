@@ -36,7 +36,7 @@ test_that("thin_by_cell_time removes the correct points", {
   )
   expect_true(inherits(thin_100k, "data.frame"))
   expect_false(inherits(thin_100k, "sf"))
-  # we lose onepoint in each pair
+  # we lose one point in each pair
   expect_true(setequal(thin_100k$id, c(1, 2, 4)))
 
   # now set the times to prevent points 2 and 3 to overlap
@@ -173,4 +173,61 @@ test_that("thin_by_cell_time works with Date times", {
     lubridate_fun = pastclim::ybp2date
   )
   expect_identical(thin_stars_date, thin_date)
+})
+
+test_that("cell_layer_values takes each value from its own layer", {
+  r <- terra::rast(ncols = 3, nrows = 2, nlyrs = 4)
+  terra::values(r) <- seq_len(24)
+  r[[3]][2] <- NA
+  cells <- c(1, 2, 6, 2, 5)
+  layers <- c(1, 3, 4, 4, 3)
+  expected <- c(1, NA, 24, 20, 17)
+  expect_identical(cell_layer_values(r, cells, layers), expected)
+  # the same in blocks of one cell
+  expect_identical(
+    cell_layer_values(r, cells, layers, max_values = 1),
+    expected
+  )
+})
+
+test_that("match_nearest_time picks the same step as which.min()", {
+  # unsorted and repeated steps; 2 and 4 are equally near two steps
+  steps <- c(3, 1, 1, 5)
+  times <- c(0, 1, 2, 3, 4, 6)
+  expected <- sapply(times, function(a) which.min(abs(a - steps)))
+  expect_identical(expected, c(2L, 2L, 1L, 1L, 1L, 4L))
+  expect_identical(match_nearest_time(times, steps), expected)
+  # a fractional time on the rounded midpoint, but nearer to the second step
+  steps <- c(0.5, 0.1 * 7)
+  expect_identical(which.min(abs(0.6000000000000001 - steps)), 2L)
+  expect_identical(match_nearest_time(0.6000000000000001, steps), 2L)
+})
+
+test_that("time_cell_key gives distinct keys for distinct cells", {
+  # a grid too large for numeric keys, so keys are strings
+  keys <- time_cell_key(c(2L, 2L, 1L), c(1e15, 1e15 + 1, 1e15), ncells = 1e16)
+  expect_type(keys, "character")
+  expect_false(anyDuplicated(keys) > 0)
+})
+
+test_that("thin_by_cell_time with agg_fact gives the same points for a seed", {
+  pastclim::time_bp(grid_raster) <- c(0, -10)
+  # time 0: four points in the bottom-left aggregated (2 x 2) cell, and two in
+  # the top-right one; time -10: three points in the bottom-left one
+  locations_agg <- data.frame(
+    lon = c(-1.5, -0.5, -1.5, -0.5, 0.5, 1.5, -1.5, -0.5, -0.6),
+    lat = c(-1.5, -1.5, -0.5, -0.5, 1.5, 0.5, -1.5, -0.5, -0.6),
+    time_bp = c(0, 0, 0, 0, 0, 0, -10, -10, -10),
+    id = 1:9
+  )
+  set.seed(123)
+  thinned <- thin_by_cell_time(locations_agg,
+    raster = grid_raster,
+    time_col = "time_bp",
+    lubridate_fun = pastclim::ybp2date,
+    agg_fact = 2
+  )
+  # one point per aggregated cell and time step, the same as in earlier
+  # versions
+  expect_identical(thinned$id, c(6L, 1L, 7L))
 })

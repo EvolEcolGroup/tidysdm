@@ -10,9 +10,21 @@
 #'
 #' To integrate ensemble settings with your existing control settings, note
 #' that these functions just call the appropriate `tune::control_*` function
-#' with the arguments `save_pred = TRUE, save_workflow = TRUE`.
+#' with `save_pred = TRUE, save_workflow = TRUE` by default, and forward any
+#' additional arguments via `...` (for example `parallel_over = "everything"`
+#' or `pkgs = "tidysdm"`). Setting `save_pred = FALSE` reduces memory use and
+#' serialization overhead when only building [simple_ensemble()] or
+#' [repeat_ensemble()] objects (out-of-fold predictions are only needed for
+#' `stacks` or [tune::collect_predictions()]).
 #'
 #' These wrappers are equivalent to the ones used in the `stacks` package.
+#'
+#' @param save_pred A logical for whether out-of-sample predictions should be
+#'   saved. Defaults to `TRUE`.
+#' @param save_workflow A logical for whether the workflow should be appended
+#'   to the output. Defaults to `TRUE` (required by [add_member()]).
+#' @param ... Additional arguments passed to [tune::control_grid()],
+#'   [tune::control_resamples()], or [tune::control_bayes()].
 #'
 #' @returns A [tune::control_grid], [tune::control_bayes],
 #' or [tune::control_resamples] object.
@@ -21,27 +33,34 @@
 #'
 #' @rdname control_ensemble
 #' @export
-control_ensemble_grid <- function() {
+control_ensemble_grid <- function(save_pred = TRUE, save_workflow = TRUE, ...) {
   tune::control_grid(
-    save_pred = TRUE,
-    save_workflow = TRUE
+    save_pred = save_pred,
+    save_workflow = save_workflow,
+    ...
   )
 }
 
 #' @rdname control_ensemble
 #' @export
-control_ensemble_resamples <- function() {
+control_ensemble_resamples <- function(save_pred = TRUE,
+                                       save_workflow = TRUE,
+                                       ...) {
   tune::control_resamples(
-    save_pred = TRUE,
-    save_workflow = TRUE
+    save_pred = save_pred,
+    save_workflow = save_workflow,
+    ...
   )
 }
 
 #' @rdname control_ensemble
 #' @export
-control_ensemble_bayes <- function() {
+control_ensemble_bayes <- function(save_pred = TRUE,
+                                   save_workflow = TRUE,
+                                   ...) {
   tune::control_bayes(
-    save_pred = TRUE,
-    save_workflow = TRUE
+    save_pred = save_pred,
+    save_workflow = save_workflow,
+    ...
   )
 }

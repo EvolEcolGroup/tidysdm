@@ -94,7 +94,7 @@ kap_max.data.frame <- function(data,
 #' @export
 kap_max.sf <- function(data, ...) {
   data %>%
-    dplyr::as_tibble() %>%
+    sf::st_drop_geometry() %>%
     kap_max(...)
 }
 
@@ -144,31 +144,25 @@ kap_max_estimator_impl <- function(truth,
     )
   }
   # separate estimates into presences and background
-  if (identical(event_level, "first")) {
-    pres_level <- levels(truth)[1]
-    absence_level <- levels(truth)[2]
-  } else {
-    pres_level <- levels(truth)[2]
-    absence_level <- levels(truth)[1]
-  }
-  presences <- estimate[truth == pres_level]
-  absences <- estimate[truth == absence_level]
+  pres_idx <- if (identical(event_level, "first")) 1L else 2L
+  is_pres <- as.integer(truth) == pres_idx
+  presences <- estimate[is_pres]
+  absences <- estimate[!is_pres]
 
   # TODO we could implement case weights by properly fitting kap from yardstick
   if (!is.null(case_weights)) {
     stop("kap_max with case_weights has not been implemented yet")
   }
 
-  conf_matrix_df <- conf_matrix_df(presences, absences)
-  n <- rowSums(conf_matrix_df[, 2:5])
-  obs_accuracy <- (conf_matrix_df$tp + conf_matrix_df$tn) / n
-  # nolint start
-  # (the brackets are too messy for styler to get it right)
-  exp_accuracy <- (((conf_matrix_df$tn + conf_matrix_df$fp) *
-    (conf_matrix_df$tn + conf_matrix_df$fn) / n) +
-    ((conf_matrix_df$tp + conf_matrix_df$fn) *
-      (conf_matrix_df$tp + conf_matrix_df$fp) / n)) / n
-  # nolint end
+  cm <- conf_matrix_df(presences, absences)
+  # Use doubles to avoid integer overflow in products when n > 46,340
+  n_p <- as.numeric(length(presences))
+  n_a <- as.numeric(length(absences))
+  n <- n_p + n_a
+  obs_accuracy <- (cm$tp + cm$tn) / n
+  exp_accuracy <- (
+    n_a * (cm$tn + cm$fn) + n_p * (cm$tp + cm$fp)
+  ) / (n * n)
   kap <- (obs_accuracy - exp_accuracy) / (1 - exp_accuracy)
   max(kap) ## return the maximum kap
 }

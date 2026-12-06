@@ -3,11 +3,40 @@
 \name{predict_raster}
 \alias{predict_raster}
 \alias{predict_raster.default}
+\alias{predict_raster.simple_ensemble}
+\alias{predict_raster.repeat_ensemble}
 \title{Make predictions for a whole raster}
 \usage{
 predict_raster(object, raster, ...)
 
 \method{predict_raster}{default}(object, raster, filename = "", n = 4, ...)
+
+\method{predict_raster}{simple_ensemble}(
+  object,
+  raster,
+  filename = "",
+  n = 4,
+  type = "prob",
+  fun = "mean",
+  metric_thresh = NULL,
+  class_thresh = NULL,
+  members = FALSE,
+  ...
+)
+
+\method{predict_raster}{repeat_ensemble}(
+  object,
+  raster,
+  filename = "",
+  n = 4,
+  type = "prob",
+  fun = "mean",
+  class_fun = c("majority", "prop"),
+  metric_thresh = NULL,
+  class_thresh = NULL,
+  by_repeat = FALSE,
+  ...
+)
 }
 \arguments{
 \item{object}{the \code{tidymodels} object of interest}
@@ -28,6 +57,9 @@ in memory.}
 memory at any point in time (it defaults to 4). This is used to determine
 whether rasters can be processed in one go, or in chunks. If you get an out
 of memory error, increase \code{n}. See \code{\link[terra:writeStart]{terra::writeStart()}} for more details.}
+
+\item{type, fun, class_fun, metric_thresh, class_thresh, members, by_repeat}{arguments passed to \code{\link[=predict.simple_ensemble]{predict.simple_ensemble()}} or
+\code{\link[=predict.repeat_ensemble]{predict.repeat_ensemble()}}.}
 }
 \value{
 a \code{\link[terra:SpatRaster]{terra::SpatRaster}} (or \code{stars} if that is the input) with the

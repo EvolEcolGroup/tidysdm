@@ -72,6 +72,44 @@ test_that("add_repeat to empty repeat ensemble", {
   )))
 })
 
+test_that("add_repeat checks every repeat of a list", {
+  expect_warning(
+    test_ens_1 <-
+      simple_ensemble() %>% add_member(two_class_res[c(1:3), ])
+  )
+  test_rep_ens <- repeat_ensemble() %>% add_repeat(test_ens_1)
+  # an empty list adds nothing
+  expect_identical(add_repeat(test_rep_ens, list()), test_rep_ens)
+  # objects that are not simple ensembles, first or later in the list
+  expect_error(
+    repeat_ensemble() %>% add_repeat(list("blah", test_ens_1)),
+    "no method available"
+  )
+  expect_error(
+    test_rep_ens %>% add_repeat(list(test_ens_1, "blah")),
+    "no method available"
+  )
+  # repeats that differ in their best metric, metrics or models
+  test_ens_2 <- test_ens_1
+  attr(test_ens_2, "best_metric") <- "blah"
+  expect_error(
+    test_rep_ens %>% add_repeat(list(test_ens_1, test_ens_2)),
+    "the best metric "
+  )
+  test_ens_2 <- test_ens_1
+  attr(test_ens_2, "metrics") <- c(attr(test_ens_1, "metrics"), "blah")
+  expect_error(
+    test_rep_ens %>% add_repeat(list(test_ens_1, test_ens_2)),
+    "the metrics "
+  )
+  test_ens_2 <- test_ens_1
+  test_ens_2$wflow_id[1] <- "blah"
+  expect_error(
+    test_rep_ens %>% add_repeat(list(test_ens_1, test_ens_2)),
+    "the models "
+  )
+})
+
 test_that("add_repeat drops existing class threshold calibration", {
   rep_1 <- get_repeat(lacerta_rep_ens, "rep_01")
   rep_2 <- get_repeat(lacerta_rep_ens, "rep_02")

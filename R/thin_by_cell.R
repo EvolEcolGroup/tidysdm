@@ -40,20 +40,74 @@ thin_by_cell <- function(data, raster, coords = NULL, drop_na = TRUE,
   if (inherits(raster, "stars")) {
     raster <- as(raster, "SpatRaster")
   }
-  # add type checks for these parameters
-  return_sf <- FALSE # flag whether we need to return an sf object
+
+  prep <- prep_thin_coords(data, raster, coords = coords)
+  data <- prep$data
+  xy <- prep$xy
+
+  # Shuffle integer row indices instead of copying the full data frame
+  ord <- sample.int(nrow(data))
+  cell_ids <- terra::cellFromXY(raster, xy[ord, , drop = FALSE])
+  cells_to_keep <- !duplicated(cell_ids)
+
+  if (drop_na) {
+    # Extract values only for the unique candidate cells instead of scanning
+    # every cell of the raster with terra::cells(); keep in-bounds cells when
+    # the raster defines geometry without stored values
+    valid_idx <- which(cells_to_keep & !is.na(cell_ids))
+    cells_to_keep[] <- FALSE
+    if (length(valid_idx) > 0L) {
+      if (!terra::hasValues(raster)) {
+        cells_to_keep[valid_idx] <- TRUE
+      } else {
+        # raw (stored) values, as terra::cells() used before: a categorical
+        # code missing from the category table is not NA
+        vals <- terra::extract(raster, cell_ids[valid_idx], raw = TRUE)
+        ok <- stats::complete.cases(vals)
+        cells_to_keep[valid_idx[ok]] <- TRUE
+      }
+    }
+  }
+
+  ord_keep <- ord[cells_to_keep]
+  if (!is.null(agg_fact) && length(ord_keep) > 0L) {
+    # shuffle the kept points again before thinning on the aggregated grid,
+    # so that results for a given seed are the same as in earlier versions
+    ord_keep <- ord_keep[sample.int(length(ord_keep))]
+    raster_agg <- terra::aggregate(terra::rast(raster[[1L]]), fact = agg_fact)
+    cell_ids_agg <- terra::cellFromXY(
+      raster_agg,
+      xy[ord_keep, , drop = FALSE]
+    )
+    ord_keep <- ord_keep[!duplicated(cell_ids_agg)]
+  }
+
+  data_thin <- data[ord_keep, , drop = FALSE]
+  if (prep$return_sf) {
+    data_thin <- data_thin[, setdiff(names(data_thin), c("X", "Y")),
+      drop = FALSE
+    ]
+  }
+  data_thin
+}
+
+# Validate/transform sf coordinates once and return an N x 2 numeric matrix
+prep_thin_coords <- function(data, raster, coords = NULL) {
   if (inherits(data, "sf")) {
-    data <- data %>% sf::st_transform(terra::crs(raster))
+    raster_crs <- sf::st_crs(terra::crs(raster))
+    if (sf::st_crs(data) != raster_crs) {
+      data <- sf::st_transform(data, raster_crs)
+    } else {
+      sf::st_crs(data) <- raster_crs
+    }
+    xy <- sf::st_coordinates(data)[, 1:2, drop = FALSE]
     if (all(c("X", "Y") %in% names(data))) {
-      if (!all(
-        data[, c("X", "Y")] %>%
-          sf::st_drop_geometry() %>%
-          as.matrix() == sf::st_coordinates(data)
-      ) ||
-        any(is.na(data[, c("X", "Y")]))) {
-        data <- data %>%
-          dplyr::rename("X_original" = "X", "Y_original" = "Y") %>%
-          dplyr::bind_cols(sf::st_coordinates(data))
+      xy_mismatch <- anyNA(data$X) || anyNA(data$Y) ||
+        !all(data$X == xy[, 1L]) || !all(data$Y == xy[, 2L])
+      if (xy_mismatch) {
+        check_free_names(data, c("X_original", "Y_original"))
+        names(data)[names(data) == "X"] <- "X_original"
+        names(data)[names(data) == "Y"] <- "Y_original"
         warning(
           "sf object contained 'X' and 'Y' coordinates that did not match ",
           "the sf point geometry.\n",
@@ -63,14 +117,15 @@ thin_by_cell <- function(data, raster, coords = NULL, drop_na = TRUE,
         )
       }
     } else {
-      # if we only have either X or Y, just rename them to avoid conflicts later
+      # if we only have either X or Y, rename it to avoid conflicts later
       if ("X" %in% names(data)) {
-        data <- data %>% dplyr::rename("X_original" = "X")
+        check_free_names(data, "X_original")
+        names(data)[names(data) == "X"] <- "X_original"
       }
       if ("Y" %in% names(data)) {
-        data <- data %>% dplyr::rename("Y_original" = "Y")
+        check_free_names(data, "Y_original")
+        names(data)[names(data) == "Y"] <- "Y_original"
       }
-      data <- data %>% dplyr::bind_cols(sf::st_coordinates(data))
     }
     if (!is.null(coords) && !all(c("X", "Y") %in% coords)) {
       warning(
@@ -78,34 +133,26 @@ thin_by_cell <- function(data, raster, coords = NULL, drop_na = TRUE,
         "as the coordinates are taken from the geometry."
       )
     }
-    coords <- c("X", "Y") # if we have an sf object, we take the coordinates
-    # from the geometry, so we know they are in the correct projection
-    return_sf <- TRUE
+    list(data = data, xy = xy, return_sf = TRUE)
   } else {
     coords <- check_coords_names(data, coords)
+    xy <- cbind(data[[coords[1L]]], data[[coords[2L]]])
+    list(data = data, xy = xy, return_sf = FALSE)
   }
+}
 
-  # randomise the row order, so that when we get the first instance in a cell,
-  # there should be no pattern
-  data <- data[sample(seq_len(nrow(data))), ]
-  cell_ids <- terra::cellFromXY(
-    raster,
-    as.matrix(as.data.frame(data)[, coords])
-  )
-  cells_to_keep <- !duplicated(cell_ids)
-  if (drop_na) {
-    cells_to_keep <- ((cells_to_keep) & (cell_ids %in% terra::cells(raster)))
-  }
-  data_thin <- data[cells_to_keep, ]
-  if (!is.null(agg_fact)) {
-    raster_agg <- terra::aggregate(terra::rast(raster[[1]]), fact = agg_fact)
-    data_thin <- thin_by_cell(data_thin, raster_agg,
-      coords = coords, drop_na = FALSE
+# Stop if `data` already has a column with one of `new_names`, which renaming
+# the coordinate columns X and Y would duplicate (and then drop)
+check_free_names <- function(data, new_names) {
+  taken <- intersect(new_names, names(data))
+  if (length(taken) > 0L) {
+    stop(
+      "`data` already has ",
+      paste0("'", taken, "'", collapse = " and "),
+      ": rename it first, as columns 'X' and 'Y' are moved to ",
+      "'X_original' and 'Y_original' to make way for the coordinates ",
+      "of the geometry"
     )
   }
-  # remove X and Y that were added to the sf object
-  if (return_sf) {
-    data_thin <- data_thin %>% dplyr::select(-dplyr::any_of(coords))
-  }
-  return(data_thin)
+  invisible(NULL)
 }

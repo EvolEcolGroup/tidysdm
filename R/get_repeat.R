@@ -30,7 +30,7 @@ get_repeat <- function(x, i) {
   }
 
   # store the valid repeat ids
-  rep_ids <- levels(as.factor(x$rep_id))
+  rep_ids <- sort(unique(x$rep_id))
 
   # if i is numeric, interpret it as the position of the repeat
   if (is.numeric(i)) {

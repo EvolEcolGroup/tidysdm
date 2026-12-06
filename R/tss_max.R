@@ -86,7 +86,7 @@ tss_max.data.frame <- function(data,
 #' @export
 tss_max.sf <- function(data, ...) {
   data %>%
-    dplyr::as_tibble() %>%
+    sf::st_drop_geometry() %>%
     tss_max(...)
 }
 
@@ -136,25 +136,19 @@ tss_max_estimator_impl <- function(truth,
     )
   }
   # separate estimates into presences and background
-  if (identical(event_level, "first")) {
-    pres_level <- levels(truth)[1]
-    absence_level <- levels(truth)[2]
-  } else {
-    pres_level <- levels(truth)[2]
-    absence_level <- levels(truth)[1]
-  }
-  presences <- estimate[truth == pres_level]
-  absences <- estimate[truth == absence_level]
+  pres_idx <- if (identical(event_level, "first")) 1L else 2L
+  is_pres <- as.integer(truth) == pres_idx
+  presences <- estimate[is_pres]
+  absences <- estimate[!is_pres]
 
   # TODO we could implement case weights by properly fitting TSS from yardstick
   if (!is.null(case_weights)) {
     stop("tss_max with case_weights has not been implemented yet")
   }
 
-  conf_matrix_df <- conf_matrix_df(presences, absences)
-  sens <- (conf_matrix_df$tp / (conf_matrix_df$tp + conf_matrix_df$fn))
-  spec <- (conf_matrix_df$tn / (conf_matrix_df$tn + conf_matrix_df$fp))
-
-  tss <- (sens + spec) - 1
-  max(tss) ## return the maximum TSS
+  cm <- conf_matrix_df(presences, absences)
+  n_p <- length(presences)
+  n_a <- length(absences)
+  # TSS equals sensitivity plus specificity minus one
+  max(cm$tp / n_p + cm$tn / n_a - 1) ## return the maximum TSS
 }

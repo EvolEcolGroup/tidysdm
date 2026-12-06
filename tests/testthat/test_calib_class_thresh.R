@@ -101,3 +101,37 @@ test_that("errors when metric_thresh excludes all models in ALL repeats", {
     "No repeats had any models passing metric_thresh"
   )
 })
+
+test_that("calib_class_thresh works with stepped recipes (step_poly)", {
+  lacerta_df <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+    package = "tidysdm"
+  )) %>%
+    sf::st_drop_geometry() %>%
+    dplyr::select(class, bio05, bio06)
+  rec_poly <- recipes::recipe(class ~ ., data = lacerta_df) %>%
+    recipes::step_poly(bio05, bio06, degree = 2)
+  rec_base <- recipes::recipe(class ~ ., data = lacerta_df)
+
+  set.seed(123)
+  folds <- rsample::vfold_cv(lacerta_df, v = 3)
+  wset <- workflowsets::workflow_set(
+    preproc = list(poly = rec_poly, base = rec_base),
+    models = list(glm = sdm_spec_glm(), glm2 = sdm_spec_glm()),
+    cross = FALSE
+  )
+  res <- wset %>%
+    workflowsets::workflow_map(
+      "fit_resamples",
+      resamples = folds,
+      metrics = sdm_metric_set(),
+      control = control_ensemble_resamples()
+    )
+  ens <- simple_ensemble() %>% add_member(res, metric = "roc_auc")
+  ens <- calib_class_thresh(ens, class_thresh = "tss_max")
+  expect_identical(nrow(collect_class_thresh(ens)), 4L)
+  preds <- stats::predict(ens, new_data = lacerta_df, type = "class",
+    class_thresh = "tss_max"
+  )
+  expect_identical(nrow(preds), nrow(lacerta_df))
+  expect_true(is.factor(preds$mean))
+})

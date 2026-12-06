@@ -81,3 +81,11 @@ tss.data.frame <- function(data,
     event_level = event_level
   )
 }
+
+#' @rdname tss
+#' @export
+tss.sf <- function(data, ...) {
+  data %>%
+    sf::st_drop_geometry() %>%
+    tss(...)
+}

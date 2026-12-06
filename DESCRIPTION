@@ -1,6 +1,6 @@
 Package: tidysdm
 Title: Species Distribution Models with Tidymodels
-Version: 1.0.4.9008
+Version: 1.0.4.9009
 Authors@R: c(
     person("Michela", "Leonardi", role = "aut"),
     person("Margherita", "Colucci", role = "aut"),
@@ -33,6 +33,7 @@ Imports:
     dials,
     dplyr (>= 1.2.0),
     ggplot2,
+    hardhat,
     lifecycle,
     lubridate,
     maxnet,

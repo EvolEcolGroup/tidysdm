@@ -26,17 +26,18 @@
 #' @keywords internal
 #' @noRd
 
-filter_cor_caret <- function(x,
+filter_cor_caret <- function(x = NULL,
                              cutoff = NULL,
                              verbose = FALSE,
                              cor_type = "pearson",
-                             to_keep = NULL) {
+                             to_keep = NULL,
+                             r_mat = NULL) {
   if (is.null(cutoff)) {
     cutoff <- 0.7
   }
+  # use precomputed correlation matrix when provided
+  x <- if (!is.null(r_mat)) r_mat else stats::cor(x, method = cor_type)
   var_names <- colnames(x)
-  # create a correlation matrix
-  x <- stats::cor(x, method = cor_type)
   diag(x) <- NA
   #  x <- abs(x) # nolint
   if (!is.null(to_keep)) {
@@ -107,15 +108,11 @@ filter_caret_algorithm <-
     # re-ordered columns based on max absolute correlation
     original_order <- 1:var_num
 
-    average_corr <-
-      function(x) {
-        mean(x, na.rm = TRUE)
-      }
     tmp <- x
     diag(tmp) <- NA
 
     max_abs_cor_order <-
-      order(apply(tmp, 2, average_corr), decreasing = TRUE)
+      order(colMeans(tmp, na.rm = TRUE), decreasing = TRUE)
     x <- x[max_abs_cor_order, max_abs_cor_order]
     new_order <- original_order[max_abs_cor_order]
     rm(tmp)
@@ -126,7 +123,7 @@ filter_caret_algorithm <-
     diag(x2) <- NA
 
     for (i in 1:(var_num - 1)) {
-      if (!any(x2[!is.na(x2)] > cutoff)) {
+      if (!any(x2 > cutoff, na.rm = TRUE)) {
         if (verbose) {
           message("All correlations <=", cutoff, "\n")
         }
@@ -136,7 +133,7 @@ filter_caret_algorithm <-
         next
       }
       for (j in (i + 1):var_num) {
-        if (!col_to_delete[i] && !col_to_delete[j]) {
+        if (!col_to_delete[j]) {
           if (x[i, j] > cutoff) {
             mn1 <- mean(x2[i, ], na.rm = TRUE)
             # caret::findCorrelation() used x2[-j, ] (all rows except j), which
@@ -163,6 +160,7 @@ filter_caret_algorithm <-
               if (verbose) {
                 message(" so flagging column", new_order[i], "\n")
               }
+              break
             } else {
               col_to_delete[j] <- TRUE
               x2[j, ] <- NA
