@@ -8,9 +8,11 @@
   `make_mask_from_presence()`: use O(M) exponential-key sampling and layer-1
   reads for `method = "bias"`, crop to `dist_max` before masking, match times
   in O(N log T) without repeated `bind_rows()`/`sf` rebuilds, and use
-  `sf::st_combine()` for presence masks; for a given seed, `method = "bias"`
-  now samples different points than earlier versions (from the same
-  distribution)
+  `sf::st_combine()` for presence masks
+* `sample_background()` and `sample_background_time()` with
+  `method = "bias"` now sample different points for a given seed than
+  earlier versions (from the same distribution), so results based on them
+  change
 * speed up spatial thinning: `thin_by_dist()` and `thin_by_dist_time()` now
   find neighbours on a grid (projected data) or with a spatial index (lonlat
   data) and thin a sparse adjacency graph, instead of dense O(N^2) matrices;
