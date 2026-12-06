@@ -36,7 +36,7 @@ tidyniches items below are not started.
 - [ ] **P2** [claude] Fix `maxnet_predict()`, which drops rows with `NA` predictors, so that ensemble `predict()` fails on them: branch from `dev` after PR #116; done when such rows get `NA`.
 - [ ] **P3** [claude] Fix `predict_raster(filename = )`, whose file has no layer names (`lyr1`, ...) and no categories for class predictions (dev too): branch from `dev` after PR #116; done when `terra::rast(filename)` matches the returned raster.
 - [ ] **P3** [claude] Fix the `horses` documentation (`R/datasets_docs.R`): it says "An `tibble` with 1,297 rows" (copied from `lacerta`), but the data have 788 rows, and it gives no source. Done when the Rd matches the data.
-- [ ] **P3** [cleanup] After PR #116 is merged: move `data-raw/code_review.md` to `dev_notes/`, delete the local branch `speed_review`, and the review worktrees and libraries in `/media/andrea/annex/tmp/claude/tidysdm/` (laptop, about 80 MB).
+- [ ] **P3** [cleanup] After PR #116 is merged: move `data-raw/code_review.md` to `dev_notes/`, remove the review worktrees in `/media/andrea/annex/tmp/claude/tidysdm/`, then delete the local branch `speed_review` and the rest of that folder (laptop, about 80 MB).
 
 **Done**
 - Tests for the PR's untested code (12 test commits, `make_glm_quad()` left to `.covrignore`): `d3ce1b68`..`02dd63c3` on `speed`, 6 Dec.

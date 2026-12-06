@@ -64,8 +64,10 @@ that `speed` lacks.
 
 - **Branch:** new, from `dev` after PR #116 is merged.
 - **Read first:** `pred_raster_core()` in `R/predict_raster.R`: names and
-  categories are set on the returned raster after `terra::writeStop()`, so
-  the file has `lyr1`, ... and no categories (dev and `speed` alike).
+  categories are set on the raster object after `terra::writeStart()` has
+  created the file (and before `writeStop()`), and do not reach the file:
+  it has `lyr1`, `lyr2`, ... and no categories, for class and probability
+  predictions alike (dev and `speed`; checked 6 Dec).
 - **Do:** set names (and `set.cats()`) before `writeStart()`, or rewrite the
   file's metadata after `writeStop()`; test that `terra::rast(filename)`
   has the names and levels of the returned raster.
@@ -79,12 +81,13 @@ that `speed` lacks.
 
 - Move `data-raw/code_review.md` to `dev_notes/` with `git mv`, and add it
   to `README.md`.
-- Delete the local branch `speed_review`, and in
-  `/media/andrea/annex/tmp/claude/tidysdm/` (about 80 MB) the worktrees
-  `dev`, `speed`, `review`, `check` (`git worktree remove`, from
-  `/media/andrea/annex/git/tidysdm`), the libraries `lib_*`, the sources
-  `src_tip*/`, the outputs `cmp/`, `cov/`, `bench*/`, `vign_out*/` and the
-  logs.
+- Remove the worktrees `dev`, `speed`, `review`, `check` in
+  `/media/andrea/annex/tmp/claude/tidysdm/` (`git worktree remove`, from
+  `/media/andrea/annex/git/tidysdm`); then delete the local branch
+  `speed_review` (git refuses while the `review` worktree has it checked
+  out); then delete the rest of that folder (about 80 MB): the libraries
+  `lib_*`, the sources `src_tip*/`, the outputs `cmp/`, `cov/`, `bench*/`,
+  `vign_out*/` and the logs.
 
 ## Backlog
 

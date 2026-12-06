@@ -34,6 +34,7 @@ On the tip of `speed_review` (first round `4c8fb701`; second round
 | `devtools::run_examples()` | all run |
 | Vignettes (all 4, rendered with the tip installed) | all render, no errors in the output |
 | GitHub CI on `cd38e163` (first round, pushed) | R CMD check on 5 platforms, lint and test coverage pass; codecov fails (see "Test coverage") |
+| GitHub CI on `f5fa9c62` (third round, pushed) | all pass: R CMD check on 5 platforms, lint, test coverage; codecov patch 97.1%, project 95.9% |
 | `dev` vs `speed` vs tip, 90 cases (harness) | tip = `speed` except the thinning fixed to match `dev` |
 | Thresholds against brute force, 60 random cases | `speed`: 60/60 exact; `dev`: 33/60 wrong |
 | Thinning, `dev` vs tip, 15 seeds x 8 settings | same points, order and RNG stream |
@@ -78,6 +79,14 @@ Exceptions to "each test fails before its fix":
   sampler made to match its claim (rather than qualifying the claim), and
   the handover updated. Fixes were checked against full distance matrices
   (400 random point sets) and `which.min()` (3,000 random cases).
+- Third round: CodeRabbit's review of `f5fa9c62` made 3 comments. Two, on
+  the handover (the order of the raster writes, and removing the `review`
+  worktree before its branch), were valid and are fixed in the notes. The
+  third, that POINT Z data with a missing Z break the grid used for
+  thinning (`q_max` in `planar_pairs_within()`), does not hold: sf (1.1.3)
+  counts such a point as empty (`st_coordinates()` gives `NA` for X and Y
+  too), so it never reaches the grid; `thin_by_dist()` on POINT Z data keeps
+  the same points as `dev`, with and without a missing Z.
 
 Test coverage of the PR's new lines (local `covr`, `R/` lines added or
 changed against `dev`): 88.5% (1,768 of 1,998) before the third round,
@@ -285,9 +294,10 @@ load 1.3, same cases, 3 runs each): `thin_by_dist()` unchanged (projected
   others. Not in the PR's diff.
 
 - `predict_raster(filename = )`: the file written has no layer names
-  (`lyr1`, ...) and no categories for class predictions; only the returned
-  object has them (`dev` and `speed` alike). Fix: set names and categories
-  before `writeStart()`, or rewrite them after `writeStop()`.
+  (`lyr1`, `lyr2`, ...), and no categories for class predictions; only the
+  returned object has them, as they are set after `writeStart()` has
+  created the file (`dev` and `speed` alike). Fix: set names and
+  categories before `writeStart()`, or rewrite them after `writeStop()`.
 
 ### Nit
 
