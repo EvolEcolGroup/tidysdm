@@ -2,6 +2,35 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-06 (laptopX1): #116 merged; `predict_fixes` replayed onto `dev`, PR opened
+
+- **Merged:** PR #116 into `dev` by Andrea, squashed (`3176bdfb`), so
+  `dev` had `speed`'s tree (checked identical) but not its commits.
+- **Decision (Andrea):** replay `predict_fixes` onto `dev` with
+  `git cherry-pick` rather than merge `dev` into it; the first version is
+  kept locally as `predict_fixes_speed`. The hashes in the entry below are
+  those of the replayed commits; the code is identical to the tested
+  `73fec9ca`.
+- **Done:** version bumped to 1.0.4.9010; `predict_fixes` pushed and its PR
+  into `dev` opened. Andrea is asking the authors of `horses` for its
+  source.
+- **Notes changed:** `summary.md`, `handover.md`.
+
+## 2026-12-06 (laptopX1): `predict_fixes`, three bugs dev also has
+
+- **Asked by Andrea:** fix the remaining known bugs, on a new branch
+  `predict_fixes` from `speed` (for a PR after #116); local, not pushed.
+- **Done:** maxent models dropped rows with `NA` predictors, so ensemble
+  `predict()` failed: now `NA` (`ff5306c5`, `25173d26`).
+  `predict_raster(filename = )` wrote files without names, categories and
+  time: now set before `writeStart()` (`eeebdeb2`, `db3be371`, `fbbcfa67`).
+  `horses` docs give the sign of `time_bp` (`371d6784`); its source is for
+  Andrea to give.
+- **Checks:** a separate agent verified both code fixes and found the
+  empty-category case; 905 tests, lint, examples pass on `fbbcfa67`;
+  vignettes on `371d6784`. PR #116 CI passed on `9d0e0a74`.
+- **Notes changed:** `summary.md`, `handover.md`, `code_review_2026-12.md`.
+
 ## 2026-12-06 (laptopX1): CodeRabbit on the fourth round
 
 - **CI on `6f21ae36`:** all pass (codecov patch 97.2%, project 95.9%).

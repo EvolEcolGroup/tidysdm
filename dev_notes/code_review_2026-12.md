@@ -348,13 +348,15 @@ load 1.3, same cases, 3 runs each): `thin_by_dist()` unchanged (projected
   items to replace is not a multiple of replacement length").
   `predict_raster()` is not affected (it drops `NA` cells first). Fix:
   predict on complete rows in `maxnet_predict()` and return `NA` for the
-  others. Not in the PR's diff.
+  others. Not in the PR's diff. **Fixed** on `predict_fixes` (`ff5306c5`,
+  for a PR after this one).
 
 - `predict_raster(filename = )`: the file written has no layer names
   (`lyr1`, `lyr2`, ...), and no categories for class predictions; only the
   returned object has them, as they are set after `writeStart()` has
   created the file (`dev` and `speed` alike). Fix: set names and
   categories before `writeStart()`, or rewrite them after `writeStop()`.
+  **Fixed** on `predict_fixes` (`eeebdeb2`, for a PR after this one).
 
 ### Nit
 
