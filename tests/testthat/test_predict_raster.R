@@ -227,10 +227,11 @@ test_that("predict_raster saves names, categories and time in filename", {
   expect_identical(names(pred), "binary_cls")
   expect_identical(terra::levels(pred)[[1]]$class, c("common", "rare"))
   unlink(pred_file)
-  # the same if the sampled cells have no class at all (only NA): just the
-  # warning above, none from terra about empty categories
+  # the same if the sampled cells have no class at all (only NA, as
+  # characters): just the warning above, none from terra about empty
+  # categories
   registerS3method("predict", "rare_model", function(object, new_data, ...) {
-    data.frame(cls = ifelse(new_data$num == 36, "rare", NA))
+    data.frame(cls = ifelse(new_data$num == 36, "rare", NA_character_))
   })
   set.seed(2)
   warns <- testthat::capture_warnings(
