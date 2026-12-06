@@ -79,6 +79,11 @@
   no categories for class predictions, and no time)
 * remove `inst/extdata/lacerta_rep_ens.rds`, an unused early copy of the
   example repeat ensemble (use the dataset `lacerta_rep_ens`)
+* refit the example ensembles `lacerta_ensemble` and `lacerta_rep_ens` with
+  this version: their `maxent()` members now predict the class `NA` for rows
+  with missing values (they gave "background"), and `lacerta_ensemble` is
+  fitted to the background points that `sample_background(method = "bias")`
+  draws in this version, as in the overview vignette
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
   matrices in a single O(N log N) pass (removing the 1,000-quantile
   approximation for large datasets, and the rounding of thresholds to 8
