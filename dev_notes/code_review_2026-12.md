@@ -4,9 +4,15 @@
 
 - **Branch reviewed:** `speed` (PR #116 into `dev`), at `0a464692`; `dev` at
   `e1f38c4e`.
-- **Review branch:** `speed_review` (local), from `0a464692`, with
-  7 commits: 6 fixes (2 of them for speed, 1 clean-up) and 1 NEWS commit.
-- **Findings not fixed:** 4 (2 need a decision, 1 pre-existing bug, 1 nit).
+- **Review branch:** `speed_review`, from `0a464692`.
+  - First round, pushed to `speed` on 6 Dec 2026 (`cd38e163`): 7 commits,
+    6 fixes (2 of them for speed, 1 clean-up) and 1 NEWS commit, then the
+    report and the notes.
+  - Second round, from CodeRabbit's review of `cd38e163`: 9 commits,
+    `8d51b14b` to `621c459f` (7 fixes, 1 lint follow-up, 1 NEWS commit),
+    local until pushed.
+- **Findings not fixed:** 5 (2 need a decision, 1 pre-existing bug, test
+  coverage, 1 nit).
 - **Verdict:** the PR is sound. Outside the fixed points below, its results
   match `dev` (identical, or equal to 1e-8) in all 90 cases compared, or
   differ for documented reasons. It is much faster where it matters
@@ -15,14 +21,16 @@
 
 ## Verification
 
-On the tip of `speed_review`:
+On the tip of `speed_review` (first round `4c8fb701`; second round
+`621c459f`, where the two differ):
 
 | Check | Result |
 |---|---|
-| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 759 expectations pass; no failures, warnings or skips |
+| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 772 expectations pass (759 in the first round); no failures, warnings or skips |
 | `lintr::lint_package()` (with the tip installed, as in CI) | no lints |
-| `devtools::run_examples(run_donttest = TRUE)` | all run |
+| `devtools::run_examples()` | all run |
 | Vignettes (all 4, rendered with the tip installed) | all render, no errors in the output |
+| GitHub CI on `cd38e163` (first round, pushed) | R CMD check on 5 platforms, lint and test coverage pass; codecov fails (see "Test coverage") |
 | `dev` vs `speed` vs tip, 90 cases (harness) | tip = `speed` except the thinning fixed to match `dev` |
 | Thresholds against brute force, 60 random cases | `speed`: 60/60 exact; `dev`: 33/60 wrong |
 | Thinning, `dev` vs tip, 15 seeds x 8 settings | same points, order and RNG stream |
@@ -36,6 +44,10 @@ Exceptions to "each test fails before its fix":
 - `4c8fb701` is a performance fix: its test of the new helper fails before
   only because the helper does not exist; the thinning is unchanged.
 - `6254ad42` (dead code) and `766c4db9` (NEWS) have no test.
+- `bc35b4e6`: its test covers the exact cell keys; the wider cell margin it
+  also adds has no test, as a close pair two cells apart could not be built
+  (the coordinates' own precision prevents it in practice).
+- `70d3d02c` (a test name, for lint) and `621c459f` (NEWS) have no test.
 
 ## How the review was done
 
@@ -52,6 +64,13 @@ Exceptions to "each test fails before its fix":
   sparse neighbour search against full distance matrices.
 - Timed the fixes against `dev` and `speed` (installed builds, separate
   processes, balanced order). The laptop's timings are indicative only.
+- Second round: CodeRabbit reviewed the pushed commits (`cd38e163`, 10
+  comments: 7 on code, 3 on NEWS and the notes). Each was checked against
+  the code and reproduced with `dev` and the tip installed; all 10 were
+  valid. The 7 code findings are fixed, the missing NEWS item added, the
+  sampler made to match its claim (rather than qualifying the claim), and
+  the handover updated. Fixes were checked against full distance matrices
+  (400 random point sets) and `which.min()` (3,000 random cases).
 
 ## Changes in behaviour to check before merging
 
@@ -84,6 +103,8 @@ From the review fixes:
   `bind_rows()`; the points kept and their order are as in `dev`).
 - `hardhat` is added to Imports (it was already a hard dependency of
   `workflows`, `parsnip` and `recipes`).
+- `sample_background(method = "bias")` returns the sampled points in the
+  order `sample(prob = )` would (by key), not shuffled.
 
 ## Fixes by area
 
@@ -101,6 +122,33 @@ From the review fixes:
 - [ ] `4c8fb701` · `thin_by_cell_time()` — with `drop_na = TRUE`, one
   `terra::extract()` per time slice took 95% of the time; now one call per
   block of cells for all slices *[speed]*
+- [ ] `8d51b14b` · `thin_by_dist()`, `thin_by_dist_time()` — `dist_min = 0`
+  failed on projected points (from `6a5a84f7`); all points are kept, as in
+  `dev` *[correctness]*
+- [ ] `bc35b4e6` · `thin_by_dist()`, `thin_by_dist_time()` — grid keys of
+  projected points went above 2^53 when the extent is over about 1e8 times
+  `dist_min`, so cells matched themselves: isolated points were removed (4
+  points kept 2) and close pairs could be missed (from `6a5a84f7`); compact
+  bin numbers, and a cell margin that grows with the coordinates
+  *[correctness]*
+- [ ] `cdb87f0d` · `thin_by_dist()`, `thin_by_dist_time()` — with a
+  geometry precision and a `dist_min` in units, the spatial index rounded
+  coordinates and missed close pairs (2 points 0.02 m apart both kept;
+  `dev` kept 1) *[correctness]*
+- [ ] `24cc93cf`, `70d3d02c` · `thin_by_cell(drop_na = TRUE)` — a cell of a
+  categorical raster whose code is missing from the category table was
+  dropped (`dev` kept it); raw values are tested *[correctness]*
+- [ ] `fa759463` · `thin_by_cell()`, `thin_by_cell_time()` — moving `X` to
+  `X_original` when that column existed silently lost a column (`dev`
+  stopped); now an informative error *[data integrity]*
+- [ ] `3398a35e` · `thin_by_cell_time()`, `sample_background_time()`,
+  `sample_pseudoabs_time()` — the nearest layer differed from `dev`'s
+  `which.min()` for unsorted or repeated layer times and for fractional
+  times on a rounded midpoint (2,420 of 3,000 random cases; 338 with sorted
+  distinct times); now the same in all *[parity]*
+- [ ] `a38abc3d` · `thin_by_cell_time()` — on grids too large for numeric
+  keys, string keys wrote cell numbers with 15 digits, merging cells such
+  as 1e15 and 1e15 + 1 *[correctness, very large grids only]*
 
 ### Ensemble prediction
 
@@ -116,12 +164,20 @@ From the review fixes:
 - [ ] `f7d28eb4` · `sample_background_time()` — the warning about too few
   cells always said "(2 presences)" with `method = "random"` or `"bias"`
   *[message]*
+- [ ] `3f59753c` · `sample_background(method = "bias")`,
+  `sample_background_time()` — the sampled cells were shuffled, so their
+  order did not follow `sample(prob = )` (first cell with probability 5/24
+  instead of 1/6 for weights 1:2:3); now in key order, which matches
+  `sample()` for both the set and its order *[distribution]*
 
 ### Clean-up and documentation
 
 - [ ] `6254ad42` · `.messi()`, `vif_fast()` — internal helpers left unused
   *[clean-up]*
 - [ ] `766c4db9` · NEWS — user-visible changes of the PR were not mentioned
+  *[docs]*
+- [ ] `621c459f` · NEWS — class predictions that are `NA` where the
+  probability is `NA` (`dev` gave the second class) were not mentioned
   *[docs]*
 
 ## Timings
@@ -157,13 +213,20 @@ raster predictions 1.03 s to 0.64 s; `sample_background()` and
 `sample_pseudoabs()` with `dist_max` are 10 ms slower at 0.05 s and 0.11 s, a
 fixed cost at this small scale.
 
+Second round (tip `621c459f` against `4c8fb701`, 6 December 2026, 05:05,
+load 1.3, same cases, 3 runs each): `thin_by_dist()` unchanged (projected
+0.323 s against 0.324 s; lonlat 1.14 s against 1.15 s); `thin_by_cell_time()`
+5 ms slower (0.077 s against 0.072 s, 50,000 points), the cost of the
+`which.min()` parity of `3398a35e`, trivial; outputs identical.
+
 ## Findings not fixed
 
 ### Decision needed
 
 - `sample_background(method = "bias")` (and `sample_background_time()`):
   the exponential-key sampler gives the same distribution as
-  `sample(prob = )` but different points for a seed. It is much faster:
+  `sample(prob = )`, for the set of points and their order (since
+  `3f59753c`), but different points for a seed. It is much faster:
   10,000 points from 10^6 cells take 0.08 s instead of 13.7 s (10^5 cells,
   1,000 points: 0.01 s instead of 0.12 s). **Decision needed:** accept the
   change of points for a given seed (recommended; now in NEWS), or keep
@@ -185,6 +248,17 @@ fixed cost at this small scale.
   `predict_raster()` is not affected (it drops `NA` cells first). Fix:
   predict on complete rows in `maxnet_predict()` and return `NA` for the
   others. Not in the PR's diff.
+
+### Test coverage
+
+- Codecov fails on PR #116: patch coverage 85.8% (target 94.2%, the
+  coverage of `dev`), project coverage 89.0%, 5.2 points below `dev` (on
+  `cd38e163`; 84.6% and 88.3% before the review). The new code with most
+  untested lines: `R/sdm_spec_glm.R` (quadratic GLM, 40% of the patch
+  covered, 74 lines), `R/predict_raster.R` (75%, 39), `R/niche_overlap.R`
+  (42%, 21), `R/boyce_cont.R` (78%, 19), `R/filter_vif.R` (81%, 15),
+  `R/add_repeat.R` (70%, 12), `R/confusion_matrix_df.R` (67%, 11). Add tests
+  for these before merging, or accept the lower coverage.
 
 ### Nit
 

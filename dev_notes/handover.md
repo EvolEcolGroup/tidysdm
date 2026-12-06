@@ -1,6 +1,6 @@
 # tidysdm: handover
 
-Updated 2026-12-05 (laptopX1). For the next session: read this and
+Updated 2026-12-06 (laptopX1). For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
@@ -9,24 +9,29 @@ documents listed in `README.md`.
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
 | `speed` | speed-ups across the package | `dev` | yes | no (PR #116) |
-| `speed_review` | review fixes and report for PR #116 | `speed` at `0a464692` | no (laptop only) | no |
+| `speed_review` | review fixes and report for PR #116 | `speed` at `0a464692` | up to `cd38e163` (as `speed`, 6 Dec); the 9 commits after it and the notes are local | no |
 
 `speed_review` lives in the laptop's clone `/media/andrea/annex/git/tidysdm`
-and is checked out in the worktree
-`/media/andrea/annex/tmp/claude/tidysdm/review`.
+(worktree `/media/andrea/annex/tmp/claude/tidysdm/review`). Its first round
+was fast-forwarded into `speed` on 6 Dec; the second round (`8d51b14b` to
+`621c459f`, CodeRabbit's points) and the notes commit after it are ahead of
+`speed` and fast-forward onto it.
 
 ## Next tasks
 
-### 1. **P1** [review] Review `speed_review`, then push it to `speed`
+### 1. **P1** [review] Push the second round, review, then merge PR #116
 
-- **Branch:** `speed_review` (exists, local).
+- **Branch:** `speed` (PR #116) holds the first 9 review commits
+  (`6a5a84f7`..`cd38e163`); `speed_review` adds 9 more and the notes.
 - **Read first:** `dev_notes/code_review_2026-12.md`.
-- **Do:** Andrea ticks or reverts each commit (`git revert <hash>`, never a
-  rewrite). With the go-ahead, fast-forward `speed` to it
-  (`git push origin speed_review:speed`), which updates PR #116.
+- **Do:** with Andrea's go-ahead, `git push origin speed_review:speed` from
+  the worktree (a fast-forward; CodeRabbit will review again). Andrea ticks
+  or reverts each commit (`git revert <hash>`, never a rewrite), takes the
+  two decisions below, then merges PR #116 into `dev` (the version is
+  already bumped to 1.0.4.9009).
 - **Check:** `NOT_CRAN=true Rscript -e 'devtools::test()'` (about 2 min);
   `lintr::lint_package()` with the branch installed (as CI does).
-- **Done when:** PR #116 holds the commits and CI passes.
+- **Done when:** PR #116 is merged.
 
 ### 2. **P1** [decide] Seeds of `sample_background(method = "bias")`
 
@@ -46,7 +51,18 @@ and is checked out in the worktree
 - See the item in `summary.md`; `R/niche_overlap.R` (rewritten in PR #116,
   same formula).
 
-### 5. **P2** [claude] `maxnet_predict()` and rows with `NA`
+### 5. **P2** [claude] Tests for the PR's untested code
+
+- **Branch:** `speed` (after the push above), one commit per area.
+- **Read first:** "Test coverage" in `dev_notes/code_review_2026-12.md`;
+  codecov's comment on PR #116 lists the missing lines.
+- **Do:** tests in the existing test files, few and fast, for the quadratic
+  GLM of `sdm_spec_glm()`, `predict_raster()`, `niche_overlap()`,
+  `boyce_cont()`, `filter_vif.R`, `add_repeat()`, `confusion_matrix_df.R`.
+- **Done when:** codecov's patch and project checks pass on PR #116, or
+  Andrea accepts the lower coverage.
+
+### 6. **P2** [claude] `maxnet_predict()` and rows with `NA`
 
 - **Branch:** new, from `dev` after PR #116 is merged.
 - **Read first:** `maxnet_predict()` in `R/maxnet_fit.R`.
@@ -56,22 +72,19 @@ and is checked out in the worktree
 - **Done when:** `predict(lacerta_ensemble, new_data)` returns one row per
   row of `new_data`, with `NA` where predictors are missing.
 
-### 6. **P3** [claude] `horses` documentation
+### 7. **P3** [claude] `horses` documentation
 
 - See `summary.md`; `R/datasets_docs.R`, then `devtools::document()`.
 
-### 7. **P3** [cleanup] Old notes
+### 8. **P3** [cleanup] After PR #116 is merged
 
-- Move `data-raw/code_review.md` (on `dev`) to `dev_notes/` with `git mv`,
-  and add it to `README.md`.
-
-### 8. **P3** [cleanup] Laptop scratch
-
-- In `/media/andrea/annex/tmp/claude/tidysdm/`: worktrees `dev`, `speed`,
-  `review` (`git worktree remove`, from `/media/andrea/annex/git/tidysdm`;
-  the branch stays), libraries `lib_old`, `lib_new`, `lib_rev`, `lib_rev2`,
-  `lib_tip`, comparison outputs `cmp/`, `bench/`, `bench2/`. Keep `review`
-  until `speed_review` is pushed.
+- Move `data-raw/code_review.md` to `dev_notes/` with `git mv`, and add it
+  to `README.md`.
+- Delete the local branch `speed_review`, and in
+  `/media/andrea/annex/tmp/claude/tidysdm/` the worktrees `dev`, `speed`,
+  `review`, `check` (`git worktree remove`, from
+  `/media/andrea/annex/git/tidysdm`), the libraries `lib_*`, the sources
+  `src_tip3/`, the outputs `cmp/`, `bench*/`, `vign_out*/` and the logs.
 
 ## Backlog
 
