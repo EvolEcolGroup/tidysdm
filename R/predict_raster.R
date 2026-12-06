@@ -224,7 +224,9 @@ pred_raster_core <- function(raster, is_stars, filename, n, pred_fun,
   set_pred_cats <- function(layers) {
     for (i in layers) {
       lvls <- factor_levels[[i]]
-      if (!is.null(lvls)) {
+      # no levels yet (e.g. only NA in the sampled cells): terra cannot write
+      # an empty category table
+      if (length(lvls) > 0L) {
         terra::set.cats(pred_raster,
           layer = i,
           value = data.frame(id = seq_along(lvls), class = lvls)
