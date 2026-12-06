@@ -217,6 +217,86 @@ test_that("weighted_median_vec computes the weighted median", {
   expect_length(weighted_median_vec(c(1, 2, 3, 4), c(1, 1, 1, 1)), 1)
 })
 
+test_that("aggregate_pred_mat agrees with the definitions, row by row", {
+  set.seed(123)
+  weight_sets <- list(
+    positive = c(0.9, 0.6, 0.7, 0.8, 0.75),
+    one_nonzero = c(0, 0.6, 0, 0, 0),
+    negative = c(0.9, -0.2, 0.7, 0.1, 0.4),
+    missing = c(0.9, NA, 0.7, 0.8, 0.75)
+  )
+  # 3 members (direct median) and 5 members (sorted in blocks)
+  for (m in c(3L, 5L)) {
+    pred_mat <- matrix(stats::runif(20 * m), ncol = m)
+    # unweighted functions, with missing predictions
+    pred_na <- pred_mat
+    pred_na[c(2, 7), 1] <- NA
+    agg <- aggregate_pred_mat(pred_na, "median")
+    expect_equal(agg$median, apply(pred_na, 1, stats::median))
+    agg <- aggregate_pred_mat(pred_na, c("mean", "median", "weighted_median"),
+      weights = rep(1, m)
+    )
+    expect_equal(agg$mean, apply(pred_na, 1, mean))
+    expect_equal(agg$median, apply(pred_na, 1, stats::median))
+    # weighted functions: missing weights give missing values
+    for (w in weight_sets) {
+      w <- w[seq_len(m)]
+      agg <- aggregate_pred_mat(pred_mat, c("weighted_mean", "weighted_median"),
+        weights = w
+      )
+      if (anyNA(w)) {
+        expect_true(all(is.na(agg$weighted_mean)))
+        expect_true(all(is.na(agg$weighted_median)))
+      } else {
+        expect_equal(
+          agg$weighted_mean,
+          apply(pred_mat, 1, stats::weighted.mean, w = w)
+        )
+        expect_equal(
+          agg$weighted_median,
+          apply(pred_mat, 1, weighted_median_vec, w = w)
+        )
+      }
+    }
+  }
+})
+
+test_that("predict for simple_ensemble checks its arguments", {
+  test_ens <- simple_ensemble() %>%
+    add_member(two_class_res[1:3, ], metric = "roc_auc")
+  # classes are only given for aggregated predictions
+  expect_message(
+    predict(test_ens, two_class_dat, type = "class", members = TRUE),
+    "classes are only provided for aggregated"
+  )
+  expect_message(
+    predict(test_ens, two_class_dat, type = "class"),
+    "a default of 0.5 will be used"
+  )
+  # calibrated for tss_max, but not with this metric threshold
+  test_ens_cal <- calib_class_thresh(test_ens, class_thresh = "tss_max")
+  expect_error(
+    predict(test_ens_cal, two_class_dat,
+      type = "class", class_thresh = "tss_max",
+      metric_thresh = c("roc_auc", 0.5)
+    ),
+    "needs to be first calibrated"
+  )
+  expect_error(
+    predict(test_ens, two_class_dat, metric_thresh = c("blah", 0.5)),
+    "'metric_thresh' is not among the metrics"
+  )
+  # without new_data, members must share their training data
+  test_ens$workflow[[2]] <- parsnip::fit(
+    test_ens$workflow[[2]],
+    data = two_class_dat[1:200, ]
+  )
+  expect_error(
+    predict(test_ens, new_data = NULL),
+    "do not share identical training outcomes"
+  )
+})
+
 test_that("predict with weighted_median returns one value per location", {
   test_ens <- simple_ensemble() %>%
     add_member(two_class_res[1:3, ], metric = "roc_auc")
