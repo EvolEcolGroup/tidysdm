@@ -610,8 +610,8 @@ lacerta_stack <-
 autoplot(lacerta_stack, type = "weights")
 ```
 
-In this example, one random forest variant and one SVM variant were selected
-(though more can be, depending on tuning and the data). The stacking
+In this example, only a few of the candidate models were selected (which ones,
+and how many, depends on tuning and the data). The stacking
 coefficients indicate how much weight each selected model contributes to the
 final ensemble prediction. We can now use the ensemble to make predictions
 about the testing data:
