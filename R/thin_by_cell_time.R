@@ -205,15 +205,34 @@ time_cell_key <- function(time_index, cell_ids, ncells) {
 }
 
 # Match each timestamp in `times` to the nearest element of `time_steps` in
-# O(N log T) using C-level findInterval() on midpoints (reused across *_time())
+# O(N log T) using C-level findInterval() on midpoints (reused across *_time()).
+# The result is the same as which.min(abs(time - time_steps)) for each time:
+# among equally near steps (repeated steps, or a time exactly half way between
+# two), the first in the order of `time_steps`
 match_nearest_time <- function(times, time_steps) {
-  n_steps <- length(time_steps)
-  if (n_steps == 1L) {
-    return(rep.int(1L, length(times)))
-  }
+  t_num <- as.numeric(times)
   ts_num <- as.numeric(time_steps)
+  # distinct steps in increasing order; order() is stable, so each repeated
+  # step keeps its first position in time_steps
   ord <- order(ts_num)
+  ord <- ord[!duplicated(ts_num[ord])]
   ts_sorted <- ts_num[ord]
+  n_steps <- length(ts_sorted)
+  if (n_steps == 1L) {
+    return(rep.int(ord, length(t_num)))
+  }
+  # nearest step from the midpoints between consecutive steps
   mids <- 0.5 * (ts_sorted[-n_steps] + ts_sorted[-1L])
-  ord[findInterval(as.numeric(times), mids, left.open = TRUE) + 1L]
+  k <- findInterval(t_num, mids) + 1L
+  # compare with the steps on either side, by distance and then by position
+  # in time_steps, to settle ties (and rounding of the midpoints) as
+  # which.min() does
+  for (side in c(-1L, 1L)) {
+    k_side <- pmin(pmax(k + side, 1L), n_steps)
+    d_k <- abs(t_num - ts_sorted[k])
+    d_side <- abs(t_num - ts_sorted[k_side])
+    better <- which(d_side < d_k | (d_side == d_k & ord[k_side] < ord[k]))
+    k[better] <- k_side[better]
+  }
+  ord[k]
 }

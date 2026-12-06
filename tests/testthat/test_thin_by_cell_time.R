@@ -189,3 +189,16 @@ test_that("cell_layer_values takes each value from its own layer", {
     expected
   )
 })
+
+test_that("match_nearest_time picks the same step as which.min()", {
+  # unsorted and repeated steps; 2 and 4 are equally near two steps
+  steps <- c(3, 1, 1, 5)
+  times <- c(0, 1, 2, 3, 4, 6)
+  expected <- sapply(times, function(a) which.min(abs(a - steps)))
+  expect_identical(expected, c(2L, 2L, 1L, 1L, 1L, 4L))
+  expect_identical(match_nearest_time(times, steps), expected)
+  # a fractional time on the rounded midpoint, but nearer to the second step
+  steps <- c(0.5, 0.1 * 7)
+  expect_identical(which.min(abs(0.6000000000000001 - steps)), 2L)
+  expect_identical(match_nearest_time(0.6000000000000001, steps), 2L)
+})
