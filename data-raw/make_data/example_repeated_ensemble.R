@@ -1,3 +1,6 @@
+### THIS IS NOW OBSOLETE: lacerta_rep_ens IS GENERATED IN THE OVERVIEW VIGNETTE
+### (vignettes/tidysdm.Rmd, with create_sample_data <- TRUE)
+
 # packages
 library(sf)
 library(dplyr)

@@ -369,4 +369,12 @@ test_that("ensembles with a maxent member predict NA for incomplete rows", {
   # one prediction per row, NA where a predictor is missing
   expect_identical(nrow(pred), 20L)
   expect_identical(which(is.na(pred$mean)), c(3L, 7L))
+  # the maxent member of the example ensemble gives NA classes too (members
+  # fitted before tidysdm 1.0.4.9010 stored a class post-processing that
+  # turned them into "background")
+  maxent_wflow <- lacerta_ensemble$workflow[[
+    which(lacerta_ensemble$wflow_id == "default_maxent")
+  ]]
+  pred_class <- predict(maxent_wflow, new_data = new_data, type = "class")
+  expect_identical(which(is.na(pred_class$.pred_class)), c(3L, 7L))
 })

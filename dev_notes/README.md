@@ -13,3 +13,9 @@
   `codereview`, October 2026), moved from `data-raw/code_review.md`.
 - `code_review_2026-12.md`: review of PR #116 (`speed`), with its fixes,
   timings and open decisions.
+
+## Data
+
+- `example_data.md`: how the example datasets are built (the overview
+  vignette with `create_sample_data <- TRUE`), how to regenerate and compare
+  them, and the regeneration of 6 Dec 2026.
