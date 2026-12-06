@@ -101,6 +101,13 @@ test_that("sparse neighbours match a full distance matrix", {
     sum(lengths(sparse_dist_neighbors(grid_pts, 1000.001))),
     80L
   )
+  # isolated points far apart relative to dist_min (grid keys above 2^53
+  # without compact bins) are not neighbours of themselves
+  far_pts <- sf::st_as_sf(
+    data.frame(x = c(4e7, 4e7 + 0.5, 0, 0), y = c(0, 2e7, 0, 2e7)),
+    coords = c("x", "y"), crs = 3857
+  )
+  expect_identical(sum(lengths(sparse_dist_neighbors(far_pts, 0.1))), 0L)
   # no point is closer than a zero distance, so all are kept
   expect_identical(
     nrow(thin_by_dist(grid_pts, dist_min = 0, dist_method = "euclidean")),

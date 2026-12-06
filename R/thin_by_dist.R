@@ -169,14 +169,16 @@ haversine_dist <- function(lon1, lat1, lon2, lat2, radius = 6371010) {
 planar_pairs_within <- function(xy, dist_min) {
   n <- nrow(xy)
   # cells slightly larger than dist_min, so that rounding in the binning can
-  # never put two points closer than dist_min more than one cell apart
-  cell_size <- dist_min * (1 + 1e-9)
-  cx <- floor(xy[, 1L] / cell_size)
-  cy <- floor(xy[, 2L] / cell_size)
-  cx <- cx - min(cx)
-  cy <- cy - min(cy)
+  # never put two points closer than dist_min more than one cell apart; the
+  # margin covers the rounding of the divisions, which grows with the size of
+  # the coordinates relative to dist_min
+  q_max <- max(abs(xy)) / dist_min
+  cell_size <- dist_min * (1 + 1e-9 + 4 * .Machine$double.eps * q_max)
+  cx <- compact_bins(floor(xy[, 1L] / cell_size))
+  cy <- compact_bins(floor(xy[, 2L] / cell_size))
   # one key per cell; two empty guard rows per grid column ensure that the
-  # neighbours of a cell (cy - 1, cy + 1) never wrap onto another column
+  # neighbours of a cell (cy - 1, cy + 1) never wrap onto another column.
+  # With compact bins (at most 2 * n per axis) keys stay exact integers
   n_rows <- max(cy) + 3
   key <- cx * n_rows + cy
 
@@ -235,6 +237,16 @@ planar_pairs_within <- function(xy, dist_min) {
   }
   # report each pair as (smaller index, larger index), as sf_pairs_within()
   list(i = pmin(i, j), j = pmax(i, j))
+}
+
+# Renumber the occupied bins of one axis from 0, turning gaps of two or more
+# bins into gaps of exactly two: neighbouring bins stay neighbours, the others
+# stay apart, and the numbers stay small whatever the extent of the points
+# relative to the bin size (so that the cell keys above remain exact)
+compact_bins <- function(bins) {
+  u <- sort(unique(bins))
+  u_compact <- cumsum(c(0, pmin(diff(u), 2)))
+  u_compact[match(bins, u)]
 }
 
 # Greedy spThin-style thinning over a sparse adjacency list (O(E) edge updates)
