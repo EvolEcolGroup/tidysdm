@@ -116,3 +116,22 @@ test_that("optim_thresh and tss_max/kap_max are exact for n > 1000", {
   th_14 <- optim_thresh(truth_100, est_100, metric = c("sens", 0.14))
   expect_identical(sum(est_100[1:100] >= th_14), 14L)
 })
+
+test_that("conf_matrix_df counts each threshold, ignoring missing values", {
+  presences <- c(0.9, 0.4, NA, 0.7, 0.4)
+  absences <- c(0.1, NA, 0.4, 0.2)
+  cm <- conf_matrix_df(presences, absences)
+  # predictions at or above each threshold are classed as presences
+  pres <- presences[!is.na(presences)]
+  abs <- absences[!is.na(absences)]
+  thresh <- sort(unique(c(pres, abs)))
+  expect_identical(cm$thresh, thresh)
+  expect_identical(cm$tp, vapply(thresh, function(t) sum(pres >= t), 1L))
+  expect_identical(cm$fp, vapply(thresh, function(t) sum(abs >= t), 1L))
+  expect_identical(cm$fn, vapply(thresh, function(t) sum(pres < t), 1L))
+  expect_identical(cm$tn, vapply(thresh, function(t) sum(abs < t), 1L))
+  # no values give an empty table
+  empty <- conf_matrix_df(NA_real_, numeric(0))
+  expect_identical(nrow(empty), 0L)
+  expect_identical(names(empty), c("thresh", "tp", "fp", "fn", "tn"))
+})
