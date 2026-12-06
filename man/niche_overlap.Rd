@@ -23,8 +23,10 @@ This function computes overlap metrics between two rasters: Schoener's D
 and Warren's I (based on the Hellinger distance).
 }
 \details{
-The values of each raster are scaled to sum to 1, giving \eqn{p_x} and
-\eqn{p_y} in each cell; cells with missing values are ignored.
+Only the cells where both \code{x} and \code{y} have values are used (as in
+\code{dismo::nicheOverlap()}), so that both metrics compare the two niches over
+the same cells. The values of each raster are scaled to sum to 1 over those
+cells, giving \eqn{p_x} and \eqn{p_y} in each cell.
 \itemize{
 \item \code{"Schoener"}: Schoener's D,
 \eqn{1 - \frac{1}{2} \sum |p_x - p_y|}{1 - sum(|p_x - p_y|) / 2}
@@ -34,8 +36,8 @@ niches).
 \eqn{H = \sqrt{\sum (\sqrt{p_x} - \sqrt{p_y})^2}}{H = sqrt(sum((sqrt(p_x)
   - sqrt(p_y))^2))} (the Hellinger distance as defined by Warren et al.
 2008, from 0 to \eqn{\sqrt{2}}{sqrt(2)}), from 0 (no overlap) to 1
-(identical niches). When \code{x} and \code{y} have values in the same cells, I
-equals \eqn{\sum \sqrt{p_x p_y}}{sum(sqrt(p_x p_y))}.
+(identical niches). I equals
+\eqn{\sum \sqrt{p_x p_y}}{sum(sqrt(p_x p_y))}.
 }
 
 The formula of I published by Warren et al. (2008) was incorrect: it gave

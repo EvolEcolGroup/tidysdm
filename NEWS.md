@@ -64,6 +64,9 @@
 * fix Warren's I in `niche_overlap()`: it now uses the corrected formula,
   `1 - H^2 / 2` (as ENMTools, `dismo` and `ecospat`), instead of
   `1 - H / sqrt(2)`; the previous values are `1 - sqrt(1 - I)`
+* fix `niche_overlap()` for rasters with missing values in different cells:
+  only the cells where both have values are now used (as in
+  `dismo::nicheOverlap()`)
 * fix `predict_raster()` with several categorical layers (e.g.
   `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
   with "cannot close a file that is not open"

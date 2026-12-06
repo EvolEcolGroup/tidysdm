@@ -74,3 +74,22 @@ test_that("niche_overlap gives Warren's corrected I", {
   terra::values(y) <- c(0, 0, 1)
   expect_equal(niche_overlap(x, y), list(D = 0, I = 0))
 })
+
+test_that("niche_overlap uses only the cells where both rasters have values", {
+  x <- terra::rast(nrows = 1, ncols = 4, xmin = 0, xmax = 4, ymin = 0, ymax = 1)
+  y <- x
+  # the niches are identical in the two cells they share
+  terra::values(x) <- c(2, 1, NA, 1)
+  terra::values(y) <- c(NA, 1, 1, 1)
+  expect_equal(niche_overlap(x, y), list(D = 1, I = 1))
+  # the same for rasters on disk, which are read in blocks
+  x_file <- tempfile(fileext = ".tif")
+  y_file <- tempfile(fileext = ".tif")
+  terra::writeRaster(x, x_file)
+  terra::writeRaster(y, y_file)
+  expect_equal(
+    niche_overlap(terra::rast(x_file), terra::rast(y_file)),
+    list(D = 1, I = 1)
+  )
+  unlink(c(x_file, y_file))
+})

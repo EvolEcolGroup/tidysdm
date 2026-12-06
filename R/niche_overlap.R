@@ -4,8 +4,10 @@
 #' and Warren's I (based on the Hellinger distance).
 #'
 #' @details
-#' The values of each raster are scaled to sum to 1, giving \eqn{p_x} and
-#' \eqn{p_y} in each cell; cells with missing values are ignored.
+#' Only the cells where both `x` and `y` have values are used (as in
+#' `dismo::nicheOverlap()`), so that both metrics compare the two niches over
+#' the same cells. The values of each raster are scaled to sum to 1 over those
+#' cells, giving \eqn{p_x} and \eqn{p_y} in each cell.
 #' - `"Schoener"`: Schoener's D,
 #'   \eqn{1 - \frac{1}{2} \sum |p_x - p_y|}{1 - sum(|p_x - p_y|) / 2}
 #'   (Schoener 1968; Warren et al. 2008), from 0 (no overlap) to 1 (identical
@@ -14,8 +16,8 @@
 #'   \eqn{H = \sqrt{\sum (\sqrt{p_x} - \sqrt{p_y})^2}}{H = sqrt(sum((sqrt(p_x)
 #'   - sqrt(p_y))^2))} (the Hellinger distance as defined by Warren et al.
 #'   2008, from 0 to \eqn{\sqrt{2}}{sqrt(2)}), from 0 (no overlap) to 1
-#'   (identical niches). When `x` and `y` have values in the same cells, I
-#'   equals \eqn{\sum \sqrt{p_x p_y}}{sum(sqrt(p_x p_y))}.
+#'   (identical niches). I equals
+#'   \eqn{\sum \sqrt{p_x p_y}}{sum(sqrt(p_x p_y))}.
 #'
 #' The formula of I published by Warren et al. (2008) was incorrect: it gave
 #' \eqn{I = 1 - H / 2}, which ranges from
@@ -71,13 +73,16 @@ niche_overlap <- function(x, y, method = c("Schoener", "Hellinger")) {
   if (terra::inMemory(x) && terra::inMemory(y)) {
     vx <- terra::values(x, mat = FALSE)
     vy <- terra::values(y, mat = FALSE)
-    px <- vx / sum(vx, na.rm = TRUE)
-    py <- vy / sum(vy, na.rm = TRUE)
+    # keep only the cells where both rasters have values
+    shared <- !is.na(vx) & !is.na(vy)
+    vx <- vx[shared]
+    vy <- vy[shared]
+    # scale each raster to sum to 1 over the shared cells
+    px <- vx / sum(vx)
+    py <- vy / sum(vy)
     d_sum <- if (want_d) sum(abs(px - py), na.rm = TRUE) else 0
     h_sum <- if (want_i) sum((sqrt(px) - sqrt(py))^2, na.rm = TRUE) else 0
   } else {
-    sx <- terra::global(x, "sum", na.rm = TRUE)[1L, 1L]
-    sy <- terra::global(y, "sum", na.rm = TRUE)[1L, 1L]
     bs <- terra::blocks(x)
     terra::readStart(x)
     terra::readStart(y)
@@ -88,11 +93,30 @@ niche_overlap <- function(x, y, method = c("Schoener", "Hellinger")) {
       },
       add = TRUE
     )
+    # read block i of both rasters, keeping only the cells where both have
+    # values
+    read_shared <- function(i) {
+      vx <- terra::readValues(x, bs$row[i], bs$nrows[i])
+      vy <- terra::readValues(y, bs$row[i], bs$nrows[i])
+      shared <- !is.na(vx) & !is.na(vy)
+      list(x = vx[shared], y = vy[shared])
+    }
+    # first pass: the sums of each raster over the shared cells
+    sx <- 0
+    sy <- 0
+    for (i in seq_len(bs$n)) {
+      v <- read_shared(i)
+      sx <- sx + sum(v$x)
+      sy <- sy + sum(v$y)
+    }
+    # second pass: the sums of the metrics, with each raster scaled to sum
+    # to 1 over the shared cells
     d_sum <- 0
     h_sum <- 0
     for (i in seq_len(bs$n)) {
-      px <- terra::readValues(x, bs$row[i], bs$nrows[i]) / sx
-      py <- terra::readValues(y, bs$row[i], bs$nrows[i]) / sy
+      v <- read_shared(i)
+      px <- v$x / sx
+      py <- v$y / sy
       if (want_d) {
         d_sum <- d_sum + sum(abs(px - py), na.rm = TRUE)
       }
