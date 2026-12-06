@@ -71,6 +71,9 @@
 * fix `predict_raster()` with several categorical layers (e.g.
   `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
   with "cannot close a file that is not open"
+* fix `predict()` for ensembles with a `maxent()` member when `new_data` has
+  missing values: the `maxent()` model dropped those rows, so the prediction
+  failed; they are now predicted as `NA`
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
   matrices in a single O(N log N) pass (removing the 1,000-quantile
   approximation for large datasets, and the rounding of thresholds to 8

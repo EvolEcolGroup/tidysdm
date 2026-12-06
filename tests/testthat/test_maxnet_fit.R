@@ -70,3 +70,39 @@ test_that("maxent captures quosures, sets tunable pkg, and predicts 1 class", {
   expect_identical(levels(cls$.pred_class), c("presence", "absence"))
   expect_true(all(cls$.pred_class == "absence"))
 })
+
+test_that("maxent predicts NA for rows with missing predictors", {
+  data("bradypus", package = "maxnet")
+  brad_df <- bradypus %>%
+    dplyr::mutate(presence = relevel(
+      factor(
+        dplyr::recode_values(presence, 1 ~ "presence", 0 ~ "absence")
+      ),
+      ref = "presence"
+    ))
+  fitted <- maxent(feature_classes = "lq") %>%
+    fit(presence ~ ., data = brad_df)
+  new_data <- brad_df[1:10, -1]
+  # missing values in a numeric and in a factor predictor
+  new_data_na <- new_data
+  new_data_na$cld6190_ann[2] <- NA
+  new_data_na$ecoreg[5] <- NA
+  na_action <- getOption("na.action")
+  probs <- predict(fitted, new_data = new_data_na, type = "prob")
+  cls <- predict(fitted, new_data = new_data_na, type = "class")
+  # one prediction per row, NA for the incomplete rows
+  expect_identical(nrow(probs), 10L)
+  expect_identical(which(is.na(probs$.pred_presence)), c(2L, 5L))
+  expect_identical(which(is.na(cls$.pred_class)), c(2L, 5L))
+  # the other rows are predicted as without missing values
+  expect_equal(
+    probs[-c(2, 5), ],
+    predict(fitted, new_data = new_data, type = "prob")[-c(2, 5), ]
+  )
+  expect_identical(
+    cls[-c(2, 5), ],
+    predict(fitted, new_data = new_data, type = "class")[-c(2, 5), ]
+  )
+  # the na.action option is restored
+  expect_identical(getOption("na.action"), na_action)
+})

@@ -25,7 +25,8 @@ maxnet_predict(
 be used}
 }
 \value{
-a tibble of predictions
+a vector of predictions, one per row of \code{newdata}; rows with
+missing values in the variables of the model are predicted as \code{NA}
 }
 \description{
 This function is a wrapper around the \code{predict} method for \link[maxnet:maxnet]{maxnet::maxnet},
