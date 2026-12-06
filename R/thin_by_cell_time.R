@@ -193,14 +193,15 @@ cell_layer_values <- function(raster, cells, layers, max_values = 1e7) {
 
 # A key identifying each (time index, cell) pair; NA cells (points outside the
 # raster) get one key per time index. Numeric keys are exact below 2^52,
-# otherwise fall back on strings
+# otherwise fall back on strings, with every digit of the cell numbers
+# (paste() would write 1e+15 for both 1e15 and 1e15 + 1)
 time_cell_key <- function(time_index, cell_ids, ncells) {
   cell_ids[is.na(cell_ids)] <- 0
   n_times <- max(c(time_index, 1L))
   if ((as.numeric(ncells) + 1) * n_times < 2^52) {
     (time_index - 1) * (as.numeric(ncells) + 1) + cell_ids
   } else {
-    paste(time_index, cell_ids, sep = "_")
+    sprintf("%d_%.0f", as.integer(time_index), cell_ids)
   }
 }
 

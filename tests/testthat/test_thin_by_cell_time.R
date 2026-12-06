@@ -202,3 +202,10 @@ test_that("match_nearest_time picks the same step as which.min()", {
   expect_identical(which.min(abs(0.6000000000000001 - steps)), 2L)
   expect_identical(match_nearest_time(0.6000000000000001, steps), 2L)
 })
+
+test_that("time_cell_key gives distinct keys for distinct cells", {
+  # a grid too large for numeric keys, so keys are strings
+  keys <- time_cell_key(c(2L, 2L, 1L), c(1e15, 1e15 + 1, 1e15), ncells = 1e16)
+  expect_type(keys, "character")
+  expect_false(anyDuplicated(keys) > 0)
+})
