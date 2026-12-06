@@ -1,5 +1,7 @@
-# packages (run from the package root, with the current tidysdm installed)
-library(tidysdm)
+### THIS IS NOW OBSOLETE: lacerta_rep_ens IS GENERATED IN THE OVERVIEW VIGNETTE
+### (vignettes/tidysdm.Rmd, with create_sample_data <- TRUE)
+
+# packages
 library(sf)
 library(dplyr)
 library(recipes)
@@ -91,8 +93,8 @@ ggplot() +
   scale_fill_terrain_c()
 
 
-# save lacerta_rep_ens as a dataset of the package
-usethis::use_data(lacerta_rep_ens, overwrite = TRUE)
+# save lacerta_rep_ens as rds to the extdata folder
+saveRDS(lacerta_rep_ens, file = "inst/extdata/lacerta_rep_ens.rds")
 
 
 #
