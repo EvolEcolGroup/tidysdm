@@ -59,6 +59,9 @@
   `hardhat::importance_weights()`, used when tuning with case weights)
 * fix class predictions of ensembles where the probability is `NA`: they
   are now `NA` (they were the second class)
+* fix `predict_raster()` with several categorical layers (e.g.
+  `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
+  with "cannot close a file that is not open"
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
   matrices in a single O(N log N) pass (removing the 1,000-quantile
   approximation for large datasets, and the rounding of thresholds to 8

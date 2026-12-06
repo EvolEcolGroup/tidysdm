@@ -290,12 +290,15 @@ pred_raster_core <- function(raster, is_stars, filename, n, pred_fun,
     stop("We could not find any non-NA value in the raster")
   }
 
+  # set the categories of each layer in place: `levels(pred_raster[[i]]) <-`
+  # builds a new raster from the layers, which is no longer open for writing
+  # when there is more than one layer
   for (i in seq_len(n_layers_out)) {
     lvls <- factor_levels[[i]]
     if (!is.null(lvls)) {
-      levels(pred_raster[[i]]) <- data.frame(
-        id = seq_along(lvls),
-        class = lvls
+      terra::set.cats(pred_raster,
+        layer = i,
+        value = data.frame(id = seq_along(lvls), class = lvls)
       )
     }
   }

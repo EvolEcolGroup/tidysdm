@@ -138,3 +138,50 @@ test_that("predict_raster works for repeat_ensemble in chunks", {
   expect_identical(names(pred_rep_b), "binary_mean.majority")
   expect_true(terra::is.factor(pred_rep_b))
 })
+
+test_that("predict_raster writes several categorical layers", {
+  clim_small <- terra::crop(climate_future, terra::ext(-10, -7, 40, 43))
+  clim_df <- as.data.frame(clim_small, na.rm = TRUE)
+  # one class layer per aggregating function, as predict() gives
+  ens_cal <- calib_class_thresh(lacerta_ensemble, class_thresh = "tss_max")
+  pred_r <- predict_raster(ens_cal, clim_small,
+    type = "class", class_thresh = "tss_max", fun = c("mean", "median")
+  )
+  pred_df <- predict(ens_cal, clim_df,
+    type = "class", class_thresh = "tss_max", fun = c("mean", "median")
+  )
+  expect_identical(names(pred_r), c("binary_mean", "binary_median"))
+  expect_true(all(terra::is.factor(pred_r)))
+  expect_identical(
+    lapply(as.data.frame(pred_r, na.rm = TRUE), as.character),
+    lapply(pred_df, as.character),
+    ignore_attr = TRUE
+  )
+})
+
+test_that("predict_raster handles categorical rasters and character output", {
+  # a raster with a categorical layer, and NA cells
+  r <- terra::rast(nrows = 6, ncols = 6, nlyrs = 2, names = c("zone", "num"))
+  terra::values(r) <- cbind(rep(c(1, 2, 3), 12), seq_len(36))
+  r[["num"]][c(1, 8)] <- NA
+  levels(r[["zone"]]) <- data.frame(id = 1:3, zone = c("north", "mid", "south"))
+  # a model predicting characters, factors whose levels follow the order of
+  # the data (so they differ between chunks), and numbers
+  registerS3method("predict", "zone_model", function(object, new_data, ...) {
+    zone <- as.character(new_data$zone)
+    data.frame(
+      zone_chr = zone,
+      zone_fct = factor(zone, levels = rev(unique(zone))),
+      num2 = new_data$num * 2
+    )
+  })
+  model <- structure(list(), class = "zone_model")
+  set.seed(123)
+  pred <- predict_raster(model, r, n = 10^5)
+  expected <- as.data.frame(r, na.rm = TRUE)
+  pred_df <- as.data.frame(pred, na.rm = TRUE)
+  expect_identical(nrow(pred_df), 34L)
+  expect_identical(as.character(pred_df[[1]]), as.character(expected$zone))
+  expect_identical(as.character(pred_df[[2]]), as.character(expected$zone))
+  expect_equal(pred_df[[3]], expected$num * 2)
+})
