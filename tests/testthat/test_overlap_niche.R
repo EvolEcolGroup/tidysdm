@@ -27,13 +27,13 @@ test_that("niche_overlap is the same in memory, on disk and for stars", {
   y <- x
   terra::values(x) <- c(NA, seq_len(19))
   terra::values(y) <- c(NA, rev(seq_len(19))^2)
-  # reference values from the definitions (Warren et al. 2008, with H
-  # scaled by sqrt(2))
+  # reference values from the definitions (Warren et al. 2008, with I
+  # corrected by Warren 2010)
   px <- seq_len(19) / sum(seq_len(19))
   py <- rev(seq_len(19))^2 / sum(rev(seq_len(19))^2)
   expected <- list(
     D = 1 - 0.5 * sum(abs(px - py)),
-    I = 1 - sqrt(sum((sqrt(px) - sqrt(py))^2)) / sqrt(2)
+    I = sum(sqrt(px * py))
   )
   expect_equal(niche_overlap(x, y), expected)
   # a single metric, or none
@@ -59,4 +59,18 @@ test_that("niche_overlap is the same in memory, on disk and for stars", {
     expected
   )
   unlink(c(x_file, y_file))
+})
+
+test_that("niche_overlap gives Warren's corrected I", {
+  x <- terra::rast(nrows = 1, ncols = 3, xmin = 0, xmax = 3, ymin = 0, ymax = 1)
+  y <- x
+  # two niches sharing half of their density
+  terra::values(x) <- c(1, 1, 0)
+  terra::values(y) <- c(0, 1, 1)
+  # I = sum(sqrt(px * py)) = 0.5 (1 - H / sqrt(2), used before, gave 0.29)
+  expect_equal(niche_overlap(x, y), list(D = 0.5, I = 0.5))
+  # identical niches overlap fully, disjoint ones not at all
+  expect_equal(niche_overlap(x, x), list(D = 1, I = 1))
+  terra::values(y) <- c(0, 0, 1)
+  expect_equal(niche_overlap(x, y), list(D = 0, I = 0))
 })

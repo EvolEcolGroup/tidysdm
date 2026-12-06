@@ -61,6 +61,9 @@
   `hardhat::importance_weights()`, used when tuning with case weights)
 * fix class predictions of ensembles where the probability is `NA`: they
   are now `NA` (they were the second class)
+* fix Warren's I in `niche_overlap()`: it now uses the corrected formula,
+  `1 - H^2 / 2` (as ENMTools, `dismo` and `ecospat`), instead of
+  `1 - H / sqrt(2)`; the previous values are `1 - sqrt(1 - I)`
 * fix `predict_raster()` with several categorical layers (e.g.
   `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
   with "cannot close a file that is not open"
