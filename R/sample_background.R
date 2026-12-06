@@ -176,19 +176,15 @@ sample_background_xy <- function(xy_pres, raster, n, coords,
         stop("too few positive probabilities")
       }
       # Exact O(M) Efraimidis-Spirakis exponential-key weighted sampling
-      # without replacement (same joint distribution as base::sample)
+      # without replacement: the cells with the n smallest keys, in
+      # increasing order of key, have the same joint distribution (which
+      # cells, and in which order) as base::sample()
       cell_pos <- cell_id[pos]
       keys <- stats::rexp(n_pos) / bias[pos]
       thresh <- sort(keys, partial = n)[n]
       idx <- which(keys <= thresh)
-      if (length(idx) > n) {
-        idx <- idx[seq_len(n)]
-      }
-      cell_id <- if (length(idx) > 1L) {
-        cell_pos[sample(idx)]
-      } else {
-        cell_pos[idx]
-      }
+      idx <- idx[order(keys[idx])][seq_len(n)]
+      cell_id <- cell_pos[idx]
     }
   } else {
     cell_id <- terra::cells(sampling_raster)

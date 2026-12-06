@@ -184,6 +184,19 @@ test_that("sample_background bias with n = 1 returns exactly 1 point", {
   expect_identical(terra::cellFromXY(r, cbind(bg1$x, bg1$y)), 4)
 })
 
+test_that("sample_background bias returns points in the order of sample()", {
+  # as with sample(prob = ), a cell with a very large weight comes first
+  r <- terra::rast(nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 0, ymax = 2)
+  terra::values(r) <- c(1, 1, 1e9, 1)
+  pts <- data.frame(x = 0.5, y = 0.5)
+  set.seed(123)
+  first_cell <- replicate(20, {
+    bg <- sample_background(pts, r, n = 2, method = "bias", return_pres = FALSE)
+    terra::cellFromXY(r, cbind(bg$x[1], bg$y[1]))
+  })
+  expect_true(all(first_cell == 3))
+})
+
 # nolint start
 # sample code to plot points in and buffers
 # plot(grid_raster,colNA="darkgray")
