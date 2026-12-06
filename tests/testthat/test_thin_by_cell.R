@@ -109,3 +109,16 @@ test_that("thin_by_cell keeps categorical codes missing from the table", {
   thinned <- thin_by_cell(occ, r, coords = c("x", "y"))
   expect_identical(nrow(thinned), 3L)
 })
+
+test_that("thin_by_cell stops if X cannot be moved to X_original", {
+  r <- terra::rast(
+    nrows = 2, ncols = 2, xmin = 0, xmax = 2, ymin = 0, ymax = 2,
+    crs = "EPSG:4326"
+  )
+  terra::values(r) <- 1
+  occ <- sf::st_as_sf(
+    data.frame(x = c(0.5, 1.5), y = 0.5, X = 1:2, X_original = c("a", "b")),
+    coords = c("x", "y"), crs = 4326
+  )
+  expect_error(thin_by_cell(occ, r), "already has 'X_original'")
+})

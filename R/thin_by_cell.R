@@ -105,6 +105,7 @@ prep_thin_coords <- function(data, raster, coords = NULL) {
       xy_mismatch <- anyNA(data$X) || anyNA(data$Y) ||
         !all(data$X == xy[, 1L]) || !all(data$Y == xy[, 2L])
       if (xy_mismatch) {
+        check_free_names(data, c("X_original", "Y_original"))
         names(data)[names(data) == "X"] <- "X_original"
         names(data)[names(data) == "Y"] <- "Y_original"
         warning(
@@ -116,10 +117,13 @@ prep_thin_coords <- function(data, raster, coords = NULL) {
         )
       }
     } else {
+      # if we only have either X or Y, rename it to avoid conflicts later
       if ("X" %in% names(data)) {
+        check_free_names(data, "X_original")
         names(data)[names(data) == "X"] <- "X_original"
       }
       if ("Y" %in% names(data)) {
+        check_free_names(data, "Y_original")
         names(data)[names(data) == "Y"] <- "Y_original"
       }
     }
@@ -135,4 +139,20 @@ prep_thin_coords <- function(data, raster, coords = NULL) {
     xy <- cbind(data[[coords[1L]]], data[[coords[2L]]])
     list(data = data, xy = xy, return_sf = FALSE)
   }
+}
+
+# Stop if `data` already has a column with one of `new_names`, which renaming
+# the coordinate columns X and Y would duplicate (and then drop)
+check_free_names <- function(data, new_names) {
+  taken <- intersect(new_names, names(data))
+  if (length(taken) > 0L) {
+    stop(
+      "`data` already has ",
+      paste0("'", taken, "'", collapse = " and "),
+      ": rename it first, as columns 'X' and 'Y' are moved to ",
+      "'X_original' and 'Y_original' to make way for the coordinates ",
+      "of the geometry"
+    )
+  }
+  invisible(NULL)
 }
