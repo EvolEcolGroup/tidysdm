@@ -47,8 +47,10 @@ formula, \eqn{I = 1 - H^2 / 2} (Warren 2010; Rödder and Engler 2011), is
 the one used here and in ENMTools, \code{dismo} and \code{ecospat}. Versions of
 \code{tidysdm} up to 1.0.4 computed \eqn{1 - H / \sqrt{2}}{1 - H / sqrt(2)}
 instead, which also ranges from 0 to 1 but gives different values (0.5
-where I is 0.75); those values are
-\eqn{1 - \sqrt{1 - I}}{1 - sqrt(1 - I)}.
+where I is 0.75). When \code{x} and \code{y} have missing values in the same cells,
+those values are \eqn{1 - \sqrt{1 - I}}{1 - sqrt(1 - I)}; when they do
+not, earlier versions also scaled each raster over its own cells, so their
+values cannot be converted.
 }
 \references{
 Rödder, D. & Engler, J.O. (2011) Quantitative metrics of

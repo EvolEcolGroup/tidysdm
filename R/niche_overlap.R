@@ -26,8 +26,10 @@
 #' the one used here and in ENMTools, `dismo` and `ecospat`. Versions of
 #' `tidysdm` up to 1.0.4 computed \eqn{1 - H / \sqrt{2}}{1 - H / sqrt(2)}
 #' instead, which also ranges from 0 to 1 but gives different values (0.5
-#' where I is 0.75); those values are
-#' \eqn{1 - \sqrt{1 - I}}{1 - sqrt(1 - I)}.
+#' where I is 0.75). When `x` and `y` have missing values in the same cells,
+#' those values are \eqn{1 - \sqrt{1 - I}}{1 - sqrt(1 - I)}; when they do
+#' not, earlier versions also scaled each raster over its own cells, so their
+#' values cannot be converted.
 #'
 #' @param x a [terra::SpatRaster] with a single layer
 #' @param y a [terra::SpatRaster] with a single layer
