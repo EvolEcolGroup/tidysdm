@@ -258,3 +258,50 @@ test_that("streaming SpatRaster filter_collinear matches matrix method", {
     )
   }
 })
+
+test_that("vif_from_cor gives Inf only to exactly collinear variables", {
+  # a2 duplicates a; c correlates with both (r = 0.5); d is independent
+  vars <- c("a", "a2", "c", "d")
+  r_mat <- diag(4)
+  dimnames(r_mat) <- list(vars, vars)
+  r_mat["a", "a2"] <- r_mat["a2", "a"] <- 1
+  r_mat[c("a", "a2"), "c"] <- r_mat["c", c("a", "a2")] <- 0.5
+  expect_error(chol(r_mat))
+  vifs <- vif_from_cor(r_mat)
+  expect_identical(unname(vifs[c("a", "a2")]), c(Inf, Inf))
+  # the others are 1 / (1 - R^2): R^2 = 0.5^2 for c, and 0 for d
+  expect_equal(unname(vifs[c("c", "d")]), c(1 / (1 - 0.25), 1))
+})
+
+test_that("filter_collinear checks rasters and methods", {
+  climate_present <- terra::readRDS(system.file(
+    "extdata/lacerta_climate_present_10m.rds",
+    package = "tidysdm"
+  ))
+  expect_error(
+    filter_collinear(climate_present[[1]]),
+    "at least 2 numeric variables are needed"
+  )
+  expect_error(
+    filter_collinear(climate_present, to_keep = "blah"),
+    "to_keep includes variables that are not present"
+  )
+  expect_error(
+    filter_collinear(climate_present, method = "blah"),
+    "the selected method is not valid"
+  )
+  climate_df <- as.data.frame(climate_present, na.rm = TRUE)
+  expect_error(
+    filter_collinear(climate_df, to_keep = "blah"),
+    "to_keep includes variables that are not present"
+  )
+  # rank correlations are computed from all the cells of the raster
+  expect_identical(
+    filter_collinear(climate_present,
+      method = "vif_cor", cor_type = "spearman", cutoff = 0.7
+    ),
+    filter_collinear(climate_df,
+      method = "vif_cor", cor_type = "spearman", cutoff = 0.7
+    )
+  )
+})
