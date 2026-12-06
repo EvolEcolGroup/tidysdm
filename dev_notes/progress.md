@@ -2,6 +2,21 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-06 (laptopX1): tests for PR #116's coverage; all review rounds on `speed`
+
+- **Done:** pushed the second round to `speed` (`cd38e163..fd594cae`), then
+  added tests for the PR's untested code, in the existing test files
+  (`niche_overlap()`, `predict_raster()`, ensemble aggregation, `boyce_cont()`,
+  `conf_matrix_df()`, `add_repeat()`, VIFs, `thin_by_cell_time()`, `pairs()`,
+  `glm_quad_fit()`, `optim_thresh()`); `make_glm_quad()` to `.covrignore`.
+- **Where:** `d3ce1b68`..`02dd63c3` (14 commits), pushed to `speed`.
+- **Result:** patch coverage 88.5% to 96.7%, project 87.3% to 93.5% (local
+  covr); 876 tests, lint, examples pass. The tests found a bug in dev too:
+  `predict_raster()` failed with several categorical layers (`5d124b30`).
+- **Decisions:** benchmark whole operations at user scale (Andrea; skills
+  updated). The earlier entry's "not pushed" for the second round is outdated.
+- **Notes changed:** `code_review_2026-12.md`, `summary.md`, `handover.md`.
+
 ## 2026-12-06 (laptopX1): review pushed to PR #116; CodeRabbit's points fixed
 
 - **Done:** fast-forwarded `speed` to `speed_review` (`0a464692..cd38e163`),

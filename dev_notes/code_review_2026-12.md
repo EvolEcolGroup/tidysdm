@@ -10,9 +10,12 @@
     report and the notes.
   - Second round, from CodeRabbit's review of `cd38e163`: 9 commits,
     `8d51b14b` to `621c459f` (7 fixes, 1 lint follow-up, 1 NEWS commit),
-    local until pushed.
-- **Findings not fixed:** 5 (2 need a decision, 1 pre-existing bug, test
-  coverage, 1 nit).
+    pushed to `speed` on 6 Dec (`fd594cae`).
+  - Third round, for test coverage: 14 commits, `d3ce1b68` to `02dd63c3`
+    (12 test commits, 1 file move, and 1 fix of a pre-existing bug found by
+    the new tests).
+- **Findings not fixed:** 5 (2 need a decision, 2 pre-existing bugs, 1
+  nit).
 - **Verdict:** the PR is sound. Outside the fixed points below, its results
   match `dev` (identical, or equal to 1e-8) in all 90 cases compared, or
   differ for documented reasons. It is much faster where it matters
@@ -22,11 +25,11 @@
 ## Verification
 
 On the tip of `speed_review` (first round `4c8fb701`; second round
-`621c459f`, where the two differ):
+`621c459f`; third round `78fd9013`, where they differ):
 
 | Check | Result |
 |---|---|
-| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 772 expectations pass (759 in the first round); no failures, warnings or skips |
+| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 876 expectations pass (772 in the second round, 759 in the first); no failures or skips; 1 warning from terra in a new test, silenced in `02dd63c3` |
 | `lintr::lint_package()` (with the tip installed, as in CI) | no lints |
 | `devtools::run_examples()` | all run |
 | Vignettes (all 4, rendered with the tip installed) | all render, no errors in the output |
@@ -48,6 +51,10 @@ Exceptions to "each test fails before its fix":
   also adds has no test, as a close pair two cells apart could not be built
   (the coordinates' own precision prevents it in practice).
 - `70d3d02c` (a test name, for lint) and `621c459f` (NEWS) have no test.
+- Third round: the 11 test commits add tests for existing code, so they
+  pass before and after; `d3ce1b68` moves code and `02dd63c3` silences a
+  warning in a test, so neither has a test of its own.
+  `5d124b30` (fix) has a test that fails before it.
 
 ## How the review was done
 
@@ -71,6 +78,11 @@ Exceptions to "each test fails before its fix":
   sampler made to match its claim (rather than qualifying the claim), and
   the handover updated. Fixes were checked against full distance matrices
   (400 random point sets) and `which.min()` (3,000 random cases).
+
+Test coverage of the PR's new lines (local `covr`, `R/` lines added or
+changed against `dev`): 88.5% (1,768 of 1,998) before the third round,
+96.7% (1,933 of 1,998) after it; project coverage 87.3% to 93.5%. Codecov's
+target is 94.2% (the coverage of `dev`).
 
 ## Changes in behaviour to check before merging
 
@@ -159,6 +171,12 @@ From the review fixes:
   identical blueprint, the same path as `predict.workflow()`, so members
   sharing any preprocessor share the work *[correctness, speed]*
 
+- [ ] `5d124b30` · `predict_raster()` — predictions with several
+  categorical layers (e.g. `type = "class"` with two `fun`, or with
+  `by_repeat = TRUE`) failed with "cannot close a file that is not open"
+  (pre-existing: `dev` failed too); categories are now set in place
+  *[correctness]*
+
 ### Sampling
 
 - [ ] `f7d28eb4` · `sample_background_time()` — the warning about too few
@@ -179,6 +197,23 @@ From the review fixes:
 - [ ] `621c459f` · NEWS — class predictions that are `NA` where the
   probability is `NA` (`dev` gave the second class) were not mentioned
   *[docs]*
+
+### Test coverage
+
+- [ ] `d3ce1b68` · `make_glm_quad()` — engine registration, run at load
+  time, counted as untested; moved to its own file and listed in
+  `.covrignore`, as `make_maxent()` *[coverage]*
+- [ ] `f3e56f44`, `6a33f1ff`, `89038ca3`, `7916aaf4`, `c28e80d1`,
+  `0216cb27`, `00fa083d`, `e5131e7e`, `d812efaa`, `8e5c2a74`, `78fd9013` ·
+  tests for the PR's untested code: `niche_overlap()`, `predict_raster()`,
+  ensemble aggregation and argument checks, `boyce_cont()`,
+  `conf_matrix_df()`, `add_repeat()` on lists, VIFs with exact collinearity,
+  `thin_by_cell_time(agg_fact)`, `pairs()` for stars, `glm_quad_fit()`,
+  `optim_thresh()`. Each compares with a reference (definitions, `predict()`
+  on a data frame, `stats` functions, `dev`'s output for a seed) where one
+  exists *[coverage]*
+- [ ] `02dd63c3` · test of `predict_raster()` on an all-NA raster — left
+  terra's sampling warning in the test output *[tests]*
 
 ## Timings
 
@@ -249,16 +284,10 @@ load 1.3, same cases, 3 runs each): `thin_by_dist()` unchanged (projected
   predict on complete rows in `maxnet_predict()` and return `NA` for the
   others. Not in the PR's diff.
 
-### Test coverage
-
-- Codecov fails on PR #116: patch coverage 85.8% (target 94.2%, the
-  coverage of `dev`), project coverage 89.0%, 5.2 points below `dev` (on
-  `cd38e163`; 84.6% and 88.3% before the review). The new code with most
-  untested lines: `R/sdm_spec_glm.R` (quadratic GLM, 40% of the patch
-  covered, 74 lines), `R/predict_raster.R` (75%, 39), `R/niche_overlap.R`
-  (42%, 21), `R/boyce_cont.R` (78%, 19), `R/filter_vif.R` (81%, 15),
-  `R/add_repeat.R` (70%, 12), `R/confusion_matrix_df.R` (67%, 11). Add tests
-  for these before merging, or accept the lower coverage.
+- `predict_raster(filename = )`: the file written has no layer names
+  (`lyr1`, ...) and no categories for class predictions; only the returned
+  object has them (`dev` and `speed` alike). Fix: set names and categories
+  before `writeStart()`, or rewrite them after `writeStop()`.
 
 ### Nit
 
