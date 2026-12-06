@@ -109,3 +109,24 @@ test_that("sdm_spec_glm(quadratic = TRUE) fits orthogonal quadratic GLM", {
   expect_false("(Intercept)" %in% names(stats::coef(fit_no_int)))
   expect_equal(fit_no_int$offset, off_df$off)
 })
+
+test_that("glm_quad_fit keeps other terms, and uses weights", {
+  lacerta_df <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+    package = "tidysdm"
+  )) %>%
+    sf::st_drop_geometry() %>%
+    dplyr::select(class, bio05, bio06)
+  # an interaction is kept as it is
+  fit_int <- glm_quad_fit(class ~ bio05 + bio05:bio06, data = lacerta_df)
+  expect_true("bio05:bio06" %in% names(stats::coef(fit_int)))
+  # an intercept-only model
+  fit_null <- glm_quad_fit(class ~ 1, data = lacerta_df)
+  expect_identical(names(stats::coef(fit_null)), "(Intercept)")
+  # case weights are passed to glm()
+  w <- rep(c(1, 2), length.out = nrow(lacerta_df))
+  fit_w <- glm_quad_fit(class ~ bio05, data = lacerta_df, weights = w)
+  ref_w <- suppressWarnings(stats::glm(class ~ stats::poly(bio05, 2),
+    data = lacerta_df, weights = w, family = stats::binomial()
+  ))
+  expect_equal(stats::coef(fit_w), stats::coef(ref_w), ignore_attr = TRUE)
+})
