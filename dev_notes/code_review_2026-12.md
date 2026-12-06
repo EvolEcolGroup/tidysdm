@@ -14,14 +14,15 @@
   - Third round, for test coverage: 14 commits, `d3ce1b68` to `02dd63c3`
     (12 test commits, 1 file move, and 1 fix of a pre-existing bug found by
     the new tests).
-  - Fourth round, after Andrea's decisions (6 Dec): 2 commits, `0918e1ea`
-    (NEWS) and `937d46ed` (Warren's I in `niche_overlap()`).
+  - Fourth round, after Andrea's decisions (6 Dec): 3 commits, `0918e1ea`
+    (NEWS), `937d46ed` (Warren's I in `niche_overlap()`) and `50fa984c`
+    (`niche_overlap()` with missing values in different cells).
 - **Decisions taken** (Andrea, 6 Dec): accept the new points of
   `sample_background(method = "bias")` for a seed, with their own NEWS
   item; accept the `vif_step` choice among exactly collinear variables; fix
-  Warren's I in `niche_overlap()`.
-- **Findings not fixed:** 4 (1 needs a decision, 2 pre-existing bugs, 1
-  nit).
+  Warren's I in `niche_overlap()`, and restrict it to the cells where both
+  rasters have values, as `dismo`.
+- **Findings not fixed:** 3 (2 pre-existing bugs, 1 nit).
 - **Verdict:** the PR is sound. Outside the fixed points below, its results
   match `dev` (identical, or equal to 1e-8) in all 90 cases compared, or
   differ for documented reasons. It is much faster where it matters
@@ -31,12 +32,12 @@
 ## Verification
 
 On the tip of `speed_review` (first round `4c8fb701`; second round
-`621c459f`; third round `78fd9013`; fourth round `937d46ed`, where they
+`621c459f`; third round `78fd9013`; fourth round `50fa984c`, where they
 differ):
 
 | Check | Result |
 |---|---|
-| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 879 expectations pass on `937d46ed` (876 in the third round, 772 in the second, 759 in the first); no failures, warnings or skips (third round: 1 warning from terra in a new test, silenced in `02dd63c3`) |
+| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 881 expectations pass on `50fa984c` (876 in the third round, 772 in the second, 759 in the first); no failures, warnings or skips (third round: 1 warning from terra in a new test, silenced in `02dd63c3`) |
 | `lintr::lint_package()` (with the tip installed, as in CI) | no lints |
 | `devtools::run_examples()` | all run |
 | Vignettes (all 4, rendered with the tip installed) | all render, no errors in the output (third round; the fourth changes no code they run) |
@@ -59,8 +60,9 @@ Exceptions to "each test fails before its fix":
   also adds has no test, as a close pair two cells apart could not be built
   (the coordinates' own precision prevents it in practice).
 - `70d3d02c` (a test name, for lint) and `621c459f` (NEWS) have no test.
-- Fourth round: `937d46ed`'s tests fail before it (6 failures); `0918e1ea`
-  (NEWS) has no test.
+- Fourth round: `937d46ed`'s tests fail before it (6 failures), and
+  `50fa984c`'s (2 failures, in memory and on disk); `0918e1ea` (NEWS) has
+  no test.
 - Third round: the 11 test commits add tests for existing code, so they
   pass before and after; `d3ce1b68` moves code and `02dd63c3` silences a
   warning in a test, so neither has a test of its own.
@@ -139,6 +141,9 @@ From the review fixes:
 - `niche_overlap()` returns Warren's corrected I, `1 - H^2 / 2`, as
   ENMTools, `dismo` and `ecospat` do: larger values than before (0.5 where
   the old I was 0.29); the old value is `1 - sqrt(1 - I)`.
+- `niche_overlap()` uses only the cells where both rasters have values, as
+  `dismo::nicheOverlap()`: results change when the missing values differ
+  (lacerta present and future: I 0.96505 instead of 0.96529).
 
 ## Fixes by area
 
@@ -230,6 +235,13 @@ From the review fixes:
   wrong; now the corrected `1 - H^2 / 2` (Warren 2010), equal to
   `ecospat::ecospat.niche.overlap()` and `dismo::nicheOverlap()` to 12
   digits on random rasters. Decided by Andrea, 6 Dec *[correctness]*
+- [ ] `50fa984c` · `niche_overlap()` — with missing values in different
+  cells of `x` and `y`, each raster was scaled over its own cells and the
+  sums ran over the shared ones, so niches identical where they overlap had
+  D = 0.917; both are now restricted to the shared cells, as
+  `dismo::nicheOverlap()`: equal to it to 12 digits on the lacerta present
+  and future predictions (to 1e-9 on disk, from float32 GeoTIFFs). Decided
+  by Andrea, 6 Dec *[correctness, pre-existing]*
 
 ### Test coverage
 
@@ -304,19 +316,12 @@ load 1.3, same cases, 3 runs each): `thin_by_dist()` unchanged (projected
   order. E.g. with `combo = bio01 + 2 * bio02` among bio01 to bio06, `dev`
   keeps bio01, bio02, bio03 and `speed` bio02, bio03, bio06. Both are valid.
   **Decided (Andrea, 6 Dec):** accepted (already in NEWS).
-
-### Decision needed
-
-- `niche_overlap()` with missing values in different cells of `x` and `y`:
-  each raster is scaled to sum to 1 over its own cells, and the sums run
-  over the cells where both have values, so mass outside the shared cells
-  is dropped and D and I are not those of two distributions on the same
-  cells. `dismo::nicheOverlap()` first masks both rasters to the shared
-  cells (its default `mask = TRUE`). For the lacerta ensemble's present and
-  future predictions (missing in different cells), I is 0.96529 here and
-  0.96505 in `dismo`. The same in `dev` (pre-existing). **Decision
-  needed:** mask to the shared cells, as `dismo` (recommended: the indices
-  then compare two distributions on the same cells), or keep and document?
+- `niche_overlap()` with missing values in different cells of `x` and `y`
+  (pre-existing, as in `dev`): each raster was scaled to sum to 1 over its
+  own cells, and the sums ran over the cells where both have values.
+  `dismo::nicheOverlap()` first masks both to the shared cells (its default
+  `mask = TRUE`). **Decided (Andrea, 6 Dec):** mask to the shared cells, as
+  `dismo` (`50fa984c`).
 
 ### Pre-existing bug
 

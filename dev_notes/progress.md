@@ -2,6 +2,18 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-06 (laptopX1): `niche_overlap()` restricted to shared cells; fourth round pushed
+
+- **Decision (Andrea, 6 Dec):** `niche_overlap()` uses only the cells where
+  both rasters have values, as `dismo::nicheOverlap()` (the `[decide]` item
+  of the previous entry).
+- **Done:** `50fa984c`, with a test that fails before it (in memory and on
+  disk) and a NEWS item; lacerta present vs future now equals `dismo` to 12
+  digits (I 0.96505, was 0.96529).
+- **Result:** 881 tests, lint and examples pass on `50fa984c`; the fourth
+  round (`0918e1ea`..`50fa984c` and notes) pushed to `speed`.
+- **Notes changed:** `code_review_2026-12.md`, `summary.md`, `handover.md`.
+
 ## 2026-12-06 (laptopX1): Andrea's decisions on PR #116; Warren's I fixed
 
 - **Decisions (Andrea, 6 Dec):** accept the new points of
