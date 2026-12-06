@@ -74,6 +74,9 @@
 * fix `predict()` for ensembles with a `maxent()` member when `new_data` has
   missing values: the `maxent()` model dropped those rows, so the prediction
   failed; they are now predicted as `NA`
+* fix `predict_raster(filename = )`: the file now has the layer names,
+  categories and time of the returned raster (it had `lyr1`, `lyr2`, ...,
+  no categories for class predictions, and no time)
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
   matrices in a single O(N log N) pass (removing the 1,000-quantile
   approximation for large datasets, and the rounding of thresholds to 8

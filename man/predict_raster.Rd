@@ -51,7 +51,8 @@ possible parameters (e.g. \code{\link[=predict.simple_ensemble]{predict.simple_e
 
 \item{filename}{the name of the output file raster file; this is only needed
 to save large rasters, and can be left blank for rasters that can be kept
-in memory.}
+in memory. The file has the layer names, categories and time of the
+returned raster.}
 
 \item{n}{positive integer indicating how many copies the data may be in
 memory at any point in time (it defaults to 4). This is used to determine

@@ -186,6 +186,49 @@ test_that("predict_raster handles categorical rasters and character output", {
   expect_equal(pred_df[[3]], expected$num * 2)
 })
 
+test_that("predict_raster saves names, categories and time in filename", {
+  clim_small <- terra::crop(climate_future, terra::ext(-10, -7, 40, 43))
+  ens_cal <- calib_class_thresh(lacerta_ensemble, class_thresh = "tss_max")
+  # probabilities, and classes in two categorical layers
+  for (args in list(
+    list(),
+    list(type = "class", class_thresh = "tss_max", fun = c("mean", "median"))
+  )) {
+    pred_file <- tempfile(fileext = ".tif")
+    pred_r <- do.call(predict_raster, c(
+      list(ens_cal, clim_small, filename = pred_file),
+      args
+    ))
+    # the file reads back as the returned raster
+    pred_read <- terra::rast(pred_file)
+    expect_identical(names(pred_read), names(pred_r))
+    expect_identical(terra::is.factor(pred_read), terra::is.factor(pred_r))
+    expect_identical(
+      lapply(as.data.frame(pred_read, na.rm = TRUE), as.character),
+      lapply(as.data.frame(pred_r, na.rm = TRUE), as.character)
+    )
+    expect_identical(terra::time(pred_read), terra::time(pred_r))
+    unlink(pred_file)
+  }
+  # a class missing from the cells sampled at the start reaches the returned
+  # raster, but not the file, with a warning
+  r <- terra::rast(nrows = 6, ncols = 6, names = "num")
+  terra::values(r) <- seq_len(36)
+  registerS3method("predict", "rare_model", function(object, new_data, ...) {
+    data.frame(cls = ifelse(new_data$num == 36, "rare", "common"))
+  })
+  model <- structure(list(), class = "rare_model")
+  pred_file <- tempfile(fileext = ".tif")
+  set.seed(2)
+  expect_warning(
+    pred <- predict_raster(model, r, filename = pred_file),
+    "lack the classes"
+  )
+  expect_identical(names(pred), "binary_cls")
+  expect_identical(terra::levels(pred)[[1]]$class, c("common", "rare"))
+  unlink(pred_file)
+})
+
 test_that("predict_raster gives the same as predict() for repeats and stars", {
   # a small window, with sea (NA) cells
   clim_small <- terra::crop(climate_future, terra::ext(-10, -7, 40, 43))
