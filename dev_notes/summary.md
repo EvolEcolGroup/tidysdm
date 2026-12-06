@@ -39,5 +39,5 @@ tidyniches items below are not started.
 - [ ] **P3** [cleanup] After PR #116 is merged: move `data-raw/code_review.md` to `dev_notes/`, remove the review worktrees in `/media/andrea/annex/tmp/claude/tidysdm/`, then delete the local branch `speed_review` and the rest of that folder (laptop, about 80 MB).
 
 **Done**
-- Decisions on PR #116 (Andrea): bias sampling seeds accepted, with their own NEWS item (`0918e1ea`); `vif_step` ties accepted; Warren's I fixed to `1 - H^2 / 2` (`937d46ed`); `niche_overlap()` restricted to the cells both rasters share, as dismo (`50fa984c`), 6 Dec.
+- Decisions on PR #116 (Andrea): bias sampling seeds accepted, with their own NEWS item (`0918e1ea`); `vif_step` ties accepted; Warren's I fixed to `1 - H^2 / 2` (`937d46ed`); `niche_overlap()` restricted to the cells both rasters share, as dismo (`50fa984c`); CodeRabbit's 2 points on it (`0008da85`, `865a0afb`), 6 Dec.
 - Tests for the PR's untested code (12 test commits, `make_glm_quad()` left to `.covrignore`): `d3ce1b68`..`02dd63c3` on `speed`, 6 Dec.

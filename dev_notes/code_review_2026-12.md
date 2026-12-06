@@ -16,7 +16,9 @@
     the new tests).
   - Fourth round, after Andrea's decisions (6 Dec): 3 commits, `0918e1ea`
     (NEWS), `937d46ed` (Warren's I in `niche_overlap()`) and `50fa984c`
-    (`niche_overlap()` with missing values in different cells).
+    (`niche_overlap()` with missing values in different cells), pushed to
+    `speed` (`6f21ae36`); then 2 commits from CodeRabbit's review of it,
+    `0008da85` (docs) and `865a0afb` (a fix).
 - **Decisions taken** (Andrea, 6 Dec): accept the new points of
   `sample_background(method = "bias")` for a seed, with their own NEWS
   item; accept the `vif_step` choice among exactly collinear variables; fix
@@ -32,17 +34,18 @@
 ## Verification
 
 On the tip of `speed_review` (first round `4c8fb701`; second round
-`621c459f`; third round `78fd9013`; fourth round `50fa984c`, where they
+`621c459f`; third round `78fd9013`; fourth round `865a0afb`, where they
 differ):
 
 | Check | Result |
 |---|---|
-| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 881 expectations pass on `50fa984c` (876 in the third round, 772 in the second, 759 in the first); no failures, warnings or skips (third round: 1 warning from terra in a new test, silenced in `02dd63c3`) |
+| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 883 expectations pass on `865a0afb` (876 in the third round, 772 in the second, 759 in the first); no failures, warnings or skips (third round: 1 warning from terra in a new test, silenced in `02dd63c3`) |
 | `lintr::lint_package()` (with the tip installed, as in CI) | no lints |
 | `devtools::run_examples()` | all run |
 | Vignettes (all 4, rendered with the tip installed) | all render, no errors in the output (third round; the fourth changes no code they run) |
 | GitHub CI on `cd38e163` (first round, pushed) | R CMD check on 5 platforms, lint and test coverage pass; codecov fails (see "Test coverage") |
 | GitHub CI on `f5fa9c62` (third round, pushed) | all pass: R CMD check on 5 platforms, lint, test coverage; codecov patch 97.1%, project 95.9% |
+| GitHub CI on `6f21ae36` (fourth round, pushed) | all pass: R CMD check on 5 platforms, lint, test coverage; codecov patch 97.2%, project 95.9% |
 | `dev` vs `speed` vs tip, 90 cases (harness) | tip = `speed` except the thinning fixed to match `dev` |
 | Thresholds against brute force, 60 random cases | `speed`: 60/60 exact; `dev`: 33/60 wrong |
 | Thinning, `dev` vs tip, 15 seeds x 8 settings | same points, order and RNG stream |
@@ -60,9 +63,9 @@ Exceptions to "each test fails before its fix":
   also adds has no test, as a close pair two cells apart could not be built
   (the coordinates' own precision prevents it in practice).
 - `70d3d02c` (a test name, for lint) and `621c459f` (NEWS) have no test.
-- Fourth round: `937d46ed`'s tests fail before it (6 failures), and
-  `50fa984c`'s (2 failures, in memory and on disk); `0918e1ea` (NEWS) has
-  no test.
+- Fourth round: `937d46ed`'s tests fail before it (6 failures),
+  `50fa984c`'s (2 failures, in memory and on disk) and `865a0afb`'s (2
+  failures); `0918e1ea` (NEWS) and `0008da85` (docs) have no test.
 - Third round: the 11 test commits add tests for existing code, so they
   pass before and after; `d3ce1b68` moves code and `02dd63c3` silences a
   warning in a test, so neither has a test of its own.
@@ -98,6 +101,11 @@ Exceptions to "each test fails before its fix":
   counts such a point as empty (`st_coordinates()` gives `NA` for X and Y
   too), so it never reaches the grid; `thin_by_dist()` on POINT Z data keeps
   the same points as `dev`, with and without a missing Z.
+- Fourth round: CodeRabbit's review of `6f21ae36` made 2 comments on
+  `niche_overlap()`, both valid. A raster with no mass in the shared cells
+  gave `D = I = 1` (division by zero, then `na.rm`); it is now an error
+  (`865a0afb`). The conversion of old I values holds only when the missing
+  cells are the same; the help now says so (`0008da85`).
 
 Test coverage of the PR's new lines (local `covr`, `R/` lines added or
 changed against `dev`): 88.5% (1,768 of 1,998) before the third round,
@@ -242,6 +250,14 @@ From the review fixes:
   `dismo::nicheOverlap()`: equal to it to 12 digits on the lacerta present
   and future predictions (to 1e-9 on disk, from float32 GeoTIFFs). Decided
   by Andrea, 6 Dec *[correctness, pre-existing]*
+- [ ] `0008da85` · `niche_overlap()` docs — the conversion of old I values,
+  `1 - sqrt(1 - I)`, holds only when `x` and `y` have missing values in the
+  same cells; now said (CodeRabbit) *[docs]*
+- [ ] `865a0afb` · `niche_overlap()` — a raster summing to zero over the
+  shared cells (e.g. `x = c(1, 0)`, `y = c(NA, 1)`, or no shared cells)
+  gave `D = I = 1`; now an error, in memory and on disk (CodeRabbit). An
+  error rather than `NA`, as for the function's other invalid inputs
+  *[correctness]*
 
 ### Test coverage
 

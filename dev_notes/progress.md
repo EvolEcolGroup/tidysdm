@@ -2,6 +2,17 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-06 (laptopX1): CodeRabbit on the fourth round
+
+- **CI on `6f21ae36`:** all pass (codecov patch 97.2%, project 95.9%).
+- **CodeRabbit:** 2 valid points on `niche_overlap()`. A raster with no
+  mass in the shared cells gave `D = I = 1`; now an error (`865a0afb`).
+  The conversion of old I values holds only for the same missing cells;
+  the help says so (`0008da85`).
+- **Result:** 883 tests, lint and examples pass on `865a0afb`; pushed to
+  `speed` (Andrea's go-ahead).
+- **Notes changed:** `code_review_2026-12.md`, `summary.md`, `handover.md`.
+
 ## 2026-12-06 (laptopX1): `niche_overlap()` restricted to shared cells; fourth round pushed
 
 - **Decision (Andrea, 6 Dec):** `niche_overlap()` uses only the cells where

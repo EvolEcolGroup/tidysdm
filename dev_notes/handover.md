@@ -15,7 +15,7 @@ documents listed in `README.md`.
 (worktree `/media/andrea/annex/tmp/claude/tidysdm/review`). Each round was
 fast-forwarded into `speed`: fixes (`6a5a84f7`..`cd38e163`), CodeRabbit's
 points (`8d51b14b`..`621c459f`), tests for coverage (`d3ce1b68`..
-`02dd63c3`), and Andrea's decisions (`0918e1ea`..`50fa984c`), each
+`02dd63c3`), and Andrea's decisions (`0918e1ea`..`865a0afb`), each
 followed by a notes commit. `speed_review` holds nothing
 that `speed` lacks.
 
@@ -30,7 +30,8 @@ that `speed` lacks.
   then merges PR #116 into `dev` (the version is already bumped to
   1.0.4.9009). The decisions on bias sampling and `vif_step` are taken
   (accepted, 6 Dec), and `niche_overlap()` is fixed (Warren's I,
-  `937d46ed`; cells shared by both rasters, `50fa984c`).
+  `937d46ed`; cells shared by both rasters, `50fa984c`; CodeRabbit's
+  points on it, `0008da85` and `865a0afb`).
 - **Check:** `NOT_CRAN=true Rscript -e 'devtools::test()'` (about 2 min);
   `lintr::lint_package()` with the branch installed (as CI does).
 - **Done when:** PR #116 is merged.
