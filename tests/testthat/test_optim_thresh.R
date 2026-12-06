@@ -135,3 +135,28 @@ test_that("conf_matrix_df counts each threshold, ignoring missing values", {
   expect_identical(nrow(empty), 0L)
   expect_identical(names(empty), c("thresh", "tp", "fp", "fn", "tn"))
 })
+
+test_that("optim_thresh handles the second level and missing values", {
+  # the second level as event is the first level of the reversed factor
+  rev_truth <- factor(two_class_example$truth,
+    levels = rev(levels(two_class_example$truth))
+  )
+  for (this_metric in list("tss_max", "kap_max", c("sens", 0.8))) {
+    expect_identical(
+      optim_thresh(two_class_example$truth, two_class_example$Class2,
+        metric = this_metric, event_level = "second"
+      ),
+      optim_thresh(rev_truth, two_class_example$Class2, metric = this_metric)
+    )
+  }
+  # missing estimates are ignored
+  presences <- c(0.9, 0.8, NA, 0.3)
+  absences <- c(0.1, NA, 0.95)
+  expect_identical(
+    optim_thresh_sens(presences, absences, 0.5),
+    optim_thresh_sens(c(0.9, 0.8, 0.3), c(0.1, 0.95), 0.5)
+  )
+  expect_identical(optim_thresh_sens(presences, absences, 0), 0.95)
+  # no presences give no threshold
+  expect_identical(optim_thresh_sens(numeric(0), absences, 0.5), NA_real_)
+})
