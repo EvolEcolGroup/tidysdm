@@ -216,7 +216,7 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.01618118 , mean =  0.25 , max =  0.7445644  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.7445644 , mean =  -9.574022e-12 , max =  0.9314151  
+#>   -> residuals         :  numerical, min =  -0.7445644 , mean =  -9.574016e-12 , max =  0.9314151  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_rf 

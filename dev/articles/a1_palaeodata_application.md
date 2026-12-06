@@ -340,24 +340,23 @@ horses_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (459ms)
+#> ✔ 1 of 4 resampling: default_glm (357ms)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 2 of 4 resampling: default_gam
-#> ✔ 2 of 4 resampling: default_gam (657ms)
+#> ✔ 2 of 4 resampling: default_gam (564ms)
 #> i 3 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 3 of 4 tuning:     default_rf (2.7s)
+#> ✔ 3 of 4 tuning:     default_rf (2.2s)
 #> i 4 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
 #> There were issues with some computations   A: x1
 #> There were issues with some computations   A: x2
-#> There were issues with some computations   A: x3
 #> → B | warning: boyce_cont: only 2 distinct window(s) with presences left, fewer than `min_windows` (3); returning NA. The predictions take too few distinct values for the Boyce index to be informative.
-#> There were issues with some computations   A: x3There were issues with some computations   A: x5   B: x1
+#> There were issues with some computations   A: x2There were issues with some computations   A: x5   B: x1
 #> There were issues with some computations   A: x6   B: x1
 #> 
-#> ✔ 4 of 4 tuning:     default_gbm (11.8s)
+#> ✔ 4 of 4 tuning:     default_gbm (7.9s)
 ```
 
 Note that `workflow_set` correctly detects that we have no tuning
