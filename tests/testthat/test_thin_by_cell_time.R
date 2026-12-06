@@ -209,3 +209,25 @@ test_that("time_cell_key gives distinct keys for distinct cells", {
   expect_type(keys, "character")
   expect_false(anyDuplicated(keys) > 0)
 })
+
+test_that("thin_by_cell_time with agg_fact gives the same points for a seed", {
+  pastclim::time_bp(grid_raster) <- c(0, -10)
+  # time 0: four points in the bottom-left aggregated (2 x 2) cell, and two in
+  # the top-right one; time -10: three points in the bottom-left one
+  locations_agg <- data.frame(
+    lon = c(-1.5, -0.5, -1.5, -0.5, 0.5, 1.5, -1.5, -0.5, -0.6),
+    lat = c(-1.5, -1.5, -0.5, -0.5, 1.5, 0.5, -1.5, -0.5, -0.6),
+    time_bp = c(0, 0, 0, 0, 0, 0, -10, -10, -10),
+    id = 1:9
+  )
+  set.seed(123)
+  thinned <- thin_by_cell_time(locations_agg,
+    raster = grid_raster,
+    time_col = "time_bp",
+    lubridate_fun = pastclim::ybp2date,
+    agg_fact = 2
+  )
+  # one point per aggregated cell and time step, the same as in earlier
+  # versions
+  expect_identical(thinned$id, c(6L, 1L, 7L))
+})
