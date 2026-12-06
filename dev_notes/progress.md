@@ -2,6 +2,20 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-06 (laptopX1): #117 merged; clean-up and wrap-up
+
+- **Merged:** PR #117 (`predict_fixes`) into `dev` by squash (`c705622e`,
+  version 1.0.4.9010), at Andrea's request; CI passed on all platforms,
+  codecov: every changed line covered (CodeRabbit had reached its free
+  review limit).
+- **Clean-up (Andrea's request):** moved `data-raw/code_review.md` to
+  `dev_notes/code_review_2026-10.md` (`d35cd72a`); deleted the remote
+  `predict_fixes`, the local `speed_review`, `predict_fixes` and
+  `predict_fixes_speed`, the worktrees and the scratch folder on the annex
+  drive. These notes go to `dev` through the notes-only branch
+  `notes_wrapup`.
+- **Left:** the `horses` source (Andrea), refitting the example ensembles.
+
 ## 2026-12-06 (laptopX1): #116 merged; `predict_fixes` replayed onto `dev`, PR opened
 
 - **Merged:** PR #116 into `dev` by Andrea, squashed (`3176bdfb`), so
