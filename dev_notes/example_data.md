@@ -31,11 +31,12 @@ by it.
 ## How to regenerate them
 
 1. On a branch from `dev`, install the branch into its own library
-   (`git archive HEAD | tar -x -C <src>`, `R CMD INSTALL --library=<lib>`),
-   with CoordinateCleaner, rgbif, readr and usethis available.
+   (`git archive HEAD | tar -x -C <src>`, then
+   `R CMD INSTALL --library=<lib> <src>`), with CoordinateCleaner, rgbif,
+   readr and usethis available.
 2. Set `create_sample_data <- TRUE` in the setup chunk (temporarily), then
    render from the repository root with the branch's library first:
-   `R_LIBS=<lib> Rscript -e "rmarkdown::render('vignettes/tidysdm.Rmd', output_dir = <out>, intermediates_dir = <out>/tmp)"`.
+   `R_LIBS=<lib> Rscript -e "rmarkdown::render('vignettes/tidysdm.Rmd', output_dir = '<out>', intermediates_dir = '<out>/tmp')"`.
    It writes into the checkout (paths are relative to `vignettes/`). It took
    81 s on laptopX1 (WorldClim already downloaded).
 3. Restore the setup chunk (`git checkout vignettes/tidysdm.Rmd`).
@@ -44,8 +45,13 @@ by it.
    members, `collect_metrics()` and `predict_raster()` for the ensembles).
    Keep the committed file when the content is the same, so that the
    history does not grow with identical binaries.
-5. Run the tests, examples and all vignettes; tests and vignettes that read
-   `lacerta_thin_all_vars.rds` depend on its exact rows.
+5. Install the working tree, with the regenerated files, into a new library
+   (copy it without `.git`, e.g. `rsync -a --exclude .git`, since
+   `git archive HEAD` would leave out the uncommitted files), and run the
+   tests, examples and all vignettes with it, in fresh R processes: the
+   vignettes read the installed files through `system.file()`, and tests
+   and vignettes that read `lacerta_thin_all_vars.rds` depend on its exact
+   rows. Compare the vignettes with renders against the old library.
 
 ## Decisions
 
