@@ -16,6 +16,10 @@ Newest entry first. Never rewrite old entries: add corrections as new ones.
   `8003dd40` (a2 stack sentence, already wrong before).
 - **Result:** presences and rasters unchanged; the background points differ
   (bias sampling since #116). Details in `example_data.md` (new).
+- **PR #118** passed CI on all platforms; CodeRabbit's three points on the
+  recipe in `example_data.md` fixed (`fbd594a0`). Merged into `dev` by
+  Andrea, squashed as `f30ddd1e` (version 1.0.4.9011); the branch and the
+  scratch folder deleted.
 
 ## 2026-12-06 (laptopX1): #117 merged; clean-up and wrap-up
 

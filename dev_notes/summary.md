@@ -10,11 +10,11 @@ paragraph, status and next steps are copied into the issue
 Fixes and speed-ups for tidysdm (EvolEcolGroup/tidysdm): the review of the
 speed PR #116, and fixes found while building tidyniches (claude_jobs#16).
 
-**Status.** PRs #116 and #117 are merged into `dev`. The example data
-are now regenerated on `refit_examples` (PR into `dev`, version
-1.0.4.9011, tests, examples and vignettes passing), waiting for review;
-only the source of the `horses` data is left besides it (Andrea is asking
-its authors). Handover: `dev_notes/handover.md` on `refit_examples`.
+**Status.** PRs #116, #117 and #118 are merged into `dev` (version
+1.0.4.9011, 6 Dec): the speed-ups, three bug fixes, and the example data
+regenerated through the overview vignette. No branch of this job is open;
+only the source of the `horses` data is left (Andrea is asking its
+authors). Handover: `dev_notes/handover.md` on `dev`.
 
 PR #116 was sound: in 90 cases its results matched dev, or differed for
 reasons now in NEWS (exact thresholds, which also fix dev's wrong
@@ -29,11 +29,10 @@ files written by `predict_raster()` that lost names, categories and time,
 and the `horses` docs.
 
 **Next steps**
-- [ ] **P2** [review] Merge the PR of `refit_examples` (example data regenerated through the overview vignette: refit ensembles whose maxent members now give `NA` classes, new background points in `lacerta_thin_all_vars.rds`, a3 seed and a2 text adjusted): the website rebuilds on the merge; then delete the branch and the scratch folder.
 - [ ] **P3** [andrea] Give the source of the `horses` data (Andrea is asking its authors; the radiocarbon database behind `data-raw/data_files/example_horses.csv`, ids such as `DB05306`), to cite in `R/datasets_docs.R`.
 
 **Done**
-- Example data regenerated on `refit_examples` (`385b16f8`, `e9cd5066`), 6 Dec; see `dev_notes/example_data.md`.
+- PR #118 (`refit_examples`, example data regenerated) merged into `dev`, squashed as `f30ddd1e` (version 1.0.4.9011), 6 Dec; see `dev_notes/example_data.md`.
 - PR #117 (`predict_fixes`) merged into `dev`, squashed as `c705622e` (version 1.0.4.9010), 6 Dec.
 - PR #116 (`speed`, with the review) merged into `dev`, squashed as `3176bdfb`, 6 Dec.
 - Clean-up: October review moved to `dev_notes/code_review_2026-10.md` (`d35cd72a`); worktrees, local branches, the remote `predict_fixes` and the scratch folder deleted, 6 Dec.
