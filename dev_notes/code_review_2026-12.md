@@ -14,25 +14,32 @@
   - Third round, for test coverage: 14 commits, `d3ce1b68` to `02dd63c3`
     (12 test commits, 1 file move, and 1 fix of a pre-existing bug found by
     the new tests).
-- **Findings not fixed:** 5 (2 need a decision, 2 pre-existing bugs, 1
+  - Fourth round, after Andrea's decisions (6 Dec): 2 commits, `0918e1ea`
+    (NEWS) and `937d46ed` (Warren's I in `niche_overlap()`).
+- **Decisions taken** (Andrea, 6 Dec): accept the new points of
+  `sample_background(method = "bias")` for a seed, with their own NEWS
+  item; accept the `vif_step` choice among exactly collinear variables; fix
+  Warren's I in `niche_overlap()`.
+- **Findings not fixed:** 4 (1 needs a decision, 2 pre-existing bugs, 1
   nit).
 - **Verdict:** the PR is sound. Outside the fixed points below, its results
   match `dev` (identical, or equal to 1e-8) in all 90 cases compared, or
   differ for documented reasons. It is much faster where it matters
-  (ensemble and raster prediction, thresholds, thinning). Two changes need
-  a decision before merging (see "Findings not fixed").
+  (ensemble and raster prediction, thresholds, thinning). Andrea accepted
+  the two changes that needed a decision.
 
 ## Verification
 
 On the tip of `speed_review` (first round `4c8fb701`; second round
-`621c459f`; third round `78fd9013`, where they differ):
+`621c459f`; third round `78fd9013`; fourth round `937d46ed`, where they
+differ):
 
 | Check | Result |
 |---|---|
-| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 876 expectations pass (772 in the second round, 759 in the first); no failures or skips; 1 warning from terra in a new test, silenced in `02dd63c3` |
+| Full test suite (`NOT_CRAN=true`, `devtools::test()`) | 879 expectations pass on `937d46ed` (876 in the third round, 772 in the second, 759 in the first); no failures, warnings or skips (third round: 1 warning from terra in a new test, silenced in `02dd63c3`) |
 | `lintr::lint_package()` (with the tip installed, as in CI) | no lints |
 | `devtools::run_examples()` | all run |
-| Vignettes (all 4, rendered with the tip installed) | all render, no errors in the output |
+| Vignettes (all 4, rendered with the tip installed) | all render, no errors in the output (third round; the fourth changes no code they run) |
 | GitHub CI on `cd38e163` (first round, pushed) | R CMD check on 5 platforms, lint and test coverage pass; codecov fails (see "Test coverage") |
 | GitHub CI on `f5fa9c62` (third round, pushed) | all pass: R CMD check on 5 platforms, lint, test coverage; codecov patch 97.1%, project 95.9% |
 | `dev` vs `speed` vs tip, 90 cases (harness) | tip = `speed` except the thinning fixed to match `dev` |
@@ -52,6 +59,8 @@ Exceptions to "each test fails before its fix":
   also adds has no test, as a close pair two cells apart could not be built
   (the coordinates' own precision prevents it in practice).
 - `70d3d02c` (a test name, for lint) and `621c459f` (NEWS) have no test.
+- Fourth round: `937d46ed`'s tests fail before it (6 failures); `0918e1ea`
+  (NEWS) has no test.
 - Third round: the 11 test commits add tests for existing code, so they
   pass before and after; `d3ce1b68` moves code and `02dd63c3` silences a
   warning in a test, so neither has a test of its own.
@@ -105,9 +114,10 @@ From the PR (all now in NEWS):
   points in the harness).
 - `sample_background(method = "bias")` and `sample_background_time()` draw
   with exponential keys: same distribution, different points for a seed
-  (decision below).
+  (accepted by Andrea, 6 Dec).
 - `filter_collinear(method = "vif_step")`: among exactly collinear
-  variables, the first in column order is removed (decision below).
+  variables, the first in column order is removed (accepted by Andrea,
+  6 Dec).
 - `thin_by_dist()` and `thin_by_dist_time()` return the rows of a
   `data.frame` as they were (`dev` moved the coordinates to the last
   columns and left `sf` attributes); the points kept are the same.
@@ -126,6 +136,9 @@ From the review fixes:
   `workflows`, `parsnip` and `recipes`).
 - `sample_background(method = "bias")` returns the sampled points in the
   order `sample(prob = )` would (by key), not shuffled.
+- `niche_overlap()` returns Warren's corrected I, `1 - H^2 / 2`, as
+  ENMTools, `dismo` and `ecospat` do: larger values than before (0.5 where
+  the old I was 0.29); the old value is `1 - sqrt(1 - I)`.
 
 ## Fixes by area
 
@@ -206,6 +219,17 @@ From the review fixes:
 - [ ] `621c459f` · NEWS — class predictions that are `NA` where the
   probability is `NA` (`dev` gave the second class) were not mentioned
   *[docs]*
+- [ ] `0918e1ea` · NEWS — the new points of `sample_background(method =
+  "bias")` for a seed were mentioned only at the end of a speed-up item;
+  now an item of their own, as Andrea asked *[docs]*
+
+### Niche overlap
+
+- [ ] `937d46ed` · `niche_overlap()` — Warren's I was `1 - H / sqrt(2)`, a
+  rescaling of the formula printed in Warren et al. (2008), which was
+  wrong; now the corrected `1 - H^2 / 2` (Warren 2010), equal to
+  `ecospat::ecospat.niche.overlap()` and `dismo::nicheOverlap()` to 12
+  digits on random rasters. Decided by Andrea, 6 Dec *[correctness]*
 
 ### Test coverage
 
@@ -265,22 +289,34 @@ load 1.3, same cases, 3 runs each): `thin_by_dist()` unchanged (projected
 
 ## Findings not fixed
 
-### Decision needed
+### Decisions taken
 
 - `sample_background(method = "bias")` (and `sample_background_time()`):
   the exponential-key sampler gives the same distribution as
   `sample(prob = )`, for the set of points and their order (since
   `3f59753c`), but different points for a seed. It is much faster:
   10,000 points from 10^6 cells take 0.08 s instead of 13.7 s (10^5 cells,
-  1,000 points: 0.01 s instead of 0.12 s). **Decision needed:** accept the
-  change of points for a given seed (recommended; now in NEWS), or keep
-  `sample()` for parity?
+  1,000 points: 0.01 s instead of 0.12 s). **Decided (Andrea, 6 Dec):**
+  accepted, with an item of its own in NEWS (`0918e1ea`).
 - `filter_collinear(method = "vif_step")` with exactly collinear variables:
   their VIFs are all infinite; `dev` removed the one whose regression
   rounding gave the largest value, `speed` removes the first in column
   order. E.g. with `combo = bio01 + 2 * bio02` among bio01 to bio06, `dev`
   keeps bio01, bio02, bio03 and `speed` bio02, bio03, bio06. Both are valid.
-  **Decision needed:** accept (recommended; now in NEWS)?
+  **Decided (Andrea, 6 Dec):** accepted (already in NEWS).
+
+### Decision needed
+
+- `niche_overlap()` with missing values in different cells of `x` and `y`:
+  each raster is scaled to sum to 1 over its own cells, and the sums run
+  over the cells where both have values, so mass outside the shared cells
+  is dropped and D and I are not those of two distributions on the same
+  cells. `dismo::nicheOverlap()` first masks both rasters to the shared
+  cells (its default `mask = TRUE`). For the lacerta ensemble's present and
+  future predictions (missing in different cells), I is 0.96529 here and
+  0.96505 in `dismo`. The same in `dev` (pre-existing). **Decision
+  needed:** mask to the shared cells, as `dismo` (recommended: the indices
+  then compare two distributions on the same cells), or keep and document?
 
 ### Pre-existing bug
 

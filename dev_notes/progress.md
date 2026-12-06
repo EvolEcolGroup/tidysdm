@@ -2,6 +2,20 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-06 (laptopX1): Andrea's decisions on PR #116; Warren's I fixed
+
+- **Decisions (Andrea, 6 Dec):** accept the new points of
+  `sample_background(method = "bias")` for a seed, with their own NEWS item;
+  accept `vif_step`'s choice among exactly collinear variables; fix Warren's
+  I in `niche_overlap()`.
+- **Done:** NEWS item (`0918e1ea`); `niche_overlap()` now gives the
+  corrected I = 1 - H^2 / 2 (`937d46ed`), equal to `ecospat` and `dismo` to
+  12 digits; docs give the history and the conversion of old values.
+- **Result:** 879 tests, lint and examples pass (with the updated terra 1.9-60 and sf 1.1-4).
+- **New finding:** `niche_overlap()` with missing values in different cells
+  differs from `dismo` (I 0.96529 vs 0.96505 for lacerta); a `[decide]` item.
+- **Notes changed:** `code_review_2026-12.md`, `summary.md`, `handover.md`.
+
 ## 2026-12-06 (laptopX1): tests for PR #116's coverage; all review rounds on `speed`
 
 - **Done:** pushed the second round to `speed` (`cd38e163..fd594cae`), then

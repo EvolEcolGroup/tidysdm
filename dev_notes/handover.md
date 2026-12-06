@@ -25,32 +25,26 @@ that `speed` lacks.
 - **Branch:** `speed` (PR #116) holds all review commits and the notes.
 - **Read first:** `dev_notes/code_review_2026-12.md`.
 - **Do:** Andrea ticks or reverts each commit (`git revert <hash>`, never a
-  rewrite), takes the two decisions below, checks CI and codecov on the PR
-  (CodeRabbit reviews each push), then merges PR #116 into `dev` (the
-  version is already bumped to 1.0.4.9009).
+  rewrite), checks CI and codecov on the PR (CodeRabbit reviews each push),
+  then merges PR #116 into `dev` (the version is already bumped to
+  1.0.4.9009). The decisions on bias sampling and `vif_step` are taken
+  (accepted, 6 Dec), and Warren's I is fixed (`937d46ed`).
 - **Check:** `NOT_CRAN=true Rscript -e 'devtools::test()'` (about 2 min);
   `lintr::lint_package()` with the branch installed (as CI does).
 - **Done when:** PR #116 is merged.
 
-### 2. **P1** [decide] Seeds of `sample_background(method = "bias")`
+### 2. **P2** [decide] `niche_overlap()` with missing values in different cells
 
-- **Read first:** "Findings not fixed" in `dev_notes/code_review_2026-12.md`.
-- **Do:** if Andrea wants parity, replace the exponential-key sampler in
-  `sample_background_xy()` (`R/sample_background.R`) by
-  `sample(cell_id, n, prob = bias)` and drop the NEWS sentence.
-- **Done when:** decided, and the NEWS item matches.
+- **Read first:** "Decision needed" in `dev_notes/code_review_2026-12.md`;
+  `R/niche_overlap.R`; `dismo::nicheOverlap()` (its `mask = TRUE`).
+- **Do:** if Andrea agrees, mask both rasters to the cells where both have
+  values before scaling (in the in-memory and the block-wise paths), with a
+  test comparing with `dismo::nicheOverlap()` values computed by hand
+  (dismo is not a dependency), and a NEWS item; on `speed` before the merge,
+  or on a branch from `dev` after it.
+- **Done when:** decided, and done or documented.
 
-### 3. **P2** [decide] `vif_step` with exactly collinear variables
-
-- **Read first:** the report, as above; `vif_from_cor()` in `R/filter_vif.R`.
-- **Done when:** decided; nothing to do if accepted.
-
-### 4. **P2** [decide] Warren's I in `niche_overlap()`
-
-- See the item in `summary.md`; `R/niche_overlap.R` (rewritten in PR #116,
-  same formula).
-
-### 5. **P2** [claude] `maxnet_predict()` and rows with `NA`
+### 3. **P2** [claude] `maxnet_predict()` and rows with `NA`
 
 - **Branch:** new, from `dev` after PR #116 is merged.
 - **Read first:** `maxnet_predict()` in `R/maxnet_fit.R`.
@@ -60,7 +54,7 @@ that `speed` lacks.
 - **Done when:** `predict(lacerta_ensemble, new_data)` returns one row per
   row of `new_data`, with `NA` where predictors are missing.
 
-### 6. **P3** [claude] `predict_raster(filename = )` loses names and categories
+### 4. **P3** [claude] `predict_raster(filename = )` loses names and categories
 
 - **Branch:** new, from `dev` after PR #116 is merged.
 - **Read first:** `pred_raster_core()` in `R/predict_raster.R`: names and
@@ -73,11 +67,11 @@ that `speed` lacks.
   has the names and levels of the returned raster.
 - **Done when:** the file reads back as the returned raster.
 
-### 7. **P3** [claude] `horses` documentation
+### 5. **P3** [claude] `horses` documentation
 
 - See `summary.md`; `R/datasets_docs.R`, then `devtools::document()`.
 
-### 8. **P3** [cleanup] After PR #116 is merged
+### 6. **P3** [cleanup] After PR #116 is merged
 
 - Move `data-raw/code_review.md` to `dev_notes/` with `git mv`, and add it
   to `README.md`.
