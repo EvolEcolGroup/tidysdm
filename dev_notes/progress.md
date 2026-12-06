@@ -2,6 +2,21 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-06 (laptopX1): example data regenerated (`refit_examples`)
+
+- **Asked by Andrea:** refit the example ensembles (their maxent members
+  labelled `NA` rows "background"), then a PR to rebuild the website,
+  checking the text. **Decisions (Andrea):** full regeneration through the
+  overview vignette (`create_sample_data <- TRUE`, CoordinateCleaner
+  installed); remove the unused `inst/extdata/lacerta_rep_ens.rds`; ship
+  the new `lacerta_thin_all_vars.rds`; generic wording for the a2 stack.
+- **Done** on `refit_examples`: `153ebc49` (rds removed), `3895724f`,
+  `385b16f8` (ensembles refit, with a test that fails on the old object),
+  `e9cd5066` (thin data; filter_collinear test; a3 seed 123 to 8),
+  `8003dd40` (a2 stack sentence, already wrong before).
+- **Result:** presences and rasters unchanged; the background points differ
+  (bias sampling since #116). Details in `example_data.md` (new).
+
 ## 2026-12-06 (laptopX1): #117 merged; clean-up and wrap-up
 
 - **Merged:** PR #117 (`predict_fixes`) into `dev` by squash (`c705622e`,
