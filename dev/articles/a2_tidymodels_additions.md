@@ -56,7 +56,7 @@ lacerta_thin$topography <- cut(lacerta_thin$altitude,
 table(lacerta_thin$topography)
 #> 
 #>    plains     hills mountains 
-#>       135       231        82
+#>       134       225        89
 ```
 
 We then create the recipe by adding a step to create dummy variables for
@@ -161,7 +161,7 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (648ms)
+#> ✔ 1 of 2 resampling: default_glm (625ms)
 #> i 2 of 2 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> ✔ 2 of 2 tuning:     default_rf (1.4s)
@@ -183,15 +183,15 @@ lacerta_ensemble$workflow[[1]] %>% extract_fit_parsnip()
 #> 
 #> Coefficients:
 #>          (Intercept)                 bio05                 bio06  
-#>            -2.244761              0.284021             -0.084121  
+#>            -0.808540              0.230970             -0.057780  
 #>                bio12                 bio15      topography_hills  
-#>            -0.001189             -0.049376             -0.668832  
+#>            -0.001385             -0.048604             -0.551327  
 #> topography_mountains  
-#>            -1.181825  
+#>            -0.957958  
 #> 
 #> Degrees of Freedom: 447 Total (i.e. Null);  441 Residual
 #> Null Deviance:       503.9 
-#> Residual Deviance: 401.1     AIC: 415.1
+#> Residual Deviance: 415.4     AIC: 429.4
 ```
 
 We can see that we have coefficients for *topography_hills* and
@@ -307,11 +307,11 @@ explainer_lacerta_ens <- explain_tidysdm(lacerta_ensemble)
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  predict_function 
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
-#>   -> model_info        :  package tidysdm , ver. 1.0.4.9010 , task classification (  default  ) 
+#>   -> model_info        :  package tidysdm , ver. 1.0.4.9011 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.02117606 , mean =  0.2977721 , max =  0.8709933  
+#>   -> predicted values  :  numerical, min =  0.07564076 , mean =  0.3041935 , max =  0.6530666  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.6238706 , mean =  -0.04777213 , max =  0.6884733  
+#>   -> residuals         :  numerical, min =  -0.6215659 , mean =  -0.0541935 , max =  0.7636542  
 #>   A new explainer has been created!
 ```
 
@@ -373,9 +373,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.01618118 , mean =  0.25 , max =  0.7445644  
+#>   -> predicted values  :  numerical, min =  0.02270917 , mean =  0.25 , max =  0.7256425  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.7445644 , mean =  -9.574016e-12 , max =  0.9314151  
+#>   -> residuals         :  numerical, min =  -0.7256425 , mean =  -5.338275e-13 , max =  0.9248603  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_rf 
@@ -386,9 +386,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0 , mean =  0.2506163 , max =  0.9258611  
+#>   -> predicted values  :  numerical, min =  0 , mean =  0.2532755 , max =  0.8715706  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.6328802 , mean =  -0.000616261 , max =  0.6161325  
+#>   -> residuals         :  numerical, min =  -0.5739373 , mean =  -0.003275539 , max =  0.6111786  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_gbm 
@@ -399,9 +399,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.0002722652 , mean =  0.2500301 , max =  0.9969552  
+#>   -> predicted values  :  numerical, min =  0.182971 , mean =  0.2500851 , max =  0.3250544  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.5118964 , mean =  -3.00916e-05 , max =  0.5362888  
+#>   -> residuals         :  numerical, min =  -0.3250544 , mean =  -8.50523e-05 , max =  0.817029  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_maxent 
@@ -412,9 +412,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.06587215 , mean =  0.4404422 , max =  0.9522016  
+#>   -> predicted values  :  numerical, min =  0.09688283 , mean =  0.4634134 , max =  0.9488825  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.9522016 , mean =  -0.1904422 , max =  0.8095384  
+#>   -> residuals         :  numerical, min =  -0.9488825 , mean =  -0.2134134 , max =  0.7828807  
 #>   A new explainer has been created!
 ```
 
@@ -583,12 +583,13 @@ lacerta_models <-
 #> generated.
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 3 resampling: uncor_glm
-#> ✔ 1 of 3 resampling: uncor_glm (250ms)
+#> ✔ 1 of 3 resampling: uncor_glm (244ms)
 #> i 2 of 3 tuning:     all_rf
 #> ! No improvement for 10 iterations; returning current results.
-#> ✔ 2 of 3 tuning:     all_rf (11.3s)
+#> ✔ 2 of 3 tuning:     all_rf (11.4s)
 #> i 3 of 3 tuning:     uncor_svm
-#> ✔ 3 of 3 tuning:     uncor_svm (13.7s)
+#> maximum number of iterations reached 0.00234616 -0.002340681maximum number of iterations reached 0.0005605828 -0.000556889maximum number of iterations reached 0.002508726 -0.002463274maximum number of iterations reached 0.003325106 -0.00326942maximum number of iterations reached 0.004809366 -0.00474722maximum number of iterations reached 0.0001491813 -0.0001491525
+#> ✔ 3 of 3 tuning:     uncor_svm (16.3s)
 ```
 
 We can have a look at the performance of our models with:
@@ -657,7 +658,7 @@ check_splits_balance(lacerta_initial, class)
 #> # A tibble: 1 × 4
 #>   presence_test background_test presence_train background_train
 #>           <int>           <int>          <int>            <int>
-#> 1            26              73             86              263
+#> 1            28              71             84              265
 ```
 
 And confirm that we have the data correctly formatted with:
@@ -699,11 +700,11 @@ check_splits_balance(lacerta_cv, class)
 #> # A tibble: 5 × 4
 #>   presence_assessment background_assessment presence_analysis
 #>                 <int>                 <int>             <int>
-#> 1                  17                    35                69
-#> 2                  19                    41                67
-#> 3                  24                    72                62
-#> 4                  15                    47                71
-#> 5                  11                    66                75
+#> 1                  17                    50                67
+#> 2                  27                    52                57
+#> 3                   9                    65                75
+#> 4                   4                    34                80
+#> 5                  27                    62                57
 #> # ℹ 1 more variable: background_analysis <int>
 ```
 
@@ -763,11 +764,7 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> → A | warning: glm.fit: fitted probabilities numerically 0 or 1 occurred
-#> There were issues with some computations   A: x1
-#> There were issues with some computations   A: x2
-#> 
-#> ✔ 1 of 4 resampling: default_glm (409ms)
+#> ✔ 1 of 4 resampling: default_glm (339ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> ✔ 2 of 4 tuning:     default_rf (2.6s)
@@ -777,12 +774,11 @@ lacerta_models <-
 #> There were issues with some computations   A: x1
 #> There were issues with some computations   A: x3
 #> There were issues with some computations   A: x5
-#> → B | warning: boyce_cont: only 2 distinct window(s) with presences left, fewer than `min_windows` (3); returning NA. The predictions take too few distinct values for the Boyce index to be informative.
-#> There were issues with some computations   A: x5There were issues with some computations   A: x6   B: x1
+#> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (7.7s)
+#> ✔ 3 of 4 tuning:     default_gbm (8s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (1.2s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.1s)
 
 autoplot(lacerta_models)
 ```
@@ -796,6 +792,7 @@ model using Boyce continuous index as our metric:
 
 lacerta_ensemble <- simple_ensemble() %>%
   add_member(lacerta_models, metric = "boyce_cont")
+#> Warning: `early_stop` was reduced to 0.
 
 autoplot(lacerta_ensemble)
 ```
@@ -821,9 +818,9 @@ sdm_metric_set()(data = lacerta_test_pred, truth = class, mean)
 #> # A tibble: 3 × 3
 #>   .metric    .estimator .estimate
 #>   <chr>      <chr>          <dbl>
-#> 1 boyce_cont binary         0.718
-#> 2 roc_auc    binary         0.784
-#> 3 tss_max    binary         0.485
+#> 1 boyce_cont binary         0.218
+#> 2 roc_auc    binary         0.759
+#> 3 tss_max    binary         0.484
 ```
 
 We can now make predictions with this ensemble using the best models.
@@ -893,9 +890,6 @@ lacerta_stack <-
   ) %>%
   # fit candidates with non-zero weights (i.e. non-zero stacking coefficients)
   fit_members()
-#> Warning: The inputted `candidates` argument `default_glm` generated notes during
-#> tuning/resampling. Model stacking may fail due to these issues; see
-#> `collect_notes()` (`?tune::collect_notes()`) if so.
 #> Warning: The inputted `candidates` argument `default_gbm` generated notes during
 #> tuning/resampling. Model stacking may fail due to these issues; see
 #> `collect_notes()` (`?tune::collect_notes()`) if so.
@@ -905,11 +899,11 @@ autoplot(lacerta_stack, type = "weights")
 
 ![](a2_tidymodels_additions_files/figure-html/build_stack-1.png)
 
-In this example, one random forest variant and one SVM variant were
-selected (though more can be, depending on tuning and the data). The
-stacking coefficients indicate how much weight each selected model
-contributes to the final ensemble prediction. We can now use the
-ensemble to make predictions about the testing data:
+In this example, only a few of the candidate models were selected (which
+ones, and how many, depends on tuning and the data). The stacking
+coefficients indicate how much weight each selected model contributes to
+the final ensemble prediction. We can now use the ensemble to make
+predictions about the testing data:
 
 ``` r
 
@@ -930,9 +924,9 @@ sdm_metric_set()(data = lacerta_test_pred, truth = class, .pred_presence)
 #> # A tibble: 3 × 3
 #>   .metric    .estimator .estimate
 #>   <chr>      <chr>          <dbl>
-#> 1 boyce_cont binary         0.464
-#> 2 roc_auc    binary         0.823
-#> 3 tss_max    binary         0.600
+#> 1 boyce_cont binary         0.837
+#> 2 roc_auc    binary         0.774
+#> 3 tss_max    binary         0.449
 ```
 
 We can now make predictions with this stacked ensemble. We start by

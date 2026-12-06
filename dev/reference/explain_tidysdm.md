@@ -195,11 +195,11 @@ lacerta_explainer <- explain_tidysdm(tidysdm::lacerta_ensemble)
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  predict_function 
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
-#>   -> model_info        :  package tidysdm , ver. 1.0.4.9010 , task classification (  default  ) 
+#>   -> model_info        :  package tidysdm , ver. 1.0.4.9011 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.02117606 , mean =  0.2977721 , max =  0.8709933  
+#>   -> predicted values  :  numerical, min =  0.07564076 , mean =  0.3041935 , max =  0.6530666  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.6238706 , mean =  -0.04777213 , max =  0.6884733  
+#>   -> residuals         :  numerical, min =  -0.6215659 , mean =  -0.0541935 , max =  0.7636542  
 #>   A new explainer has been created!  
 # by workflow
 explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
@@ -214,9 +214,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.01618118 , mean =  0.25 , max =  0.7445644  
+#>   -> predicted values  :  numerical, min =  0.02270917 , mean =  0.25 , max =  0.7256425  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.7445644 , mean =  -9.574016e-12 , max =  0.9314151  
+#>   -> residuals         :  numerical, min =  -0.7256425 , mean =  -5.338275e-13 , max =  0.9248603  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_rf 
@@ -227,9 +227,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0 , mean =  0.2506163 , max =  0.9258611  
+#>   -> predicted values  :  numerical, min =  0 , mean =  0.2532755 , max =  0.8715706  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.6328802 , mean =  -0.000616261 , max =  0.6161325  
+#>   -> residuals         :  numerical, min =  -0.5739373 , mean =  -0.003275539 , max =  0.6111786  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_gbm 
@@ -240,9 +240,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.0002722652 , mean =  0.2500301 , max =  0.9969552  
+#>   -> predicted values  :  numerical, min =  0.182971 , mean =  0.2500851 , max =  0.3250544  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.5118964 , mean =  -3.00916e-05 , max =  0.5362888  
+#>   -> residuals         :  numerical, min =  -0.3250544 , mean =  -8.50523e-05 , max =  0.817029  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_maxent 
@@ -253,9 +253,9 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
 #>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.06587215 , mean =  0.4404422 , max =  0.9522016  
+#>   -> predicted values  :  numerical, min =  0.09688283 , mean =  0.4634134 , max =  0.9488825  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.9522016 , mean =  -0.1904422 , max =  0.8095384  
+#>   -> residuals         :  numerical, min =  -0.9488825 , mean =  -0.2134134 , max =  0.7828807  
 #>   A new explainer has been created!  
 # }
 ```

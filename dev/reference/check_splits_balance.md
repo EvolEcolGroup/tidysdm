@@ -37,10 +37,10 @@ check_splits_balance(lacerta_cv, class)
 #> # A tibble: 5 × 4
 #>   presence_assessment background_assessment presence_analysis
 #>                 <int>                 <int>             <int>
-#> 1                  32                    74                80
-#> 2                  10                    73               102
-#> 3                  30                    59                82
-#> 4                  14                    70                98
-#> 5                  26                    60                86
+#> 1                  26                    86                86
+#> 2                  40                    67                72
+#> 3                  19                    54                93
+#> 4                  17                    81                95
+#> 5                  10                    48               102
 #> # ℹ 1 more variable: background_analysis <int>
 ```
