@@ -356,3 +356,17 @@ test_that("ensemble members predict as predict.workflow() does", {
   })
   expect_identical(pred, pred_wf)
 })
+
+test_that("ensembles with a maxent member predict NA for incomplete rows", {
+  skip_if_not_installed("ranger")
+  skip_if_not_installed("xgboost")
+  # lacerta_ensemble has a glm, a random forest, a boosted tree and a maxent
+  new_data <- as.data.frame(
+    workflows::extract_mold(lacerta_ensemble$workflow[[1]])$predictors
+  )[1:20, ]
+  new_data$bio05[c(3, 7)] <- NA
+  pred <- predict(lacerta_ensemble, new_data = new_data)
+  # one prediction per row, NA where a predictor is missing
+  expect_identical(nrow(pred), 20L)
+  expect_identical(which(is.na(pred$mean)), c(3L, 7L))
+})

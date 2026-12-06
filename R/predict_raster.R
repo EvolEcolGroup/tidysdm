@@ -8,7 +8,8 @@
 #'   has to include levels with the same names as the variables used in `object`
 #' @param filename the name of the output file raster file; this is only needed
 #'   to save large rasters, and can be left blank for rasters that can be kept
-#'   in memory.
+#'   in memory. The file has the layer names, categories and time of the
+#'   returned raster.
 #' @param n positive integer indicating how many copies the data may be in
 #'   memory at any point in time (it defaults to 4). This is used to determine
 #'   whether rasters can be processed in one go, or in chunks. If you get an out
@@ -217,6 +218,34 @@ pred_raster_core <- function(raster, is_stars, filename, n, pred_fun,
   on.exit(terra::readStop(raster), add = TRUE)
 
   pred_raster <- terra::rast(raster, nlyr = n_layers_out)
+  # set the categories of the given layers in place: `levels(pred_raster[[i]])
+  # <-` builds a new raster from the layers, which is no longer open for
+  # writing when there is more than one layer
+  set_pred_cats <- function(layers) {
+    for (i in layers) {
+      lvls <- factor_levels[[i]]
+      # no levels yet (e.g. only NA in the sampled cells): terra cannot write
+      # an empty category table
+      if (length(lvls) > 0L) {
+        terra::set.cats(pred_raster,
+          layer = i,
+          value = data.frame(id = seq_along(lvls), class = lvls)
+        )
+      }
+    }
+  }
+  # the names of the output layers (`binary_` for classes)
+  out_names <- layer_names
+  if (!is.null(factor_levels[[1L]])) {
+    out_names <- paste0("binary_", out_names)
+  }
+  # set categories, names and time before writeStart(), which creates the
+  # file: set later, they reach the returned raster but not the file
+  set_pred_cats(seq_len(n_layers_out))
+  names(pred_raster) <- out_names
+  terra::time(pred_raster, tstep = terra::timeInfo(raster)$step) <-
+    rep(terra::time(raster)[1], n_layers_out)
+  factor_levels_start <- factor_levels
   pred_raster_out <- terra::writeStart(pred_raster, filename = filename, n = n)
   any_valid <- FALSE
 
@@ -290,26 +319,22 @@ pred_raster_core <- function(raster, is_stars, filename, n, pred_fun,
     stop("We could not find any non-NA value in the raster")
   }
 
-  # set the categories of each layer in place: `levels(pred_raster[[i]]) <-`
-  # builds a new raster from the layers, which is no longer open for writing
-  # when there is more than one layer
-  for (i in seq_len(n_layers_out)) {
-    lvls <- factor_levels[[i]]
-    if (!is.null(lvls)) {
-      terra::set.cats(pred_raster,
-        layer = i,
-        value = data.frame(id = seq_along(lvls), class = lvls)
+  # classes first found while predicting (possible only with the default
+  # method, for models predicting characters) reach the returned raster, but
+  # not the file, whose categories were written by writeStart()
+  grown <- which(!mapply(identical, factor_levels, factor_levels_start))
+  if (length(grown) > 0L) {
+    set_pred_cats(grown)
+    # set.cats() renames the layers it changes
+    names(pred_raster) <- out_names
+    if (nzchar(filename)) {
+      warning(
+        "the categories saved in `filename` lack the classes found after ",
+        "the first rows; save the returned raster with ",
+        "`terra::writeRaster()` to keep them"
       )
     }
   }
-
-  names(pred_raster) <- layer_names
-  if (!is.null(factor_levels[[1L]])) {
-    names(pred_raster) <- paste0("binary_", names(pred_raster))
-  }
-
-  terra::time(pred_raster, tstep = terra::timeInfo(raster)$step) <-
-    rep(terra::time(raster)[1], terra::nlyr(pred_raster))
 
   terra::writeStop(pred_raster)
 

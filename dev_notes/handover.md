@@ -8,74 +8,74 @@ documents listed in `README.md`.
 
 | branch | purpose | base | pushed | merged |
 |---|---|---|---|---|
-| `speed` | speed-ups across the package | `dev` | yes | no (PR #116) |
-| `speed_review` | review fixes, tests and report for PR #116 | `speed` at `0a464692` | yes, as `speed` (all four rounds, 6 Dec) | no |
+| `speed` | speed-ups across the package, with the review | `dev` | yes | yes: PR #116, squashed as `3176bdfb` (6 Dec) |
+| `speed_review` | review fixes, tests and report for PR #116 | `speed` at `0a464692` | yes, as `speed` | yes, with `speed` |
+| `predict_fixes` | fixes of bugs dev also had (maxnet `NA` rows, `predict_raster()` files, `horses` docs) | `dev` at `3176bdfb` | yes | no (its PR into `dev`) |
+| `predict_fixes_speed` | the first version of `predict_fixes`, on `speed` | `speed` at `9d0e0a74` | no (local) | superseded |
 
-`speed_review` lives in the laptop's clone `/media/andrea/annex/git/tidysdm`
-(worktree `/media/andrea/annex/tmp/claude/tidysdm/review`). Each round was
-fast-forwarded into `speed`: fixes (`6a5a84f7`..`cd38e163`), CodeRabbit's
-points (`8d51b14b`..`621c459f`), tests for coverage (`d3ce1b68`..
-`02dd63c3`), and Andrea's decisions (`0918e1ea`..`865a0afb`), each
-followed by a notes commit. `speed_review` holds nothing
-that `speed` lacks.
+All live in the laptop's clone `/media/andrea/annex/git/tidysdm`; the
+worktrees are in `/media/andrea/annex/tmp/claude/tidysdm/` (`review` for
+`speed_review`, `fixes` for `predict_fixes`).
+
+`predict_fixes` was first built on `speed` (now `predict_fixes_speed`).
+As #116 was squashed, its commits were replayed onto `dev` with
+`git cherry-pick` (Andrea's choice, 6 Dec), with the same code:
+`ff5306c5` (maxnet `NA` rows) and `25173d26` (its docs), `eeebdeb2`
+(`predict_raster(filename = )`), `db3be371` (no empty category table) and
+`fbbcfa67` (its test), `371d6784` (`horses` docs), then the notes and the
+version bump (1.0.4.9010). A separate agent checked the two code fixes
+(tests fail before and pass after; complete-row and in-memory outputs
+identical to before; files read back as the returned raster) and found the
+case fixed in `db3be371`.
 
 ## Next tasks
 
-### 1. **P1** [review] Review, then merge PR #116
+### 1. **P1** [review] Review, then merge the PR of `predict_fixes`
 
-- **Branch:** `speed` (PR #116) holds all review commits and the notes.
-- **Read first:** `dev_notes/code_review_2026-12.md`.
-- **Do:** Andrea ticks or reverts each commit (`git revert <hash>`, never a
-  rewrite), checks CI and codecov on the PR (CodeRabbit reviews each push),
-  then merges PR #116 into `dev` (the version is already bumped to
-  1.0.4.9009). The decisions on bias sampling and `vif_step` are taken
-  (accepted, 6 Dec), and `niche_overlap()` is fixed (Warren's I,
-  `937d46ed`; cells shared by both rasters, `50fa984c`; CodeRabbit's
-  points on it, `0008da85` and `865a0afb`).
-- **Check:** `NOT_CRAN=true Rscript -e 'devtools::test()'` (about 2 min);
-  `lintr::lint_package()` with the branch installed (as CI does).
-- **Done when:** PR #116 is merged.
+- **Branch:** `predict_fixes`, PR into `dev` (version already bumped to
+  1.0.4.9010; NEWS items under the development heading).
+- **Do:** Andrea reviews and merges; fix CI or CodeRabbit points with new
+  commits (never a rewrite).
+- **Check:** `NOT_CRAN=true Rscript -e 'devtools::test()'` (905 tests pass
+  on the same code before the replay, `73fec9ca`), lint and examples (pass
+  there too); the 4 vignettes rendered on `caa619f7` (the later commits
+  change nothing they run), 6 Dec.
+- **Done when:** the PR is merged.
 
-### 2. **P2** [claude] `maxnet_predict()` and rows with `NA`
+### 2. **P3** [andrea] Source of the `horses` data
 
-- **Branch:** new, from `dev` after PR #116 is merged.
-- **Read first:** `maxnet_predict()` in `R/maxnet_fit.R`.
-- **Do:** predict on complete rows only and return `NA` for the others (for
-  both `type = "prob"` and `"class"`); test with `lacerta_ensemble` and
-  `new_data` with `NA` in `bio05` (20 rows give 17 predictions now).
-- **Done when:** `predict(lacerta_ensemble, new_data)` returns one row per
-  row of `new_data`, with `NA` where predictors are missing.
+- Andrea is asking the authors of the data (6 Dec). `horses` comes from
+  `data-raw/data_files/example_horses.csv` (built by
+  `data-raw/make_data/create_horses.R`), whose ids (e.g. `DB05306`) point to
+  a radiocarbon database that nothing in the repository names. Once Andrea
+  gives it, add `@source` (and a reference) to `horses` in
+  `R/datasets_docs.R`, then `devtools::document()`.
 
-### 3. **P3** [claude] `predict_raster(filename = )` loses names and categories
-
-- **Branch:** new, from `dev` after PR #116 is merged.
-- **Read first:** `pred_raster_core()` in `R/predict_raster.R`: names and
-  categories are set on the raster object after `terra::writeStart()` has
-  created the file (and before `writeStop()`), and do not reach the file:
-  it has `lyr1`, `lyr2`, ... and no categories, for class and probability
-  predictions alike (dev and `speed`; checked 6 Dec).
-- **Do:** set names (and `set.cats()`) before `writeStart()`, or rewrite the
-  file's metadata after `writeStop()`; test that `terra::rast(filename)`
-  has the names and levels of the returned raster.
-- **Done when:** the file reads back as the returned raster.
-
-### 4. **P3** [claude] `horses` documentation
-
-- See `summary.md`; `R/datasets_docs.R`, then `devtools::document()`.
-
-### 5. **P3** [cleanup] After PR #116 is merged
+### 3. **P3** [cleanup] Worktrees, branches and scratch
 
 - Move `data-raw/code_review.md` to `dev_notes/` with `git mv`, and add it
-  to `README.md`.
+  to `README.md` (on a branch from `dev`).
 - Remove the worktrees `dev`, `speed`, `review`, `check` in
   `/media/andrea/annex/tmp/claude/tidysdm/` (`git worktree remove`, from
-  `/media/andrea/annex/git/tidysdm`); then delete the local branch
-  `speed_review` (git refuses while the `review` worktree has it checked
-  out); then delete the rest of that folder (about 80 MB): the libraries
-  `lib_*`, the sources `src_tip*/`, the outputs `cmp/`, `cov/`, `bench*/`,
-  `vign_out*/` and the logs.
+  `/media/andrea/annex/git/tidysdm`), and `fixes` once the PR of
+  `predict_fixes` is merged; then delete the local branches `speed_review`
+  and `predict_fixes_speed` (git refuses while a worktree has them checked
+  out; `git branch -D`, as their commits reached `dev` squashed or
+  replayed); then delete the rest of that folder (about 120 MB): the
+  libraries `lib_*`, the sources `src_*/`, the outputs `cmp/`, `cov/`,
+  `bench*/`, `vign_out*/` and the logs.
 
 ## Backlog
+
+- `predict_raster(stars, filename = )`: the stars attribute is named after
+  the file (e.g. `file3097b9f3d0b33.tif`) instead of `mean` or
+  `binary_mean` (as before `predict_fixes`; found by the verifying agent).
+
+- The example objects `lacerta_ensemble` and `lacerta_rep_ens` were fitted
+  with an older tidysdm: parsnip keeps the class post-processing in each
+  fitted model, and their maxent members' old one labels `NA` rows
+  "background" (ensemble predictions are not affected; models fitted now
+  keep `NA`). Refitting them (`data-raw/make_data/`) would update it.
 
 - `extrapol_mess()`: block sizes assume 4 copies of the output; pass a
   larger `n` to `terra::writeStart()` if very large rasters run out of memory

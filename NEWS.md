@@ -71,6 +71,12 @@
 * fix `predict_raster()` with several categorical layers (e.g.
   `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
   with "cannot close a file that is not open"
+* fix `predict()` for `maxent()` models when `new_data` has missing values:
+  they dropped those rows (so that ensembles with a `maxent()` member
+  failed); the rows are now predicted as `NA`
+* fix `predict_raster(filename = )`: the file now has the layer names,
+  categories and time of the returned raster (it had `lyr1`, `lyr2`, ...,
+  no categories for class predictions, and no time)
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
   matrices in a single O(N log N) pass (removing the 1,000-quantile
   approximation for large datasets, and the rounding of thresholds to 8

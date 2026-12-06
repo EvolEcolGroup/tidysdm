@@ -25,7 +25,11 @@ maxnet_predict(
 be used}
 }
 \value{
-a tibble of predictions
+one prediction per row of \code{newdata}: for \code{type = "prob"}, a
+one-column matrix of probabilities; for \code{type = "class"}, a numeric vector
+of classes (1, presence, where the probability is at least 0.5; 0
+otherwise). Rows with missing values in the variables of the model are
+predicted as \code{NA}.
 }
 \description{
 This function is a wrapper around the \code{predict} method for \link[maxnet:maxnet]{maxnet::maxnet},

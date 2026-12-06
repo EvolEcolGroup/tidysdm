@@ -125,7 +125,11 @@ maxnet_fit <- function(formula, data, regmult = 1.0, classes = "default",
 #' @param maxnet_type the transformation used for the prediction
 #' @param clamp logical, defining whether clamping to observed ranges should
 #'  be used
-#' @returns a tibble of predictions
+#' @returns one prediction per row of `newdata`: for `type = "prob"`, a
+#'   one-column matrix of probabilities; for `type = "class"`, a numeric vector
+#'   of classes (1, presence, where the probability is at least 0.5; 0
+#'   otherwise). Rows with missing values in the variables of the model are
+#'   predicted as `NA`.
 #' @export
 #' @keywords internal
 maxnet_predict <- function(object, newdata, type = c("class", "prob"),
@@ -137,13 +141,18 @@ maxnet_predict <- function(object, newdata, type = c("class", "prob"),
   type <- match.arg(type)
   maxnet_type <- match.arg(maxnet_type)
 
+  # predict.maxnet() builds its features with model.matrix(), which drops the
+  # rows with missing values under R's default na.action (na.omit); keep them,
+  # so that they are predicted as NA and the predictions line up with newdata
+  old_options <- options(na.action = "na.pass")
+  on.exit(options(old_options), add = TRUE)
   prob_vect <- stats::predict(object,
     newdata = as.data.frame(newdata),
     type = maxnet_type, clamp = clamp
   )
   if (type == "class") {
-    class_vect <- rep(0, length(prob_vect))
-    class_vect[prob_vect >= 0.5] <- 1
+    # presences (1) where the probability is at least 0.5, NA where it is NA
+    class_vect <- as.numeric(prob_vect >= 0.5)
     return(class_vect)
   } else {
     return(prob_vect)
