@@ -161,10 +161,10 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (625ms)
+#> ✔ 1 of 2 resampling: default_glm (689ms)
 #> i 2 of 2 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 2 tuning:     default_rf (1.4s)
+#> ✔ 2 of 2 tuning:     default_rf (1.5s)
 # fit the ensemble
 lacerta_ensemble <- simple_ensemble() %>%
   add_member(lacerta_models, metric = "boyce_cont")
@@ -583,13 +583,13 @@ lacerta_models <-
 #> generated.
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 3 resampling: uncor_glm
-#> ✔ 1 of 3 resampling: uncor_glm (244ms)
+#> ✔ 1 of 3 resampling: uncor_glm (243ms)
 #> i 2 of 3 tuning:     all_rf
 #> ! No improvement for 10 iterations; returning current results.
-#> ✔ 2 of 3 tuning:     all_rf (11.4s)
+#> ✔ 2 of 3 tuning:     all_rf (12s)
 #> i 3 of 3 tuning:     uncor_svm
 #> maximum number of iterations reached 0.00234616 -0.002340681maximum number of iterations reached 0.0005605828 -0.000556889maximum number of iterations reached 0.002508726 -0.002463274maximum number of iterations reached 0.003325106 -0.00326942maximum number of iterations reached 0.004809366 -0.00474722maximum number of iterations reached 0.0001491813 -0.0001491525
-#> ✔ 3 of 3 tuning:     uncor_svm (16.3s)
+#> ✔ 3 of 3 tuning:     uncor_svm (16.5s)
 ```
 
 We can have a look at the performance of our models with:
@@ -764,7 +764,7 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (339ms)
+#> ✔ 1 of 4 resampling: default_glm (345ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> ✔ 2 of 4 tuning:     default_rf (2.6s)
@@ -772,13 +772,13 @@ lacerta_models <-
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
 #> There were issues with some computations   A: x1
-#> There were issues with some computations   A: x3
-#> There were issues with some computations   A: x5
+#> There were issues with some computations   A: x2
+#> There were issues with some computations   A: x4
 #> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (8s)
+#> ✔ 3 of 4 tuning:     default_gbm (8.8s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (1.1s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.5s)
 
 autoplot(lacerta_models)
 ```
