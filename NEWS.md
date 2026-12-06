@@ -57,6 +57,8 @@
   `findInterval()` (and prefix sums for case weights)
 * fix `boyce_cont()` with case weights from `hardhat` (e.g.
   `hardhat::importance_weights()`, used when tuning with case weights)
+* fix class predictions of ensembles where the probability is `NA`: they
+  are now `NA` (they were the second class)
 * `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
   matrices in a single O(N log N) pass (removing the 1,000-quantile
   approximation for large datasets, and the rounding of thresholds to 8
