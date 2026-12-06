@@ -11,7 +11,7 @@ Model."><meta property="og:image" content="https://evolecolgroup.github.io/tidys
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@ Model.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sdm_spec_glm</span><span class="op">(</span><span class="va">...</span>, tune <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sdm_spec_glm</span><span class="op">(</span><span class="va">...</span>, quadratic <span class="op">=</span> <span class="cn">FALSE</span>, raw <span class="op">=</span> <span class="cn">FALSE</span>, tune <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -61,6 +61,18 @@ Model.</p>
 <dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>parameters to be passed to <code><a href="https://parsnip.tidymodels.org/reference/logistic_reg.html" class="external-link">parsnip::logistic_reg()</a></code> to customise
 the model. See the help of that function for details.</p></dd>
+
+
+<dt id="arg-quadratic">quadratic<a class="anchor" aria-label="anchor" href="#arg-quadratic"></a></dt>
+<dd><p>logical; if <code>TRUE</code>, fit a quadratic GLM expanding each
+continuous numeric predictor with a degree-2 polynomial. Defaults to
+<code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-raw">raw<a class="anchor" aria-label="anchor" href="#arg-raw"></a></dt>
+<dd><p>logical; only used when <code>quadratic = TRUE</code>. If <code>FALSE</code> (default),
+use orthogonal polynomials (<code>stats::poly(..., raw = FALSE)</code>); if <code>TRUE</code>,
+use raw polynomials (<code>stats::poly(..., raw = TRUE)</code>).</p></dd>
 
 
 <dt id="arg-tune">tune<a class="anchor" aria-label="anchor" href="#arg-tune"></a></dt>
@@ -75,6 +87,18 @@ it does nothing in this case.</p></dd>
     <p>a <a href="https://parsnip.tidymodels.org/reference/model_spec.html" class="external-link">parsnip::model_spec</a> of the model.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>When <code>quadratic = FALSE</code> (the default), a standard additive linear logistic
+GLM is fitted via <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>. When <code>quadratic = TRUE</code>, every numeric
+predictor with more than two unique values is expanded into a degree-2
+polynomial at fit time (leaving factors and binary indicator columns as
+linear terms), allowing unimodal niche responses while sharing a single
+recipe across models in a <code><a href="https://workflowsets.tidymodels.org/reference/workflow_set.html" class="external-link">workflowsets::workflow_set()</a></code>. Orthogonal
+polynomials (<code>stats::poly(x, degree = 2, raw = FALSE)</code>) are used by default
+for numerical stability on unscaled environmental predictors; set
+<code>raw = TRUE</code> to use raw polynomial terms.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other "sdm model specifications":
 <code><a href="sdm_spec_boost_tree.html">sdm_spec_boost_tree()</a></code>,
@@ -86,6 +110,7 @@ it does nothing in this case.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">my_spec_glm</span> <span class="op">&lt;-</span> <span class="fu">sdm_spec_glm</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">my_spec_glm_quad</span> <span class="op">&lt;-</span> <span class="fu">sdm_spec_glm</span><span class="op">(</span>quadratic <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

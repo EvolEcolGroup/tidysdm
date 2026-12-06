@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -428,47 +428,47 @@ there are no missing values in the climate that we extracted:</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rspatial.github.io/terra/reference/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">lacerta_thin</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         class              geometry       bio01            bio02       </span></span>
-<span><span class="co">#&gt;  presence  :112   POINT        :448   Min.   : 3.748   Min.   : 5.920  </span></span>
-<span><span class="co">#&gt;  background:336   epsg:NA      :  0   1st Qu.:12.334   1st Qu.: 8.955  </span></span>
-<span><span class="co">#&gt;                   +proj=aea ...:  0   Median :14.048   Median : 9.793  </span></span>
-<span><span class="co">#&gt;                                       Mean   :13.737   Mean   :10.009  </span></span>
-<span><span class="co">#&gt;                                       3rd Qu.:15.751   3rd Qu.:10.948  </span></span>
-<span><span class="co">#&gt;                                       Max.   :18.194   Max.   :13.911  </span></span>
+<span><span class="co">#&gt;  presence  :112   POINT        :448   Min.   : 2.611   Min.   : 5.670  </span></span>
+<span><span class="co">#&gt;  background:336   epsg:NA      :  0   1st Qu.:12.122   1st Qu.: 8.924  </span></span>
+<span><span class="co">#&gt;                   +proj=aea ...:  0   Median :13.666   Median : 9.620  </span></span>
+<span><span class="co">#&gt;                                       Mean   :13.511   Mean   : 9.811  </span></span>
+<span><span class="co">#&gt;                                       3rd Qu.:15.441   3rd Qu.:10.676  </span></span>
+<span><span class="co">#&gt;                                       Max.   :18.176   Max.   :13.805  </span></span>
 <span><span class="co">#&gt;      bio03           bio04           bio05           bio06       </span></span>
-<span><span class="co">#&gt;  Min.   :32.96   Min.   :320.6   Min.   :20.17   Min.   :-7.722  </span></span>
-<span><span class="co">#&gt;  1st Qu.:38.25   1st Qu.:463.2   1st Qu.:24.83   1st Qu.: 1.137  </span></span>
-<span><span class="co">#&gt;  Median :40.35   Median :547.9   Median :27.73   Median : 3.374  </span></span>
-<span><span class="co">#&gt;  Mean   :40.45   Mean   :533.8   Mean   :27.81   Mean   : 2.945  </span></span>
-<span><span class="co">#&gt;  3rd Qu.:42.46   3rd Qu.:609.0   3rd Qu.:30.90   3rd Qu.: 5.087  </span></span>
-<span><span class="co">#&gt;  Max.   :47.59   Max.   :734.9   Max.   :35.95   Max.   : 8.396  </span></span>
+<span><span class="co">#&gt;  Min.   :32.96   Min.   :301.8   Min.   :18.97   Min.   :-8.773  </span></span>
+<span><span class="co">#&gt;  1st Qu.:38.13   1st Qu.:451.5   1st Qu.:24.66   1st Qu.: 1.062  </span></span>
+<span><span class="co">#&gt;  Median :40.18   Median :541.7   Median :27.18   Median : 3.259  </span></span>
+<span><span class="co">#&gt;  Mean   :40.33   Mean   :527.0   Mean   :27.35   Mean   : 2.885  </span></span>
+<span><span class="co">#&gt;  3rd Qu.:42.46   3rd Qu.:600.0   3rd Qu.:29.85   3rd Qu.: 5.030  </span></span>
+<span><span class="co">#&gt;  Max.   :47.59   Max.   :740.3   Max.   :35.56   Max.   : 8.786  </span></span>
 <span><span class="co">#&gt;      bio07           bio08            bio09            bio10      </span></span>
-<span><span class="co">#&gt;  Min.   :14.74   Min.   :-2.000   Min.   : 2.829   Min.   :12.25  </span></span>
-<span><span class="co">#&gt;  1st Qu.:21.95   1st Qu.: 7.953   1st Qu.:17.969   1st Qu.:18.66  </span></span>
-<span><span class="co">#&gt;  Median :25.02   Median :10.048   Median :19.817   Median :20.68  </span></span>
-<span><span class="co">#&gt;  Mean   :24.86   Mean   :10.332   Mean   :19.479   Mean   :20.66  </span></span>
-<span><span class="co">#&gt;  3rd Qu.:27.75   3rd Qu.:12.424   3rd Qu.:22.681   3rd Qu.:22.96  </span></span>
-<span><span class="co">#&gt;  Max.   :33.70   Max.   :20.716   Max.   :25.852   Max.   :25.90  </span></span>
-<span><span class="co">#&gt;      bio11            bio12            bio13            bio14      </span></span>
-<span><span class="co">#&gt;  Min.   :-3.481   Min.   : 243.5   Min.   : 33.00   Min.   : 0.00  </span></span>
-<span><span class="co">#&gt;  1st Qu.: 6.233   1st Qu.: 553.9   1st Qu.: 81.83   1st Qu.: 6.00  </span></span>
-<span><span class="co">#&gt;  Median : 8.144   Median : 740.9   Median :106.29   Median :15.03  </span></span>
-<span><span class="co">#&gt;  Mean   : 7.670   Mean   : 838.0   Mean   :116.89   Mean   :19.45  </span></span>
-<span><span class="co">#&gt;  3rd Qu.: 9.820   3rd Qu.:1119.0   3rd Qu.:144.27   3rd Qu.:28.13  </span></span>
-<span><span class="co">#&gt;  Max.   :12.647   Max.   :1732.6   Max.   :249.79   Max.   :73.84  </span></span>
-<span><span class="co">#&gt;      bio15           bio16           bio17            bio18       </span></span>
-<span><span class="co">#&gt;  Min.   :15.98   Min.   : 94.8   Min.   : 14.60   Min.   : 18.61  </span></span>
-<span><span class="co">#&gt;  1st Qu.:34.43   1st Qu.:221.3   1st Qu.: 36.78   1st Qu.: 41.41  </span></span>
-<span><span class="co">#&gt;  Median :50.53   Median :296.3   Median : 75.04   Median : 80.16  </span></span>
-<span><span class="co">#&gt;  Mean   :46.89   Mean   :324.3   Mean   : 83.89   Mean   : 93.95  </span></span>
-<span><span class="co">#&gt;  3rd Qu.:57.32   3rd Qu.:404.4   3rd Qu.:123.58   3rd Qu.:142.16  </span></span>
-<span><span class="co">#&gt;  Max.   :77.95   Max.   :695.0   Max.   :260.54   Max.   :264.12  </span></span>
-<span><span class="co">#&gt;      bio19           altitude      </span></span>
-<span><span class="co">#&gt;  Min.   : 71.39   Min.   :  20.12  </span></span>
-<span><span class="co">#&gt;  1st Qu.:171.93   1st Qu.: 170.51  </span></span>
-<span><span class="co">#&gt;  Median :277.38   Median : 419.39  </span></span>
-<span><span class="co">#&gt;  Mean   :298.73   Mean   : 509.95  </span></span>
-<span><span class="co">#&gt;  3rd Qu.:383.86   3rd Qu.: 698.54  </span></span>
-<span><span class="co">#&gt;  Max.   :694.98   Max.   :2056.80</span></span></code></pre></div>
+<span><span class="co">#&gt;  Min.   :14.27   Min.   :-2.000   Min.   : 3.306   Min.   :11.24  </span></span>
+<span><span class="co">#&gt;  1st Qu.:21.69   1st Qu.: 7.670   1st Qu.:17.916   1st Qu.:18.56  </span></span>
+<span><span class="co">#&gt;  Median :24.59   Median : 9.949   Median :19.585   Median :20.05  </span></span>
+<span><span class="co">#&gt;  Mean   :24.46   Mean   :10.063   Mean   :19.200   Mean   :20.35  </span></span>
+<span><span class="co">#&gt;  3rd Qu.:27.31   3rd Qu.:12.441   3rd Qu.:22.038   3rd Qu.:22.38  </span></span>
+<span><span class="co">#&gt;  Max.   :33.93   Max.   :20.716   Max.   :25.705   Max.   :25.87  </span></span>
+<span><span class="co">#&gt;      bio11            bio12            bio13            bio14       </span></span>
+<span><span class="co">#&gt;  Min.   :-4.612   Min.   : 224.0   Min.   : 31.14   Min.   : 0.000  </span></span>
+<span><span class="co">#&gt;  1st Qu.: 5.892   1st Qu.: 564.0   1st Qu.: 82.77   1st Qu.: 7.083  </span></span>
+<span><span class="co">#&gt;  Median : 8.009   Median : 782.7   Median :108.32   Median :16.643  </span></span>
+<span><span class="co">#&gt;  Mean   : 7.525   Mean   : 858.5   Mean   :118.75   Mean   :20.716  </span></span>
+<span><span class="co">#&gt;  3rd Qu.: 9.679   3rd Qu.:1121.9   3rd Qu.:144.89   3rd Qu.:31.028  </span></span>
+<span><span class="co">#&gt;  Max.   :12.819   Max.   :1732.6   Max.   :249.79   Max.   :73.841  </span></span>
+<span><span class="co">#&gt;      bio15           bio16            bio17            bio18       </span></span>
+<span><span class="co">#&gt;  Min.   :17.19   Min.   : 89.42   Min.   : 13.07   Min.   : 16.07  </span></span>
+<span><span class="co">#&gt;  1st Qu.:32.78   1st Qu.:223.80   1st Qu.: 40.29   1st Qu.: 47.29  </span></span>
+<span><span class="co">#&gt;  Median :48.54   Median :305.89   Median : 81.91   Median : 88.96  </span></span>
+<span><span class="co">#&gt;  Mean   :45.96   Mean   :330.42   Mean   : 87.51   Mean   : 97.68  </span></span>
+<span><span class="co">#&gt;  3rd Qu.:56.95   3rd Qu.:404.75   3rd Qu.:124.84   3rd Qu.:150.08  </span></span>
+<span><span class="co">#&gt;  Max.   :77.95   Max.   :712.91   Max.   :260.54   Max.   :264.12  </span></span>
+<span><span class="co">#&gt;      bio19          altitude      </span></span>
+<span><span class="co">#&gt;  Min.   : 72.1   Min.   :  11.97  </span></span>
+<span><span class="co">#&gt;  1st Qu.:176.6   1st Qu.: 166.69  </span></span>
+<span><span class="co">#&gt;  Median :286.6   Median : 434.13  </span></span>
+<span><span class="co">#&gt;  Mean   :305.5   Mean   : 522.41  </span></span>
+<span><span class="co">#&gt;  3rd Qu.:389.0   3rd Qu.: 715.14  </span></span>
+<span><span class="co">#&gt;  Max.   :712.9   Max.   :2228.18</span></span></code></pre></div>
 <p>We can see that there are no missing values in any of the extracted
 climate variables. If that was not the case, we would have to go back to
 the climate raster and homogenise the NAs across layers
@@ -490,12 +490,12 @@ formally quantify the mismatch between the two by computing the
 overlap:</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lacerta_thin</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="../reference/dist_pres_vs_bg.html">dist_pres_vs_bg</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      bio09      bio12      bio16      bio13      bio10      bio19      bio05 </span></span>
-<span><span class="co">#&gt; 0.45046089 0.42716809 0.40839385 0.40784275 0.40752637 0.40267151 0.39335505 </span></span>
-<span><span class="co">#&gt;      bio02      bio07      bio08      bio04      bio17      bio15      bio18 </span></span>
-<span><span class="co">#&gt; 0.37600379 0.35861798 0.33268356 0.32472686 0.27106995 0.26347515 0.25802874 </span></span>
-<span><span class="co">#&gt;      bio01      bio14      bio03   altitude      bio11      bio06 </span></span>
-<span><span class="co">#&gt; 0.25403942 0.24900839 0.13560214 0.11578352 0.10760145 0.08284886</span></span></code></pre></div>
+<span><span class="co">#&gt;      bio16      bio13      bio12      bio19      bio09      bio10      bio05 </span></span>
+<span><span class="co">#&gt; 0.39824130 0.39628806 0.39358840 0.38493440 0.36339875 0.32909442 0.32352564 </span></span>
+<span><span class="co">#&gt;      bio08      bio07      bio15      bio04      bio02      bio17      bio18 </span></span>
+<span><span class="co">#&gt; 0.31952892 0.31895793 0.30802056 0.30536521 0.29980349 0.20488910 0.19306947 </span></span>
+<span><span class="co">#&gt;      bio01      bio14      bio03      bio06   altitude      bio11 </span></span>
+<span><span class="co">#&gt; 0.18676509 0.16713801 0.12882186 0.09491947 0.09184364 0.08431312</span></span></code></pre></div>
 <p>Again, we can see that the variables of interest seem good candidates
 with a clear signal. Let us then focus on those variables:</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
@@ -619,11 +619,11 @@ function <code>blockcv2rsample</code>.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 4</span></span></span>
 <span><span class="co">#&gt;   presence_assessment background_assessment presence_analysis</span></span>
 <span><span class="co">#&gt;                 <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                  21                    90                91</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                  21                    60                91</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                  39                    80                73</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                  10                    58               102</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                  21                    48                91</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>                  44                    79                68</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>                  31                    68                81</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>                  12                    71               100</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>                  11                    61               101</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>                  14                    57                98</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: background_analysis &lt;int&gt;</span></span></span></code></pre></div>
 <p>We can now use the block CV folds to tune and assess the models (to
 keep computations fast, we will only explore 3 combination of
@@ -638,10 +638,10 @@ hyperparameters per model; this is far too little in real life!):</p>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span>  <span style="color: #000000;">No tuning parameters. `fit_resamples()` will be attempted</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">1 of 4 resampling: default_glm</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">1 of 4 resampling: default_glm (353ms)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">1 of 4 resampling: default_glm (365ms)</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">2 of 4 tuning:     default_rf</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">Creating pre-processing data to finalize 1 unknown parameter: </span><span style="color: #0000BB;">"mtry"</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 4 tuning:     default_rf (1.9s)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 4 tuning:     default_rf (2s)</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">3 of 4 tuning:     default_gbm</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">Creating pre-processing data to finalize 1 unknown parameter: </span><span style="color: #0000BB;">"mtry"</span></span></span>
 <span><span class="co">#&gt; → <span style="color: #BBBB00; font-weight: bold;">A</span> | <span style="color: #BBBB00;">warning</span>: `early_stop` was reduced to 0.</span></span>
@@ -650,9 +650,9 @@ hyperparameters per model; this is far too little in real life!):</p>
 <span><span class="co">#&gt; There were issues with some computations   <span style="color: #BBBB00; font-weight: bold;">A</span>: x5</span></span>
 <span><span class="co">#&gt; There were issues with some computations   <span style="color: #BBBB00; font-weight: bold;">A</span>: x5</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">3 of 4 tuning:     default_gbm (5.5s)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">3 of 4 tuning:     default_gbm (5.8s)</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">4 of 4 tuning:     default_maxent</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">4 of 4 tuning:     default_maxent (1.5s)</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">4 of 4 tuning:     default_maxent (993ms)</span></span></span></code></pre></div>
 <p>Note that <code>workflow_set</code> correctly detects that we have no
 tuning parameters for <em>glm</em>. We can have a look at the
 performance of our models with:</p>
@@ -695,18 +695,18 @@ predictions.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 5</span></span></span>
 <span><span class="co">#&gt;    wflow_id       .metric     mean std_err     n</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> default_glm    boyce_cont 0.443  0.089<span style="text-decoration: underline;">9</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> default_glm    roc_auc    0.786  0.039<span style="text-decoration: underline;">2</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> default_glm    tss_max    0.556  0.074<span style="text-decoration: underline;">5</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> default_rf     boyce_cont 0.600  0.056<span style="text-decoration: underline;">7</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> default_rf     roc_auc    0.805  0.044<span style="text-decoration: underline;">9</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> default_rf     tss_max    0.556  0.085<span style="text-decoration: underline;">6</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> default_gbm    boyce_cont 0.516  0.050<span style="text-decoration: underline;">0</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> default_gbm    roc_auc    0.800  0.042<span style="text-decoration: underline;">2</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> default_gbm    tss_max    0.539  0.084<span style="text-decoration: underline;">4</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> default_maxent boyce_cont 0.427  0.149      5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> default_maxent roc_auc    0.784  0.040<span style="text-decoration: underline;">2</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> default_maxent tss_max    0.557  0.078<span style="text-decoration: underline;">5</span>     5</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> default_glm    boyce_cont 0.445  0.112      5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> default_glm    roc_auc    0.776  0.051<span style="text-decoration: underline;">3</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> default_glm    tss_max    0.539  0.093<span style="text-decoration: underline;">2</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> default_rf     boyce_cont 0.619  0.074<span style="text-decoration: underline;">2</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> default_rf     roc_auc    0.771  0.045<span style="text-decoration: underline;">3</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> default_rf     tss_max    0.487  0.074<span style="text-decoration: underline;">3</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> default_gbm    boyce_cont 0.775  0.065<span style="text-decoration: underline;">4</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> default_gbm    roc_auc    0.766  0.039<span style="text-decoration: underline;">8</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> default_gbm    tss_max    0.450  0.077<span style="text-decoration: underline;">0</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> default_maxent boyce_cont 0.446  0.134      5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> default_maxent roc_auc    0.776  0.050<span style="text-decoration: underline;">1</span>     5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> default_maxent tss_max    0.528  0.089<span style="text-decoration: underline;">6</span>     5</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="projecting-to-the-present">Projecting to the present<a class="anchor" aria-label="anchor" href="#projecting-to-the-present"></a>
@@ -988,19 +988,19 @@ pseudo-absences instead of background.</p>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span>  <span style="color: #000000;">No tuning parameters. `fit_resamples()` will be attempted</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">1 of 2 resampling: default_glm</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">1 of 2 resampling: default_glm (329ms)</span></span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent (1.4s)</span></span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">i</span>  <span style="color: #000000;">No tuning parameters. `fit_resamples()` will be attempted</span></span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">1 of 2 resampling: default_glm</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">1 of 2 resampling: default_glm (329ms)</span></span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent (1.5s)</span></span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">i</span>  <span style="color: #000000;">No tuning parameters. `fit_resamples()` will be attempted</span></span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">1 of 2 resampling: default_glm</span></span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">1 of 2 resampling: default_glm (330ms)</span></span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent</span></span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent (1.4s)</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent (976ms)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">i</span>  <span style="color: #000000;">No tuning parameters. `fit_resamples()` will be attempted</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">1 of 2 resampling: default_glm</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">1 of 2 resampling: default_glm (334ms)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent (1s)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">i</span>  <span style="color: #000000;">No tuning parameters. `fit_resamples()` will be attempted</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">1 of 2 resampling: default_glm</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">1 of 2 resampling: default_glm (335ms)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">i</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #000000;">2 of 2 tuning:     default_maxent (979ms)</span></span></span></code></pre></div>
 <p>Now we can create a <code>repeat_ensemble</code> from the list:</p>
 <div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lacerta_rep_ens</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repeat_ensemble.html">repeat_ensemble</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="../reference/add_repeat.html">add_repeat</a></span><span class="op">(</span><span class="va">ensemble_list</span><span class="op">)</span></span>
@@ -1037,19 +1037,19 @@ functions.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> rep_01 default_glm    tss_max    0.859 0.042<span style="text-decoration: underline;">9</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> rep_01 default_maxent boyce_cont 0.875 0.034<span style="text-decoration: underline;">2</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> rep_01 default_maxent roc_auc    0.977 0.006<span style="text-decoration: underline;">06</span>     5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> rep_01 default_maxent tss_max    0.881 0.035<span style="text-decoration: underline;">0</span>      5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> rep_01 default_maxent tss_max    0.884 0.033<span style="text-decoration: underline;">0</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> rep_02 default_glm    boyce_cont 0.475 0.154       5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> rep_02 default_glm    roc_auc    0.906 0.048<span style="text-decoration: underline;">7</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> rep_02 default_glm    tss_max    0.799 0.068<span style="text-decoration: underline;">8</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> rep_02 default_maxent boyce_cont 0.825 0.063<span style="text-decoration: underline;">5</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> rep_02 default_maxent roc_auc    0.960 0.022<span style="text-decoration: underline;">2</span>      5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> rep_02 default_maxent tss_max    0.853 0.066<span style="text-decoration: underline;">7</span>      5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> rep_02 default_maxent tss_max    0.856 0.067<span style="text-decoration: underline;">7</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> rep_03 default_glm    boyce_cont 0.840 0.039<span style="text-decoration: underline;">5</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> rep_03 default_glm    roc_auc    0.938 0.024<span style="text-decoration: underline;">8</span>      5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> rep_03 default_glm    tss_max    0.815 0.056<span style="text-decoration: underline;">5</span>      5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> rep_03 default_glm    tss_max    0.815 0.056<span style="text-decoration: underline;">4</span>      5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> rep_03 default_maxent boyce_cont 0.765 0.101       5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span> rep_03 default_maxent roc_auc    0.954 0.014<span style="text-decoration: underline;">8</span>      5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> rep_03 default_maxent tss_max    0.826 0.035<span style="text-decoration: underline;">6</span>      5</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> rep_03 default_maxent tss_max    0.833 0.034<span style="text-decoration: underline;">1</span>      5</span></span></code></pre></div>
 <p>We can then predict in the usual way using
 <code>predict_raster</code>, specifying the aggregating function with
 the <code>fun</code> parameter. We will take the mean and median of all

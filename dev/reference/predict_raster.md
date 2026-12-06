@@ -13,6 +13,35 @@ predict_raster(object, raster, ...)
 
 # Default S3 method
 predict_raster(object, raster, filename = "", n = 4, ...)
+
+# S3 method for class 'simple_ensemble'
+predict_raster(
+  object,
+  raster,
+  filename = "",
+  n = 4,
+  type = "prob",
+  fun = "mean",
+  metric_thresh = NULL,
+  class_thresh = NULL,
+  members = FALSE,
+  ...
+)
+
+# S3 method for class 'repeat_ensemble'
+predict_raster(
+  object,
+  raster,
+  filename = "",
+  n = 4,
+  type = "prob",
+  fun = "mean",
+  class_fun = c("majority", "prop"),
+  metric_thresh = NULL,
+  class_thresh = NULL,
+  by_repeat = FALSE,
+  ...
+)
 ```
 
 ## Arguments
@@ -52,6 +81,13 @@ predict_raster(object, raster, filename = "", n = 4, ...)
   an out of memory error, increase `n`. See
   [`terra::writeStart()`](https://rspatial.github.io/terra/reference/readwrite.html)
   for more details.
+
+- type, fun, class_fun, metric_thresh, class_thresh, members, by_repeat:
+
+  arguments passed to
+  [`predict.simple_ensemble()`](https://evolecolgroup.github.io/tidysdm/dev/reference/predict.simple_ensemble.md)
+  or
+  [`predict.repeat_ensemble()`](https://evolecolgroup.github.io/tidysdm/dev/reference/predict.repeat_ensemble.md).
 
 ## Value
 

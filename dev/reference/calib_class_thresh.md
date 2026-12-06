@@ -84,13 +84,13 @@ collect_class_thresh(test_ens)
 #>    <list>       <list>        <chr>                 <dbl>
 #>  1 <chr [1]>    <NULL>        mean                  0.544
 #>  2 <chr [1]>    <NULL>        median                0.545
-#>  3 <chr [1]>    <NULL>        weighted_mean         0.557
+#>  3 <chr [1]>    <NULL>        weighted_mean         0.558
 #>  4 <chr [1]>    <NULL>        weighted_median       0.545
 #>  5 <chr [1]>    <NULL>        mean                  0.544
-#>  6 <chr [1]>    <NULL>        median                0.451
-#>  7 <chr [1]>    <NULL>        weighted_mean         0.557
-#>  8 <chr [1]>    <NULL>        weighted_median       0.451
-#>  9 <chr [2]>    <NULL>        mean                  0.347
+#>  6 <chr [1]>    <NULL>        median                0.452
+#>  7 <chr [1]>    <NULL>        weighted_mean         0.558
+#>  8 <chr [1]>    <NULL>        weighted_median       0.452
+#>  9 <chr [2]>    <NULL>        mean                  0.350
 #> 10 <chr [2]>    <NULL>        median                0.350
 #> 11 <chr [2]>    <NULL>        weighted_mean         0.348
 #> 12 <chr [2]>    <NULL>        weighted_median       0.350
@@ -103,9 +103,9 @@ collect_class_thresh(rep_ens_calib)
 #> # A tibble: 4 × 4
 #>   class_thresh metric_thresh fun             optim_value
 #>   <list>       <list>        <chr>                 <dbl>
-#> 1 <chr [1]>    <NULL>        mean                  0.335
-#> 2 <chr [1]>    <NULL>        median                0.335
-#> 3 <chr [1]>    <NULL>        weighted_mean         0.333
+#> 1 <chr [1]>    <NULL>        mean                  0.340
+#> 2 <chr [1]>    <NULL>        median                0.340
+#> 3 <chr [1]>    <NULL>        weighted_mean         0.336
 #> 4 <chr [1]>    <NULL>        weighted_median       0.281
 #> 
 #> $rep_02
@@ -123,7 +123,7 @@ collect_class_thresh(rep_ens_calib)
 #>   <list>       <list>        <chr>                 <dbl>
 #> 1 <chr [1]>    <NULL>        mean                  0.304
 #> 2 <chr [1]>    <NULL>        median                0.304
-#> 3 <chr [1]>    <NULL>        weighted_mean         0.299
+#> 3 <chr [1]>    <NULL>        weighted_mean         0.303
 #> 4 <chr [1]>    <NULL>        weighted_median       0.295
 #> 
 ```

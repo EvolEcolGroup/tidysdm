@@ -56,7 +56,7 @@ test_maxent_spec
 #> 
 #> Main Arguments:
 #>   feature_classes = tune::tune()
-#>   regularization_multiplier = tune()
+#>   regularization_multiplier = tune::tune()
 #> 
 #> Computational engine: maxnet 
 #> 

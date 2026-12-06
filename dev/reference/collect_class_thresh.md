@@ -38,10 +38,10 @@ collect_class_thresh(test_ens)
 #>   <list>       <list>        <chr>                 <dbl>
 #> 1 <chr [1]>    <NULL>        mean                  0.544
 #> 2 <chr [1]>    <NULL>        median                0.545
-#> 3 <chr [1]>    <NULL>        weighted_mean         0.557
+#> 3 <chr [1]>    <NULL>        weighted_mean         0.558
 #> 4 <chr [1]>    <NULL>        weighted_median       0.545
 #> 5 <chr [1]>    <NULL>        mean                  0.544
-#> 6 <chr [1]>    <NULL>        median                0.451
-#> 7 <chr [1]>    <NULL>        weighted_mean         0.557
-#> 8 <chr [1]>    <NULL>        weighted_median       0.451
+#> 6 <chr [1]>    <NULL>        median                0.452
+#> 7 <chr [1]>    <NULL>        weighted_mean         0.558
+#> 8 <chr [1]>    <NULL>        weighted_median       0.452
 ```

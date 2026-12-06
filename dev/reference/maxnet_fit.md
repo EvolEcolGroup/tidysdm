@@ -51,7 +51,8 @@ maxnet_fit(
 
 - ...:
 
-  currently not used.
+  additional arguments passed to
+  [`maxnet::maxnet()`](https://rdrr.io/pkg/maxnet/man/maxnet.html).
 
 ## Value
 

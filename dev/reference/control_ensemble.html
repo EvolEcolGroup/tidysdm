@@ -7,7 +7,12 @@ assessment set predictions and information on model specifications and
 preprocessors, is supplied in the resampling results object!
 To integrate ensemble settings with your existing control settings, note
 that these functions just call the appropriate tune::control_* function
-with the arguments save_pred = TRUE, save_workflow = TRUE.
+with save_pred = TRUE, save_workflow = TRUE by default, and forward any
+additional arguments via ... (for example parallel_over = &quot;everything&quot;
+or pkgs = &quot;tidysdm&quot;). Setting save_pred = FALSE reduces memory use and
+serialization overhead when only building simple_ensemble() or
+repeat_ensemble() objects (out-of-fold predictions are only needed for
+stacks or tune::collect_predictions()).
 These wrappers are equivalent to the ones used in the stacks package."><meta property="og:description" content="Supply these light wrappers as the control argument in a
 tune::tune_grid(), tune::tune_bayes(), or tune::fit_resamples()
 call to return the needed elements for use in an ensemble.
@@ -16,7 +21,12 @@ assessment set predictions and information on model specifications and
 preprocessors, is supplied in the resampling results object!
 To integrate ensemble settings with your existing control settings, note
 that these functions just call the appropriate tune::control_* function
-with the arguments save_pred = TRUE, save_workflow = TRUE.
+with save_pred = TRUE, save_workflow = TRUE by default, and forward any
+additional arguments via ... (for example parallel_over = &quot;everything&quot;
+or pkgs = &quot;tidysdm&quot;). Setting save_pred = FALSE reduces memory use and
+serialization overhead when only building simple_ensemble() or
+repeat_ensemble() objects (out-of-fold predictions are only needed for
+stacks or tune::collect_predictions()).
 These wrappers are equivalent to the ones used in the stacks package."><meta property="og:image" content="https://evolecolgroup.github.io/tidysdm/logo.png"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -25,7 +35,7 @@ These wrappers are equivalent to the ones used in the stacks package."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,19 +76,43 @@ assessment set predictions and information on model specifications and
 preprocessors, is supplied in the resampling results object!</p>
 <p>To integrate ensemble settings with your existing control settings, note
 that these functions just call the appropriate <code>tune::control_*</code> function
-with the arguments <code>save_pred = TRUE, save_workflow = TRUE</code>.</p>
+with <code>save_pred = TRUE, save_workflow = TRUE</code> by default, and forward any
+additional arguments via <code>...</code> (for example <code>parallel_over = "everything"</code>
+or <code>pkgs = "tidysdm"</code>). Setting <code>save_pred = FALSE</code> reduces memory use and
+serialization overhead when only building <code><a href="simple_ensemble.html">simple_ensemble()</a></code> or
+<code><a href="repeat_ensemble.html">repeat_ensemble()</a></code> objects (out-of-fold predictions are only needed for
+<code>stacks</code> or <code><a href="https://tune.tidymodels.org/reference/collect_predictions.html" class="external-link">tune::collect_predictions()</a></code>).</p>
 <p>These wrappers are equivalent to the ones used in the <code>stacks</code> package.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">control_ensemble_grid</span><span class="op">(</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">control_ensemble_grid</span><span class="op">(</span>save_pred <span class="op">=</span> <span class="cn">TRUE</span>, save_workflow <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">control_ensemble_resamples</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">control_ensemble_resamples</span><span class="op">(</span>save_pred <span class="op">=</span> <span class="cn">TRUE</span>, save_workflow <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">control_ensemble_bayes</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">control_ensemble_bayes</span><span class="op">(</span>save_pred <span class="op">=</span> <span class="cn">TRUE</span>, save_workflow <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
+
+
+<dl><dt id="arg-save-pred">save_pred<a class="anchor" aria-label="anchor" href="#arg-save-pred"></a></dt>
+<dd><p>A logical for whether out-of-sample predictions should be
+saved. Defaults to <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-save-workflow">save_workflow<a class="anchor" aria-label="anchor" href="#arg-save-workflow"></a></dt>
+<dd><p>A logical for whether the workflow should be appended
+to the output. Defaults to <code>TRUE</code> (required by <code><a href="add_member.html">add_member()</a></code>).</p></dd>
+
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Additional arguments passed to <code><a href="https://tune.tidymodels.org/reference/control_grid.html" class="external-link">tune::control_grid()</a></code>,
+<code><a href="https://tune.tidymodels.org/reference/control_grid.html" class="external-link">tune::control_resamples()</a></code>, or <code><a href="https://tune.tidymodels.org/reference/control_bayes.html" class="external-link">tune::control_bayes()</a></code>.</p></dd>
+
+</dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <a href="https://tune.tidymodels.org/reference/control_grid.html" class="external-link">tune::control_grid</a>, <a href="https://tune.tidymodels.org/reference/control_bayes.html" class="external-link">tune::control_bayes</a>,

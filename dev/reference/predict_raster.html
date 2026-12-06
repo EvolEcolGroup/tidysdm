@@ -11,7 +11,7 @@ stacks::stacks"><meta property="og:image" content="https://evolecolgroup.github.
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9008</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,36 @@ variety of <code>tidymodels</code> objects, such as <code><a href="simple_ensemb
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">predict_raster</span><span class="op">(</span><span class="va">object</span>, <span class="va">raster</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Default S3 method</span></span>
-<span><span class="fu">predict_raster</span><span class="op">(</span><span class="va">object</span>, <span class="va">raster</span>, filename <span class="op">=</span> <span class="st">""</span>, n <span class="op">=</span> <span class="fl">4</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">predict_raster</span><span class="op">(</span><span class="va">object</span>, <span class="va">raster</span>, filename <span class="op">=</span> <span class="st">""</span>, n <span class="op">=</span> <span class="fl">4</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'simple_ensemble'</span></span>
+<span><span class="fu">predict_raster</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  <span class="va">raster</span>,</span>
+<span>  filename <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  n <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"prob"</span>,</span>
+<span>  fun <span class="op">=</span> <span class="st">"mean"</span>,</span>
+<span>  metric_thresh <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  class_thresh <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  members <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'repeat_ensemble'</span></span>
+<span><span class="fu">predict_raster</span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  <span class="va">raster</span>,</span>
+<span>  filename <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  n <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"prob"</span>,</span>
+<span>  fun <span class="op">=</span> <span class="st">"mean"</span>,</span>
+<span>  class_fun <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"majority"</span>, <span class="st">"prop"</span><span class="op">)</span>,</span>
+<span>  metric_thresh <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  class_thresh <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by_repeat <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -88,6 +117,11 @@ in memory.</p></dd>
 memory at any point in time (it defaults to 4). This is used to determine
 whether rasters can be processed in one go, or in chunks. If you get an out
 of memory error, increase <code>n</code>. See <code><a href="https://rspatial.github.io/terra/reference/readwrite.html" class="external-link">terra::writeStart()</a></code> for more details.</p></dd>
+
+
+<dt id="arg-type-fun-class-fun-metric-thresh-class-thresh-members-by-repeat">type, fun, class_fun, metric_thresh, class_thresh, members, by_repeat<a class="anchor" aria-label="anchor" href="#arg-type-fun-class-fun-metric-thresh-class-thresh-members-by-repeat"></a></dt>
+<dd><p>arguments passed to <code><a href="predict.simple_ensemble.html">predict.simple_ensemble()</a></code> or
+<code><a href="predict.repeat_ensemble.html">predict.repeat_ensemble()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

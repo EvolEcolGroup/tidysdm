@@ -82,7 +82,7 @@ lacerta_models <-
 #> generated.
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (403ms)
+#> ✔ 1 of 2 resampling: default_glm (444ms)
 #> i 2 of 2 tuning:     default_maxent
 #> → A | error:   NA values in data table. Please remove them and rerun.
 #> There were issues with some computations   A: x1
@@ -201,15 +201,15 @@ lacerta_models <-
 #> → A | error:   ! `logistic_reg()` was unable to find an outcome.
 #>                ℹ Ensure that you have specified an outcome column and that it hasn't been
 #>                  removed in pre-processing.
+#> There were issues with some computations   A: x1
+#> There were issues with some computations   A: x1
+#> 
 #> ✖ 1 of 2 resampling: default_glm failed with: Error in `$<-`(`*tmp*`, "outcome_names", value = character(0)) :   Assigned data `static$y_name` must be compatible with existing data.✖ Existing data has 1 row.✖ Assigned data has 0 rows.ℹ Row updates require a list value. Do you need `list()` or `as.list()`?Caused by error in `vectbl_recycle_rhs_rows()`:! Can't recycle input of size 0 to size 1.
 #> i 2 of 2 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | error:   ! `rand_forest()` was unable to find an outcome.
 #>                ℹ Ensure that you have specified an outcome column and that it hasn't been
 #>                  removed in pre-processing.
-#> There were issues with some computations   A: x3
-#> There were issues with some computations   A: x6
-#> 
 #> ✖ 2 of 2 tuning:     default_rf failed with: Error in `$<-`(`*tmp*`, "outcome_names", value = character(0)) :   Assigned data `static$y_name` must be compatible with existing data.✖ Existing data has 1 row.✖ Assigned data has 0 rows.ℹ Row updates require a list value. Do you need `list()` or `as.list()`?Caused by error in `vectbl_recycle_rhs_rows()`:! Can't recycle input of size 0 to size 1.
 ```
 
@@ -304,10 +304,10 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (366ms)
+#> ✔ 1 of 2 resampling: default_glm (394ms)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 2 of 2 resampling: default_gam
-#> ✔ 2 of 2 resampling: default_gam (675ms)
+#> ✔ 2 of 2 resampling: default_gam (723ms)
 ```
 
 Note that the step of defining a formula is incompatible with using
@@ -387,18 +387,18 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 3 resampling: default_glm
-#> ✔ 1 of 3 resampling: default_glm (230ms)
+#> ✔ 1 of 3 resampling: default_glm (244ms)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 2 of 3 resampling: default_gam
 #> → A | warning: boyce_cont: only 2 distinct window(s) with presences left, fewer than `min_windows` (3); returning NA. The predictions take too few distinct values for the Boyce index to be informative.
+#> There were issues with some computations   A: x1
 #> → B | warning: Fitting terminated with step failure - check results carefully
-#> There were issues with some computations   A: x1   B: x1
-#> There were issues with some computations   A: x2   B: x2
+#> There were issues with some computations   A: x1There were issues with some computations   A: x2   B: x2
 #> 
-#> ✔ 2 of 3 resampling: default_gam (882ms)
+#> ✔ 2 of 3 resampling: default_gam (917ms)
 #> i 3 of 3 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 3 of 3 tuning:     default_rf (661ms)
+#> ✔ 3 of 3 tuning:     default_rf (720ms)
 ```
 
 We see that one of the folds gives us an error when using GAMs. The

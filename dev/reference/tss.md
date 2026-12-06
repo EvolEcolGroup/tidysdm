@@ -18,6 +18,9 @@ tss(
   event_level = "first",
   ...
 )
+
+# S3 method for class 'sf'
+tss(data, ...)
 ```
 
 ## Arguments

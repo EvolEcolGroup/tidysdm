@@ -161,10 +161,10 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (611ms)
+#> ✔ 1 of 2 resampling: default_glm (664ms)
 #> i 2 of 2 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 2 tuning:     default_rf (1.4s)
+#> ✔ 2 of 2 tuning:     default_rf (1.5s)
 # fit the ensemble
 lacerta_ensemble <- simple_ensemble() %>%
   add_member(lacerta_models, metric = "boyce_cont")
@@ -307,7 +307,7 @@ explainer_lacerta_ens <- explain_tidysdm(lacerta_ensemble)
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  predict_function 
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
-#>   -> model_info        :  package tidysdm , ver. 1.0.4.9008 , task classification (  default  ) 
+#>   -> model_info        :  package tidysdm , ver. 1.0.4.9009 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.02117606 , mean =  0.2977721 , max =  0.8709933  
 #>   -> residual function :  difference between y and yhat (  default  )
@@ -583,14 +583,12 @@ lacerta_models <-
 #> generated.
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 3 resampling: uncor_glm
-#> ✔ 1 of 3 resampling: uncor_glm (240ms)
+#> ✔ 1 of 3 resampling: uncor_glm (261ms)
 #> i 2 of 3 tuning:     all_rf
 #> ! No improvement for 10 iterations; returning current results.
-#> ✔ 2 of 3 tuning:     all_rf (11.8s)
+#> ✔ 2 of 3 tuning:     all_rf (11.4s)
 #> i 3 of 3 tuning:     uncor_svm
-#> maximum number of iterations reached 0.004185637 -0.004098871
-#> ! No improvement for 10 iterations; returning current results.
-#> ✔ 3 of 3 tuning:     uncor_svm (12.8s)
+#> ✔ 3 of 3 tuning:     uncor_svm (14.2s)
 ```
 
 We can have a look at the performance of our models with:
@@ -769,23 +767,22 @@ lacerta_models <-
 #> There were issues with some computations   A: x1
 #> There were issues with some computations   A: x2
 #> 
-#> ✔ 1 of 4 resampling: default_glm (394ms)
+#> ✔ 1 of 4 resampling: default_glm (431ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (2.5s)
+#> ✔ 2 of 4 tuning:     default_rf (2.6s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
 #> There were issues with some computations   A: x1
-#> There were issues with some computations   A: x2
-#> There were issues with some computations   A: x4
+#> There were issues with some computations   A: x3
+#> There were issues with some computations   A: x5
 #> → B | warning: boyce_cont: only 2 distinct window(s) with presences left, fewer than `min_windows` (3); returning NA. The predictions take too few distinct values for the Boyce index to be informative.
-#> There were issues with some computations   A: x4There were issues with some computations   A: x6   B: x1
-#> There were issues with some computations   A: x6   B: x1
+#> There were issues with some computations   A: x5There were issues with some computations   A: x6   B: x1
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (8.1s)
+#> ✔ 3 of 4 tuning:     default_gbm (7.9s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (1.5s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.2s)
 
 autoplot(lacerta_models)
 ```

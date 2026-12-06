@@ -49,9 +49,9 @@ the probability threshold for the event
 optim_thresh(two_class_example$truth, two_class_example$Class1,
   metric = c("tss_max")
 )
-#> [1] 0.7544818
+#> [1] 0.7627046
 optim_thresh(two_class_example$truth, two_class_example$Class1,
   metric = c("sens", 0.9)
 )
-#> [1] 0.3619922
+#> [1] 0.3710924
 ```
