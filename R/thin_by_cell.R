@@ -60,12 +60,10 @@ thin_by_cell <- function(data, raster, coords = NULL, drop_na = TRUE,
       if (!terra::hasValues(raster)) {
         cells_to_keep[valid_idx] <- TRUE
       } else {
-        vals <- terra::extract(raster, cell_ids[valid_idx])
-        ok <- if (ncol(vals) == 1L) {
-          !is.na(vals[[1L]])
-        } else {
-          stats::complete.cases(vals)
-        }
+        # raw (stored) values, as terra::cells() used before: a categorical
+        # code missing from the category table is not NA
+        vals <- terra::extract(raster, cell_ids[valid_idx], raw = TRUE)
+        ok <- stats::complete.cases(vals)
         cells_to_keep[valid_idx[ok]] <- TRUE
       }
     }
