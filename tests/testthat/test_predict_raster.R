@@ -239,13 +239,13 @@ test_that("predict_raster works with a workflow, and fails without data", {
   # probabilities, passed through ... to predict()
   pred_prob <- predict_raster(wf, clim_small, type = "prob")
   expect_identical(names(pred_prob), c(".pred_presence", ".pred_background"))
-  # a raster without any value
+  # a raster without any value (terra also warns that it sampled no cells)
   clim_na <- clim_small
   terra::values(clim_na) <- NA
-  expect_error(
+  suppressWarnings(expect_error(
     predict_raster(wf, clim_na),
     "could not find any non-NA value"
-  )
+  ))
   expect_error(
     predict_raster(lacerta_ensemble, clim_na),
     "could not find any non-NA value"
