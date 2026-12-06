@@ -71,9 +71,9 @@
 * fix `predict_raster()` with several categorical layers (e.g.
   `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
   with "cannot close a file that is not open"
-* fix `predict()` for ensembles with a `maxent()` member when `new_data` has
-  missing values: the `maxent()` model dropped those rows, so the prediction
-  failed; they are now predicted as `NA`
+* fix `predict()` for `maxent()` models when `new_data` has missing values:
+  they dropped those rows (so that ensembles with a `maxent()` member
+  failed); the rows are now predicted as `NA`
 * fix `predict_raster(filename = )`: the file now has the layer names,
   categories and time of the returned raster (it had `lyr1`, `lyr2`, ...,
   no categories for class predictions, and no time)

@@ -125,8 +125,11 @@ maxnet_fit <- function(formula, data, regmult = 1.0, classes = "default",
 #' @param maxnet_type the transformation used for the prediction
 #' @param clamp logical, defining whether clamping to observed ranges should
 #'  be used
-#' @returns a vector of predictions, one per row of `newdata`; rows with
-#'   missing values in the variables of the model are predicted as `NA`
+#' @returns one prediction per row of `newdata`: for `type = "prob"`, a
+#'   one-column matrix of probabilities; for `type = "class"`, a numeric vector
+#'   of classes (1, presence, where the probability is at least 0.5; 0
+#'   otherwise). Rows with missing values in the variables of the model are
+#'   predicted as `NA`.
 #' @export
 #' @keywords internal
 maxnet_predict <- function(object, newdata, type = c("class", "prob"),
