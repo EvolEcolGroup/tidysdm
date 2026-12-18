@@ -6,10 +6,9 @@ R 4.5, GDAL from the system).
 
 ## Summary
 
-**Not ready yet.** Four commits are on `cran-fixes-2026-12-18`: three
-fixes, one of them blocking (examples), and the release version (1.1.0, as
-Andrea decided). The NEWS layout and cran-comments still need your
-decision. With the fixes, `R CMD check --as-cran`
+**Ready for the remote checks** once `cran-fixes-2026-12-18` is merged:
+three fixes (one blocking: examples), then version 1.1.0, a summarised NEWS
+and new cran-comments, as Andrea decided. With the fixes, `R CMD check --as-cran`
 gives 0 errors and 0 warnings. The notes left are listed under "Ignored" below.
 
 | Step | Result |
@@ -55,44 +54,22 @@ gives 0 errors and 0 warnings. The notes left are listed under "Ignored" below.
   answer was written `StackOverflow[url]` and showed as plain text; now
   `[Cross Validated](url)`.
 
-## Needs your decision
+## Decided (18 Dec)
 
-1. **NEWS.md**: the 1.1.0 section is about 225 lines. As for pastclim
-   2.3.0 (#122), consider grouping it (new features, changed results,
-   speed-ups, bug fixes) with a short summary at the top.
-2. **cran-comments.md**: still describes 1.0.4 (the `xgboost` fix, test
-   environments on ubuntu-20.04, macOS "currently broken"). Draft:
-
-   ```
-   ## Test environments
-   - local: Ubuntu 26.04, R 4.5.x
-   - R-hub: linux, m1-san, macos-arm64, windows (R-devel)
-   - win-builder: R-devel
-   - mac-builder: R-release
-
-   ## R CMD check results
-   0 errors | 0 warnings | 0 notes
-
-   ## Changes from previous version
-   This release speeds up most functions (sampling, thinning, collinearity
-   filters, prediction on rasters), adds `glm_quad_fit()`, fixes several
-   bugs, and adds examples to all exported functions.
-
-   The URLs https://stackoverflow.com/ and
-   https://stats.stackexchange.com/questions/576273/... return 403 to
-   automated checks, but work in a browser.
-   ```
-
-   Fill in the environments and results from the remote checks (step 9).
+- Version 1.1.0.
+- NEWS.md: the 1.1.0 section is grouped and summarised (results that
+  change, new features, speed, bug fixes, other changes).
+- cran-comments.md: rewritten for 1.1.0, explaining the two 403 Stack
+  Exchange URLs (kept). The test environments of the remote checks are
+  still to be added. CRAN's checks of 1.0.4 are all OK (13 flavours), so
+  the old "Issues with previous version" section is dropped.
 
 ## Ignored false positives
 
 - `https://stackoverflow.com/` (README.md) and
   `https://stats.stackexchange.com/questions/576273/...` (vignette a3):
   403 in CRAN's incoming check. Stack Exchange blocks bots; both open in a
-  browser. Either keep them with the line in cran-comments above, or drop
-  the README link (pastclim's cran-comments dropped its stackoverflow note
-  in #124 after removing the link).
+  browser. Kept, and explained in cran-comments.md.
 - "Version contains large components (1.0.4.9011)": gone with 1.1.0.
 - "Skipping checking math rendering: package 'V8' unavailable": local
   only (V8 is not installed here); CRAN has it.
