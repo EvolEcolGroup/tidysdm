@@ -1,4 +1,4 @@
-# `tidysdm` dev
+# `tidysdm` 1.1.0
 * add examples to the help pages of all exported functions.
 * speed up `extrapol_mess()` by pre-sorting training columns, streaming
   predictors with `pmin.int()` (eliminating pixel-wise `apply()` loops),
