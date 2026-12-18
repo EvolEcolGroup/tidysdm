@@ -31,7 +31,10 @@ to the full training dataset before making predictions.
 }
 \examples{
 # an empty simple ensemble, to which members are added with add_member()
+# (here the glm and cart workflows of a workflow set)
 two_class_ens <- simple_ensemble() \%>\%
-  add_member(workflowsets::two_class_res, metric = "roc_auc")
+  add_member(workflowsets::two_class_res[c(1, 2, 4, 5), ],
+    metric = "roc_auc"
+  )
 two_class_ens
 }

@@ -12,10 +12,12 @@
 #' @param ... not used at the moment.
 #' @returns a [simple_ensemble] with additional member(s)
 #' @examples
-#' # add all the workflows of a workflow set, choosing the best model of each
-#' # by its ROC AUC
+#' # add the glm and cart workflows of a workflow set, choosing the best model
+#' # of each by its ROC AUC
 #' two_class_ens <- simple_ensemble() %>%
-#'   add_member(workflowsets::two_class_res, metric = "roc_auc")
+#'   add_member(workflowsets::two_class_res[c(1, 2, 4, 5), ],
+#'     metric = "roc_auc"
+#'   )
 #' two_class_ens
 #' @export
 #' @keywords ensemble

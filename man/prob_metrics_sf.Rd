@@ -72,6 +72,7 @@ included for completeness, so that all class probability metrics from
 \code{yardstick} have an \code{sf} method, for applications other than SDMs.
 }
 \examples{
+\dontshow{if (rlang::is_installed("ranger")) withAutoprint(\{ # examplesIf}
 lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
   package = "tidysdm"
 ))
@@ -81,5 +82,5 @@ lacerta_pred <- lacerta_thin \%>\%
   )$mean)
 roc_auc(lacerta_pred, class, .pred_presence)
 brier_class(lacerta_pred, class, .pred_presence)
-
+\dontshow{\}) # examplesIf}
 }

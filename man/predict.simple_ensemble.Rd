@@ -66,6 +66,7 @@ based on the metric in \code{metric_thresh} when it is provided, or on the metri
 used to tune models in the ensemble (see \code{\link{simple_ensemble}}) otherwise.
 }
 \examples{
+\dontshow{if (rlang::is_installed("ranger")) withAutoprint(\{ # examplesIf}
 lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
   package = "tidysdm"
 ))
@@ -75,5 +76,6 @@ head(predict(lacerta_ensemble,
   new_data = lacerta_thin,
   fun = c("mean", "median")
 ))
+\dontshow{\}) # examplesIf}
 }
 \keyword{predict}

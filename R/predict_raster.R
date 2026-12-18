@@ -23,7 +23,7 @@
 #'   possible parameters (e.g. [predict.simple_ensemble()]).
 #' @returns a [`terra::SpatRaster`] (or `stars` if that is the input) with the
 #'   predictions
-#' @examples
+#' @examplesIf rlang::is_installed("ranger")
 #' climate_future <- terra::readRDS(
 #'   system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
 #' )

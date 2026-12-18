@@ -38,7 +38,7 @@
 #' @param ... not used in this method.
 #' @returns a tibble of predictions
 #' @method predict simple_ensemble
-#' @examples
+#' @examplesIf rlang::is_installed("ranger")
 #' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
 #'   package = "tidysdm"
 #' ))

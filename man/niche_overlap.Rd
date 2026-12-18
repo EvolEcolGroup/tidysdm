@@ -55,6 +55,7 @@ not, earlier versions also scaled each raster over its own cells, so their
 values cannot be converted.
 }
 \examples{
+\dontshow{if (rlang::is_installed("ranger")) withAutoprint(\{ # examplesIf}
 climate_present <- terra::readRDS(
   system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
 )
@@ -65,6 +66,7 @@ pred_present <- predict_raster(lacerta_ensemble, climate_present)
 pred_future <- predict_raster(lacerta_ensemble, climate_future)
 niche_overlap(pred_present, pred_future)
 niche_overlap(pred_present, pred_future, method = "Hellinger")
+\dontshow{\}) # examplesIf}
 }
 \references{
 Rödder, D. & Engler, J.O. (2011) Quantitative metrics of

@@ -16,7 +16,7 @@
 #'   row of values.
 #' @import yardstick
 #' @name prob_metrics_sf
-#' @examples
+#' @examplesIf rlang::is_installed("ranger")
 #' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
 #'   package = "tidysdm"
 #' ))

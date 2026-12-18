@@ -54,7 +54,7 @@
 #'
 #'   Warren, D.L. (2010) Error in I metric (but don't panic!). ENMTools blog, 7
 #'   September 2010. \url{https://enmtools.blogspot.com/2010/09/}
-#' @examples
+#' @examplesIf rlang::is_installed("ranger")
 #' climate_present <- terra::readRDS(
 #'   system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
 #' )

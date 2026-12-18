@@ -72,6 +72,7 @@ variety of \code{tidymodels} objects, such as \code{\link{simple_ensemble}} or
 \code{stacks::stacks}
 }
 \examples{
+\dontshow{if (rlang::is_installed("ranger")) withAutoprint(\{ # examplesIf}
 climate_future <- terra::readRDS(
   system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
 )
@@ -85,5 +86,6 @@ predict_raster(lacerta_ensemble, climate_future,
   type = "class", class_thresh = "tss_max",
   metric_thresh = c("boyce_cont", 0.7)
 )
+\dontshow{\}) # examplesIf}
 }
 \keyword{predict}
