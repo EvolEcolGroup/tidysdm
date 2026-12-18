@@ -2,6 +2,21 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-18 (laptopX1gen14): CRAN checks for 1.1.0, PR #120
+
+- **Done:** pre-submission checks (`submit-to-cran` skill) on `dev`
+  (`3ebf09f9`); fixes on `cran-fixes-2026-12-18`: WORDLIST (`42a0ea90`),
+  examples on the 26 exported help pages that had none (`ae76f62d`), a3
+  vignette link (`ccf0790d`), version 1.1.0 (`6f51b745`), NEWS grouped and
+  summarised (`54ae6aa2`), cran-comments (`97db319d`).
+- **Where:** PR #120 into `dev` (open).
+- **Result:** `R CMD check --as-cran` 0 errors, 0 warnings; notes left: two
+  Stack Exchange URLs with status 403, and V8 missing locally.
+- **Decisions (Andrea):** version 1.1.0; summarise NEWS; keep the Stack
+  Exchange links and explain them in cran-comments.
+- **Notes changed:** `cran_checks_2026-12-18.md` (new), `handover.md`,
+  `summary.md`, `README.md`.
+
 ## 2026-12-06 (laptopX1): example data regenerated (`refit_examples`)
 
 - **Asked by Andrea:** refit the example ensembles (their maxent members

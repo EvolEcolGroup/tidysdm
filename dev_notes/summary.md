@@ -1,6 +1,6 @@
 # tidysdm: summary
 
-Updated 2026-12-06 (laptopX1). One section: the package's issue in
+Updated 2026-12-18 (laptopX1gen14). One section: the package's issue in
 dramanica/claude_jobs, with the single list of its tasks. Its first
 paragraph, status and next steps are copied into the issue
 (`scripts/sync_issue.py`).
@@ -10,11 +10,11 @@ paragraph, status and next steps are copied into the issue
 Fixes and speed-ups for tidysdm (EvolEcolGroup/tidysdm): the review of the
 speed PR #116, and fixes found while building tidyniches (claude_jobs#16).
 
-**Status.** PRs #116, #117 and #118 are merged into `dev` (version
-1.0.4.9011, 6 Dec): the speed-ups, three bug fixes, and the example data
-regenerated through the overview vignette. No branch of this job is open;
-only the source of the `horses` data is left (Andrea is asking its
-authors). Handover: `dev_notes/handover.md` on `dev`.
+**Status.** Release 1.1.0 is being prepared for CRAN: PR #120
+(`cran-fixes-2026-12-18`) adds examples to all exported functions, sets the
+version, summarises NEWS and rewrites cran-comments; `R CMD check --as-cran`
+gives 0 errors and 0 warnings. Next: merge #120, then the remote checks.
+Handover: `dev_notes/handover.md` on `cran-fixes-2026-12-18`.
 
 PR #116 was sound: in 90 cases its results matched dev, or differed for
 reasons now in NEWS (exact thresholds, which also fix dev's wrong
@@ -29,10 +29,9 @@ files written by `predict_raster()` that lost names, categories and time,
 and the `horses` docs.
 
 **Next steps**
+- [ ] **P1** [review] Review and merge PR #120 (CRAN 1.1.0: new examples, NEWS summary, cran-comments): blocks the remote checks.
+- [ ] **P1** [claude] Run R-hub, win-builder and mac-builder on a `cran_submission` branch after #120, and complete cran-comments: then Andrea submits.
 - [ ] **P3** [andrea] Give the source of the `horses` data (Andrea is asking its authors; the radiocarbon database behind `data-raw/data_files/example_horses.csv`, ids such as `DB05306`), to cite in `R/datasets_docs.R`.
 
 **Done**
-- PR #118 (`refit_examples`, example data regenerated) merged into `dev`, squashed as `f30ddd1e` (version 1.0.4.9011), 6 Dec; see `dev_notes/example_data.md`.
-- PR #117 (`predict_fixes`) merged into `dev`, squashed as `c705622e` (version 1.0.4.9010), 6 Dec.
-- PR #116 (`speed`, with the review) merged into `dev`, squashed as `3176bdfb`, 6 Dec.
-- Clean-up: October review moved to `dev_notes/code_review_2026-10.md` (`d35cd72a`); worktrees, local branches, the remote `predict_fixes` and the scratch folder deleted, 6 Dec.
+- CRAN pre-submission checks, fixes in PR #120 (open), 18 Dec; report `dev_notes/cran_checks_2026-12-18.md`.
