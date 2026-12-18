@@ -10,11 +10,11 @@ paragraph, status and next steps are copied into the issue
 Fixes and speed-ups for tidysdm (EvolEcolGroup/tidysdm): the review of the
 speed PR #116, and fixes found while building tidyniches (claude_jobs#16).
 
-**Status.** Release 1.1.0 is being prepared for CRAN: PR #120
-(`cran-fixes-2026-12-18`) adds examples to all exported functions, sets the
-version, summarises NEWS and rewrites cran-comments; `R CMD check --as-cran`
-gives 0 errors and 0 warnings. Next: merge #120, then the remote checks.
-Handover: `dev_notes/handover.md` on `cran-fixes-2026-12-18`.
+**Status.** tidysdm 1.1.0 is ready to submit to CRAN: PR #120 (examples
+for all exported functions, NEWS summarised) is merged into `dev`
+(`c1528d93`), and R-hub (4 platforms) and win-builder R-devel are clean.
+Left: merge the cran-comments PR, then Andrea submits. Handover:
+`dev_notes/handover.md` on `cran-comments-1.1.0`.
 
 PR #116 was sound: in 90 cases its results matched dev, or differed for
 reasons now in NEWS (exact thresholds, which also fix dev's wrong
@@ -29,9 +29,9 @@ files written by `predict_raster()` that lost names, categories and time,
 and the `horses` docs.
 
 **Next steps**
-- [ ] **P1** [review] Review and merge PR #120 (CRAN 1.1.0: new examples, NEWS summary, cran-comments): blocks the remote checks.
-- [ ] **P1** [claude] Run R-hub, win-builder and mac-builder on a `cran_submission` branch after #120, and complete cran-comments: then Andrea submits.
+- [ ] **P1** [review] Merge the cran-comments PR (remote results filled in): then submit.
+- [ ] **P1** [andrea] Submit 1.1.0 with `devtools::submit_cran()` and confirm the CRAN email; then tag, bump to 1.1.0.9000, delete `cran_submission`.
 - [ ] **P3** [andrea] Give the source of the `horses` data (Andrea is asking its authors; the radiocarbon database behind `data-raw/data_files/example_horses.csv`, ids such as `DB05306`), to cite in `R/datasets_docs.R`.
 
 **Done**
-- CRAN pre-submission checks, fixes in PR #120 (open), 18 Dec; report `dev_notes/cran_checks_2026-12-18.md`.
+- CRAN pre-submission checks and fixes: PR #120 merged as `c1528d93`; R-hub and win-builder clean, 18 Dec; report `dev_notes/cran_checks_2026-12-18.md`.

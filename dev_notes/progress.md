@@ -2,6 +2,20 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-18 (laptopX1gen14): #120 merged; remote checks clean
+
+- **Done:** no-Suggests CI failed on the new examples (`earth`, `ranger`);
+  fixed (`78d93a6e`, checked locally with a hard-deps-only library). #120
+  squash-merged into `dev` as `c1528d93` after all CI passed. Branches
+  `speed`, `codereview`, `ci-parallel-builds` and `sample_time2` deleted;
+  `repeat_stack`, `sample_time`, `stack_explain`, `update_vignette1_2`
+  kept (Andrea).
+- **Remote checks** on `cran_submission`: R-hub 4 platforms OK, win-builder
+  R-devel OK with no notes; mac-builder down (HTTP 502).
+- **Where:** cran-comments filled in on `cran-comments-1.1.0` (PR).
+- **Notes changed:** `cran_checks_2026-12-18.md`, `handover.md`,
+  `summary.md`.
+
 ## 2026-12-18 (laptopX1gen14): CRAN checks for 1.1.0, PR #120
 
 - **Done:** pre-submission checks (`submit-to-cran` skill) on `dev`

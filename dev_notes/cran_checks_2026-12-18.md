@@ -64,6 +64,21 @@ gives 0 errors and 0 warnings. The notes left are listed under "Ignored" below.
   still to be added. CRAN's checks of 1.0.4 are all OK (13 flavours), so
   the old "Issues with previous version" section is dropped.
 
+## Remote checks (18 Dec, after #120 was merged as `c1528d93`)
+
+- Branch `cran_submission` pushed from `dev` at `c1528d93`.
+- R-hub (run 50392310039): linux, windows, macos-arm64, m1-san, all
+  R-devel: Status OK. INFO only: installed size 5.4 MB (doc 3.0 MB, data
+  1.1 MB); Imports includes 22 non-default packages (explained in
+  cran-comments).
+- win-builder R-devel (2026-12-17 r91109): Status OK, no notes; it did not
+  flag the Stack Exchange URLs.
+- mac-builder: not run. Its submission endpoint answered HTTP 502 three
+  times (also to an empty request): a server problem. R-hub's macos-arm64
+  and m1-san cover macOS.
+- `cran-comments.md` filled in with these results (PR from
+  `cran-comments-1.1.0`).
+
 ## Ignored false positives
 
 - `https://stackoverflow.com/` (README.md) and
