@@ -82,7 +82,7 @@ lacerta_models <-
 #> generated.
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (441ms)
+#> ✔ 1 of 2 resampling: default_glm (424ms)
 #> i 2 of 2 tuning:     default_maxent
 #> → A | error:   NA values in data table. Please remove them and rerun.
 #> There were issues with some computations   A: x1
@@ -295,10 +295,10 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (385ms)
+#> ✔ 1 of 2 resampling: default_glm (366ms)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 2 of 2 resampling: default_gam
-#> ✔ 2 of 2 resampling: default_gam (677ms)
+#> ✔ 2 of 2 resampling: default_gam (644ms)
 ```
 
 Note that the step of defining a formula is incompatible with using
@@ -378,7 +378,7 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 3 resampling: default_glm
-#> ✔ 1 of 3 resampling: default_glm (259ms)
+#> ✔ 1 of 3 resampling: default_glm (234ms)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 2 of 3 resampling: default_gam
 #> → A | warning: boyce_cont: only 2 distinct window(s) with presences left, fewer than `min_windows` (3); returning NA. The predictions take too few distinct values for the Boyce index to be informative.
@@ -389,7 +389,7 @@ lacerta_models <-
 #> ✔ 2 of 3 resampling: default_gam (1.6s)
 #> i 3 of 3 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 3 of 3 tuning:     default_rf (729ms)
+#> ✔ 3 of 3 tuning:     default_rf (641ms)
 ```
 
 We see that one of the folds gives us an error when using GAMs. The
