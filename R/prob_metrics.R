@@ -16,6 +16,16 @@
 #'   row of values.
 #' @import yardstick
 #' @name prob_metrics_sf
+#' @examples
+#' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+#'   package = "tidysdm"
+#' ))
+#' lacerta_pred <- lacerta_thin %>%
+#'   dplyr::mutate(.pred_presence = predict(lacerta_ensemble,
+#'     new_data = lacerta_thin
+#'   )$mean)
+#' roc_auc(lacerta_pred, class, .pred_presence)
+#' brier_class(lacerta_pred, class, .pred_presence)
 #'
 NULL
 

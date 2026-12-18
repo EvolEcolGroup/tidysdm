@@ -37,3 +37,11 @@ with NAs. NOTE that order matters! You need to use the syntax
 \code{recipe(x=sf_obj, formula=class~.)} for the method to successfully detect the
 \link[sf:sf]{sf::sf} object. Starting with \code{formula} will fail.
 }
+\examples{
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+# the coordinates become a role of their own, and are not used as predictors
+lacerta_rec <- recipe(lacerta_thin, formula = class ~ .)
+lacerta_rec
+}

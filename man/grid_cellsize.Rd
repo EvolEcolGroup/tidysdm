@@ -26,3 +26,9 @@ dataset, usually the full dataset before \code{\link[=spatial_initial_split]{spa
 resulting cellsize can be used as an option in
 \link[spatialsample:spatial_block_cv]{spatialsample::spatial_block_cv}.
 }
+\examples{
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+grid_cellsize(lacerta_thin)
+}

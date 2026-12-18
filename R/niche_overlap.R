@@ -54,6 +54,17 @@
 #'
 #'   Warren, D.L. (2010) Error in I metric (but don't panic!). ENMTools blog, 7
 #'   September 2010. \url{https://enmtools.blogspot.com/2010/09/}
+#' @examples
+#' climate_present <- terra::readRDS(
+#'   system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
+#' )
+#' climate_future <- terra::readRDS(
+#'   system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+#' )
+#' pred_present <- predict_raster(lacerta_ensemble, climate_present)
+#' pred_future <- predict_raster(lacerta_ensemble, climate_future)
+#' niche_overlap(pred_present, pred_future)
+#' niche_overlap(pred_present, pred_future, method = "Hellinger")
 #' @export
 #'
 niche_overlap <- function(x, y, method = c("Schoener", "Hellinger")) {

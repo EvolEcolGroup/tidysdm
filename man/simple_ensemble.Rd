@@ -29,3 +29,9 @@ is defined when tuning the workflows, it can not be changed at this stage).
 The workflows are fitted
 to the full training dataset before making predictions.
 }
+\examples{
+# an empty simple ensemble, to which members are added with add_member()
+two_class_ens <- simple_ensemble() \%>\%
+  add_member(workflowsets::two_class_res, metric = "roc_auc")
+two_class_ens
+}

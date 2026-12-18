@@ -10,6 +10,11 @@
 #' @param ... not used, this function just creates an empty `repeat_ensemble`
 #'   object. Repeats are added with [add_repeat()]
 #' @returns an empty `repeat_ensemble`
+#' @examples
+#' # an empty repeat ensemble, to which repeats are added with add_repeat()
+#' rep_ens <- repeat_ensemble() %>%
+#'   add_repeat(list(lacerta_ensemble, lacerta_ensemble))
+#' rep_ens
 #' @export
 
 repeat_ensemble <- function(...) {

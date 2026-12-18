@@ -1,4 +1,5 @@
 # `tidysdm` dev
+* add examples to the help pages of all exported functions.
 * speed up `extrapol_mess()` by pre-sorting training columns, streaming
   predictors with `pmin.int()` (eliminating pixel-wise `apply()` loops),
   skipping `NA` cells, and processing `SpatRasterDataset` time series in a

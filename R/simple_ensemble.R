@@ -16,6 +16,11 @@
 #' * `workflow`: the trained workflow objects
 #' * `metrics`: metrics based on the crossvalidation resampling used
 #'   to tune the models
+#' @examples
+#' # an empty simple ensemble, to which members are added with add_member()
+#' two_class_ens <- simple_ensemble() %>%
+#'   add_member(workflowsets::two_class_res, metric = "roc_auc")
+#' two_class_ens
 #' @export
 
 simple_ensemble <- function(...) {

@@ -58,3 +58,10 @@ largest mean absolute correlation.
 There are several function in the package \code{subselect} that can also be used
 to accomplish the same goal but tend to retain more predictors.
 }
+\examples{
+climate_present <- terra::readRDS(
+  system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
+)
+# deprecated: use filter_collinear(climate_present, cutoff = 0.7) instead
+filter_high_cor(climate_present, cutoff = 0.7)
+}

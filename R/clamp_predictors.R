@@ -17,6 +17,20 @@
 #' @param ... additional arguments specific to a given object type
 #' @returns a [`terra::SpatRaster`] or [`terra::SpatRasterDataset`] clamped to
 #'   the ranges in `training`
+#' @examples
+#' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+#'   package = "tidysdm"
+#' ))
+#' climate_future <- terra::readRDS(
+#'   system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+#' )
+#' # keep only the predictors in the raster
+#' lacerta_train <- lacerta_thin %>%
+#'   dplyr::select(dplyr::all_of(c("class", names(climate_future))))
+#' climate_clamped <- clamp_predictors(climate_future,
+#'   training = lacerta_train, .col = class
+#' )
+#' climate_clamped
 #' @export
 #' @keywords extrapolation
 

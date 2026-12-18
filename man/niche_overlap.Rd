@@ -54,6 +54,18 @@ those values are \eqn{1 - \sqrt{1 - I}}{1 - sqrt(1 - I)}; when they do
 not, earlier versions also scaled each raster over its own cells, so their
 values cannot be converted.
 }
+\examples{
+climate_present <- terra::readRDS(
+  system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
+)
+climate_future <- terra::readRDS(
+  system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+)
+pred_present <- predict_raster(lacerta_ensemble, climate_present)
+pred_future <- predict_raster(lacerta_ensemble, climate_future)
+niche_overlap(pred_present, pred_future)
+niche_overlap(pred_present, pred_future, method = "Hellinger")
+}
 \references{
 Rödder, D. & Engler, J.O. (2011) Quantitative metrics of
 overlaps in Grinnellian niches: advances and possible drawbacks. Global

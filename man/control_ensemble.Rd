@@ -45,6 +45,12 @@ serialization overhead when only building \code{\link[=simple_ensemble]{simple_e
 
 These wrappers are equivalent to the ones used in the \code{stacks} package.
 }
+\examples{
+# keep the predictions and the workflows, as needed to build an ensemble
+control_ensemble_grid()
+control_ensemble_resamples()
+control_ensemble_bayes()
+}
 \seealso{
 See the vignettes for examples of these functions used in context.
 }

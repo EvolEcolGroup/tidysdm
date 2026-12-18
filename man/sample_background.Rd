@@ -67,3 +67,16 @@ the biased sampling effort.
 \details{
 Note that the units of distance depend on the projection of the raster.
 }
+\examples{
+data(lacerta)
+lacerta <- sf::st_as_sf(lacerta, coords = c("longitude", "latitude"))
+sf::st_crs(lacerta) <- 4326
+land_mask <- terra::readRDS(system.file("extdata/lacerta_land_mask.rds",
+  package = "tidysdm"
+))
+set.seed(123)
+lacerta_bg <- sample_background(lacerta,
+  raster = land_mask, n = 500, method = "random"
+)
+table(lacerta_bg$class)
+}

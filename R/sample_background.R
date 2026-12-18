@@ -38,6 +38,18 @@
 #' @returns An object of class [tibble::tibble]. If presences are returned, the
 #'   presence level is set as the reference (to match the expectations in the
 #'   `yardstick` package that considers the first level to be the event).
+#' @examples
+#' data(lacerta)
+#' lacerta <- sf::st_as_sf(lacerta, coords = c("longitude", "latitude"))
+#' sf::st_crs(lacerta) <- 4326
+#' land_mask <- terra::readRDS(system.file("extdata/lacerta_land_mask.rds",
+#'   package = "tidysdm"
+#' ))
+#' set.seed(123)
+#' lacerta_bg <- sample_background(lacerta,
+#'   raster = land_mask, n = 500, method = "random"
+#' )
+#' table(lacerta_bg$class)
 #' @export
 
 

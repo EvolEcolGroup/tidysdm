@@ -38,6 +38,16 @@
 #' @param ... not used in this method.
 #' @returns a tibble of predictions
 #' @method predict simple_ensemble
+#' @examples
+#' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+#'   package = "tidysdm"
+#' ))
+#' head(predict(lacerta_ensemble, new_data = lacerta_thin))
+#' # several summary functions at once
+#' head(predict(lacerta_ensemble,
+#'   new_data = lacerta_thin,
+#'   fun = c("mean", "median")
+#' ))
 #' @export
 #' @keywords predict
 

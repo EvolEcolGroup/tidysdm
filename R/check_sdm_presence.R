@@ -8,6 +8,11 @@
 #' @param .col the column containing the presences
 #' @param presence_level the string used to define the presence level of `.col`
 #' @returns TRUE if correctly formatted
+#' @examples
+#' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+#'   package = "tidysdm"
+#' ))
+#' check_sdm_presence(lacerta_thin, class)
 #' @export
 
 check_sdm_presence <- function(

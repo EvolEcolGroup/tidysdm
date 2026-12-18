@@ -71,4 +71,19 @@ This function allows to use a raster as data to make predictions from a
 variety of \code{tidymodels} objects, such as \code{\link{simple_ensemble}} or
 \code{stacks::stacks}
 }
+\examples{
+climate_future <- terra::readRDS(
+  system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+)
+pred_future <- predict_raster(lacerta_ensemble, climate_future)
+pred_future
+# binary predictions, with a threshold chosen to maximise TSS
+lacerta_ensemble <- calib_class_thresh(lacerta_ensemble,
+  class_thresh = "tss_max", metric_thresh = c("boyce_cont", 0.7)
+)
+predict_raster(lacerta_ensemble, climate_future,
+  type = "class", class_thresh = "tss_max",
+  metric_thresh = c("boyce_cont", 0.7)
+)
+}
 \keyword{predict}

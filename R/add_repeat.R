@@ -15,6 +15,11 @@
 #' [`simple_ensemble`] objects
 #' @param ... not used at the moment.
 #' @returns a [repeat_ensemble] with additional repeat(s)
+#' @examples
+#' # combine simple ensembles (here the same one twice) into a repeat ensemble
+#' rep_ens <- repeat_ensemble() %>%
+#'   add_repeat(list(lacerta_ensemble, lacerta_ensemble))
+#' rep_ens
 #' @export
 #' @keywords ensemble
 

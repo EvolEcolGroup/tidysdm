@@ -38,4 +38,10 @@ carried over when adding repeats: any calibration stored in \code{x} is removed
 being added. Use \code{\link[=calib_class_thresh]{calib_class_thresh()}} on the resulting \link{repeat_ensemble}
 once all repeats have been added to ensure that calibration is consistent.
 }
+\examples{
+# combine simple ensembles (here the same one twice) into a repeat ensemble
+rep_ens <- repeat_ensemble() \%>\%
+  add_repeat(list(lacerta_ensemble, lacerta_ensemble))
+rep_ens
+}
 \keyword{ensemble}
