@@ -26,6 +26,17 @@
 #'   aggregating over layers). Defaults to NULL, which implies no aggregation
 #'   (i.e. thinning is done on the grid of `raster`)
 #' @returns An object of class [`sf::sf`] or [`data.frame`], the same as "data".
+#' @examples
+#' data(lacerta)
+#' lacerta <- sf::st_as_sf(lacerta, coords = c("longitude", "latitude"))
+#' sf::st_crs(lacerta) <- 4326
+#' land_mask <- terra::readRDS(system.file("extdata/lacerta_land_mask.rds",
+#'   package = "tidysdm"
+#' ))
+#' nrow(lacerta)
+#' # keep one presence per cell of the raster
+#' lacerta_cell <- thin_by_cell(lacerta, raster = land_mask)
+#' nrow(lacerta_cell)
 #' @export
 
 thin_by_cell <- function(data, raster, coords = NULL, drop_na = TRUE,

@@ -44,4 +44,19 @@ This function clamps the environmental variables in a \code{\link[terra:SpatRast
 or \code{\link[terra:SpatRasterDataset]{terra::SpatRasterDataset}} so that their minimum and maximum values do
 not exceed the range in the training dataset.
 }
+\examples{
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+climate_future <- terra::readRDS(
+  system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+)
+# keep only the predictors in the raster
+lacerta_train <- lacerta_thin \%>\%
+  dplyr::select(dplyr::all_of(c("class", names(climate_future))))
+climate_clamped <- clamp_predictors(climate_future,
+  training = lacerta_train, .col = class
+)
+climate_clamped
+}
 \keyword{extrapolation}

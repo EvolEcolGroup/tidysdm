@@ -21,3 +21,9 @@ be combined in a simple way (e.g. by taking either the mean or median). Each
 following turning; all simple ensembles will need to have the same metric
 estimated during the cross-validation process.
 }
+\examples{
+# an empty repeat ensemble, to which repeats are added with add_repeat()
+rep_ens <- repeat_ensemble() \%>\%
+  add_repeat(list(lacerta_ensemble, lacerta_ensemble))
+rep_ens
+}

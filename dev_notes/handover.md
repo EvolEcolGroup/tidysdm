@@ -1,22 +1,41 @@
 # tidysdm: handover
 
-Updated 2026-12-06 (laptopX1). For the next session: read this and
+Updated 2026-12-18 (laptopX1gen14). For the next session: read this and
 `summary.md` first. History is in `progress.md`; designs are in the topic
 documents listed in `README.md`.
 
 ## Branches
 
-No branch of this job is open. PR #118 (`refit_examples`, the example data
-regenerated) was squash-merged into `dev` on 6 Dec (`f30ddd1e`, version
-1.0.4.9011); its branch and the scratch folder are deleted. How the example
-data are built and regenerated: `example_data.md`.
+- `cran-fixes-2026-12-18` (from `dev` at `3ebf09f9`, pushed): PR #120, the
+  CRAN fixes for 1.1.0 (examples, WORDLIST, a3 link, version 1.1.0, NEWS
+  summarised, cran-comments). Report: `cran_checks_2026-12-18.md`.
 
 Other local branches (`main`, `repeat_stack`, `sample_time`,
-`stack_explain`) track their remotes and are not part of this job.
+`stack_explain`, `speed`, `codereview`) are not part of this job; `speed`
+was merged in #116 and can be deleted.
 
 ## Next tasks
 
-### 1. **P3** [andrea] Source of the `horses` data
+### 1. **P1** [review] Review and merge PR #120
+
+- Read the new examples (list in `cran_checks_2026-12-18.md`) and the
+  summarised NEWS. No dev version bump: the PR sets 1.1.0.
+
+### 2. **P1** [claude] Remote checks, after #120 is merged
+
+- `submit-to-cran` skill, step 9, asking Andrea before each: push a
+  `cran_submission` branch from `dev`; `rhub::rhub_check(branch =
+  "cran_submission", platforms = c("linux", "m1-san", "macos-arm64",
+  "windows"))` (`.github/workflows/rhub.yaml` exists, but must be on the
+  default branch, `dev`); `devtools::check_win_devel()` and
+  `devtools::check_mac_release()` (results by email to Andrea).
+- Then fill in the test environments and results in `cran-comments.md`
+  (still says "remote checks to be added").
+- Done when cran-comments is complete; Andrea submits
+  (`devtools::submit_cran()`), then tags the release and bumps to
+  `1.1.0.9000`.
+
+### 3. **P3** [andrea] Source of the `horses` data
 
 - Andrea is asking the authors of the data (6 Dec). `horses` comes from
   `data-raw/data_files/example_horses.csv` (built by
@@ -39,3 +58,6 @@ Other local branches (`main`, `repeat_stack`, `sample_time`,
 - Vignette text that did not match its output before the regeneration (see
   `example_data.md`, open questions): a3 "error A is repeated 12 times"
   (output `A: x24`); the overview's "clear signal" for bio06.
+
+- `?prob_metrics_sf`: "are are not relevant" (doubled word, in
+  `R/prob_metrics.R`).

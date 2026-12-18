@@ -53,6 +53,21 @@ to be in \code{years}. If these conditions are not met, it is possible to manual
 extract a \code{\link[terra:SpatRaster]{terra::SpatRaster}} for each time step, and use \code{extrapol_mess}
 on those \code{\link[terra:SpatRaster]{terra::SpatRaster}}s
 }
+\examples{
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+climate_future <- terra::readRDS(
+  system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+)
+# keep only the predictors in the raster
+lacerta_train <- lacerta_thin \%>\%
+  dplyr::select(dplyr::all_of(c("class", names(climate_future))))
+mess_future <- extrapol_mess(climate_future,
+  training = lacerta_train, .col = "class"
+)
+mess_future
+}
 \references{
 Elith J., M. Kearney M., and S. Phillips, 2010. The art of
 modelling range-shifting species. Methods in Ecology and Evolution

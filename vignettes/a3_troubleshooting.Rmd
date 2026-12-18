@@ -288,7 +288,7 @@ lacerta_models <-
 
 We see that one of the folds gives us an error when using GAMs. The error 
 ("Fitting terminated with step failure - check results carefully") comes from the
-gam function in the package `mgcv`. A quick google on StackOverflow[https://stats.stackexchange.com/questions/576273/gam-model-warning-message-step-failure-in-theta-estimation] gives us
+gam function in the package `mgcv`. A quick search on [Cross Validated](https://stats.stackexchange.com/questions/576273/gam-model-warning-message-step-failure-in-theta-estimation) gives us
 an idea of where this error comes from.
 
 We start by extracting the results of the gam fits:

@@ -21,6 +21,13 @@
 #' @param ... parameters to be passed to [recipes::recipe()]
 #' @returns An object of class `spatial_recipe`, which is a derived version of
 #'   [recipes::recipe()] , see the manpage for [recipes::recipe()] for details.
+#' @examples
+#' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+#'   package = "tidysdm"
+#' ))
+#' # the coordinates become a role of their own, and are not used as predictors
+#' lacerta_rec <- recipe(lacerta_thin, formula = class ~ .)
+#' lacerta_rec
 #' @export
 #' @import recipes
 

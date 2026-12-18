@@ -14,6 +14,11 @@
 - `code_review_2026-12.md`: review of PR #116 (`speed`), with its fixes,
   timings and open decisions.
 
+## Releases
+
+- `cran_checks_2026-12-18.md`: CRAN pre-submission checks for 1.1.0
+  (PR #120), with the decisions and the cran-comments draft.
+
 ## Data
 
 - `example_data.md`: how the example datasets are built (the overview

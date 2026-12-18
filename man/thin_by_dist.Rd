@@ -43,3 +43,16 @@ crs is set to WGS84, and units are set to meters.
 This function is a modified version of the algorithm in \code{spThin}, adapted to
 work on \code{sf} objects.
 }
+\examples{
+data(lacerta)
+lacerta <- sf::st_as_sf(lacerta, coords = c("longitude", "latitude"))
+sf::st_crs(lacerta) <- 4326
+land_mask <- terra::readRDS(system.file("extdata/lacerta_land_mask.rds",
+  package = "tidysdm"
+))
+nrow(lacerta)
+set.seed(123)
+# keep presences at least 20 km apart
+lacerta_dist <- thin_by_dist(lacerta, dist_min = km2m(20))
+nrow(lacerta_dist)
+}

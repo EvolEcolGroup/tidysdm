@@ -92,3 +92,26 @@ Note that the time axis of the raster should be in \code{POSIXct} or
 \code{Date} format, or use \code{tstep="years"}. See \code{\link[terra:time]{terra::time()}} for details on how
 to set the time axis.
 }
+\examples{
+# a small raster with three time steps
+grid_raster <- terra::rast(matrix(1:64, ncol = 8, byrow = TRUE),
+  extent = terra::ext(c(-2, 2, -2, 2)), crs = "lonlat"
+)
+grid_raster <- c(grid_raster, grid_raster, grid_raster)
+terra::time(grid_raster) <- as.Date(
+  c("2000-01-01", "2010-01-01", "2020-01-01")
+)
+# presences with their dates
+locations <- data.frame(
+  lon = c(0.8, 1.9, 0.7, 0.4, 0.45),
+  lat = c(1.3, -1.8, -0.9, 1.2, 1.25),
+  time = lubridate::ymd(c(
+    "2000-03-01", "2010-06-01", "2010-07-01", "2020-01-01", "2020-02-01"
+  ), tz = "UTC")
+)
+set.seed(123)
+sample_pseudoabs_time(locations,
+  raster = grid_raster, n_per_presence = 2,
+  coords = c("lon", "lat")
+)
+}

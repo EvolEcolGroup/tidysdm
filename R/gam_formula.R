@@ -7,6 +7,13 @@
 #' @param object a [recipes::recipe], already trained
 #' @param k the *k* value for the smooth
 #' @returns a formula
+#' @examples
+#' lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+#'   package = "tidysdm"
+#' ))
+#' lacerta_rec <- recipe(lacerta_thin, formula = class ~ .)
+#' gam_formula(lacerta_rec)
+#' gam_formula(lacerta_rec, k = 5)
 #' @export
 gam_formula <- function(object, k = 10) {
   prepped <- if (recipes::fully_trained(object)) {

@@ -1,229 +1,150 @@
-# `tidysdm` dev
-* speed up `extrapol_mess()` by pre-sorting training columns, streaming
-  predictors with `pmin.int()` (eliminating pixel-wise `apply()` loops),
-  skipping `NA` cells, and processing `SpatRasterDataset` time series in a
-  single pass
-* speed up `sample_background()`, `sample_pseudoabs()`,
-  `sample_background_time()`, `sample_pseudoabs_time()`, and
-  `make_mask_from_presence()`: use O(M) exponential-key sampling and layer-1
-  reads for `method = "bias"`, crop to `dist_max` before masking, match times
-  in O(N log T) without repeated `bind_rows()`/`sf` rebuilds, and use
-  `sf::st_combine()` for presence masks
+# `tidysdm` 1.1.0
+
+Most functions are much faster, quadratic GLMs can be fitted in a workflow
+set, and many bugs are fixed. Some results change: see below.
+
+## Results that change
+
+* Thresholds are now exact: `tss_max()`, `kap_max()` and `optim_thresh()`
+  (and thus `calib_class_thresh()`) build exact confusion matrices, rather
+  than approximating with 1,000 quantiles on large datasets and rounding
+  thresholds to 8 decimals. Optimal thresholds and these metrics can change.
 * `sample_background()` and `sample_background_time()` with
-  `method = "bias"` now sample different points for a given seed than
-  earlier versions (from the same distribution), so results based on them
-  change
-* speed up spatial thinning: `thin_by_dist()` and `thin_by_dist_time()` now
-  find neighbours on a grid (projected data) or with a spatial index (lonlat
-  data) and thin a sparse adjacency graph, instead of dense O(N^2) matrices;
-  `thin_by_cell()` extracts only candidate cells instead of scanning all
-  raster cells, and `thin_by_cell_time()` matches times in O(N log T) and
-  thins all time slices in a single pass; for a given seed, all keep the same
-  points as before
-* `thin_by_dist()` and `thin_by_dist_time()` now return the rows of a
-  `data.frame` unchanged (the coordinates were moved to the last columns, and
-  `sf` attributes were left behind)
-* optimize `blockcv2rsample()` and `blockcv2initial_split()` to share a single
-  copy of `data` via integer indices (O(n) instead of O(n^2) memory for LOO),
-  stream `niche_overlap()` in 1-2 passes without temporary rasters, and speed
-  up `check_splits_balance()`, `dist_pres_vs_bg()`, `pairs()`, and `recipe.sf()`
-* speed up `filter_collinear()`: compute VIFs in O(p^3) via correlation matrix
-  inversion instead of repeated regressions, stream exact Pearson correlations
-  from `SpatRaster` objects in chunks without full-raster materialisation, and
-  optimize `stars`, `data.frame`, and `cor_caret` paths; among exactly
-  collinear variables, `method = "vif_step"` now removes the first one (ties
-  between infinite VIFs were broken by rounding errors)
-* optimize `predict_raster()` by removing per-chunk `dplyr` overhead and triple
-  output copies, and add dedicated `simple_ensemble` and `repeat_ensemble`
-  methods that hoist setup out of the chunk loop
-* vectorize `predict()` for `simple_ensemble` and `repeat_ensemble` (replacing
-  row-wise `apply()` loops and preprocessing new data once for members that
-  share a preprocessor),
-  stream repeat aggregations in `predict.repeat_ensemble()`, and speed up
-  `bake.spatial_recipe()`, `explain_tidysdm()`, and `add_repeat()`
-* fix `gam_formula()` failing on recipes that derive new numeric columns
-  (such as `step_pca()`) and avoid re-prepping already trained recipes
-* fix `calib_class_thresh()` and `predict.simple_ensemble(new_data = NULL)`
-  failing on ensembles whose recipes contain preprocessing steps such as
-  `step_poly()` or `step_dummy()`
-* `sdm_spec_glm()` gains `quadratic = TRUE` (and `raw = FALSE`) to fit a
-  quadratic logistic GLM (orthogonal degree-2 polynomials on continuous
-  predictors) directly inside a shared `workflow_set()`
-* `control_ensemble_grid()`, `control_ensemble_resamples()`, and
-  `control_ensemble_bayes()` now accept `save_pred`, `save_workflow`, and `...`
-  to forward options such as `parallel_over` and `pkgs`
-* `maxnet_fit()` now deduplicates presences against background in O(n) before
-  calling `maxnet::maxnet()` and forwards `...`; fix `maxent()` quosure
-  capture, `tunable.maxent()` package metadata, and single-class prediction
-* `boyce_cont()` now computes overlapping window counts in O(N log N) via
-  `findInterval()` (and prefix sums for case weights)
-* fix `boyce_cont()` with case weights from `hardhat` (e.g.
-  `hardhat::importance_weights()`, used when tuning with case weights)
-* fix class predictions of ensembles where the probability is `NA`: they
-  are now `NA` (they were the second class)
-* fix Warren's I in `niche_overlap()`: it now uses the corrected formula,
+  `method = "bias"` sample different points for a given seed (from the same
+  distribution).
+* Warren's I in `niche_overlap()` now uses the corrected formula,
   `1 - H^2 / 2` (as ENMTools, `dismo` and `ecospat`), instead of
-  `1 - H / sqrt(2)`; the previous values are `1 - sqrt(1 - I)`
-* fix `niche_overlap()` for rasters with missing values in different cells:
-  only the cells where both have values are now used (as in
-  `dismo::nicheOverlap()`), and an error is raised if either raster has no
-  values above zero there (it gave `D = I = 1`)
-* fix `predict_raster()` with several categorical layers (e.g.
-  `type = "class"` with two `fun`, or with `by_repeat = TRUE`), which failed
-  with "cannot close a file that is not open"
-* fix `predict()` for `maxent()` models when `new_data` has missing values:
-  they dropped those rows (so that ensembles with a `maxent()` member
-  failed); the rows are now predicted as `NA`
-* fix `predict_raster(filename = )`: the file now has the layer names,
-  categories and time of the returned raster (it had `lyr1`, `lyr2`, ...,
-  no categories for class predictions, and no time)
-* remove `inst/extdata/lacerta_rep_ens.rds`, an unused early copy of the
-  example repeat ensemble (use the dataset `lacerta_rep_ens`)
-* refit the example ensembles `lacerta_ensemble` and `lacerta_rep_ens` with
-  this version: their `maxent()` members now predict the class `NA` for rows
-  with missing values (they gave "background"), and `lacerta_ensemble` is
-  fitted to the background points that `sample_background(method = "bias")`
-  draws in this version, as in the overview vignette
-* `inst/extdata/lacerta_thin_all_vars.rds` now has the same background
-  points as `lacerta_ensemble` (as drawn in the overview vignette)
-* `tss_max()`, `kap_max()`, and `optim_thresh()` now compute exact confusion
-  matrices in a single O(N log N) pass (removing the 1,000-quantile
-  approximation for large datasets, and the rounding of thresholds to 8
-  decimals, which could shift them past a data value) and add a `tss()`
-  method for `sf` objects; optimal thresholds and the metrics can change
-* `spatial_initial_split()`: `strategy` can now also be given by name (e.g.
-  `"spatial_block_cv"`, from a configuration file), as
-  `spatialsample::spatial_block_cv`, or as a function stored in a variable
-  (#113)
-* `boyce_cont()` gains a `min_windows` argument (default 3): if fewer distinct
-  windows are left, it now returns `NA` with a warning, rather than a
-  meaningless value (with two windows, the index was always 1 or -1, however
-  weak the predictions). This only changes results where fewer than 3 distinct
-  windows were left; set `min_windows = 2` for the previous behaviour. With a
-  single window left, the new warning replaces the uninformative "the standard
-  deviation is zero" (#95, #111)
-* `predict()` for `simple_ensemble` and `repeat_ensemble` objects no longer
-  fails with `metric_thresh` if a model has a missing value for that metric
-  (e.g. `boyce_cont` was `NA` in all folds); such models now fail the threshold
-* `predict()` for `simple_ensemble` objects now only predicts with the models
-  that pass `metric_thresh`, rather than predicting with all models and then
-  discarding some: this saves time (e.g. in `predict_raster()`), and a model
-  excluded by the threshold can no longer make the prediction fail
-* fix bug in predict.simple_ensemble where weights were ignored 
-  for "weighted mean"
-* implement better prediction logic for `repeat_ensembles`, grouping
-  by repeat
-* implement `calib_class_thresh` method for `repeat_ensembles`
-* `add_repeat()` now removes any class threshold calibration from the
-  `repeat_ensemble` (with a warning), as it might be inconsistent with the
-  added repeats; previously, the new repeats were left uncalibrated, and
-  a reused `rep_id` could inherit a stale calibration
-* fix `predict.repeat_ensemble` for class predictions: a numeric
-  `class_thresh` (or the default of 0.5) no longer requires calibration;
-  a metric `class_thresh` gives a clear error if the ensemble is not
-  calibrated for that combination of `class_thresh` and `metric_thresh`,
-  rather than silently skipping repeats; the message about the default
-  threshold is given only once
-* implement `collect_calib_thresh` method for `repeat_ensembles`
-* resolve conflicting coords names in `thin_by_cell()`
-* make sure that coords name is passed on by `thin_by_cell_time()`
-* extend support for all methods from `blockCV`, and allow the creation of
-  an initial split from a `blockCV` object
-* fix `explain_tidysdm()` passing the response to DALEX as 1/2 rather than
-  1 (presence) / 0 (absence); this corrupted the default loss used by
-  `DALEX::model_parts()` (variable importance) and `DALEX::model_performance()`
-* fix labels of explainers created by `explain_tidysdm()` with
-  `by_workflow = TRUE` for `repeat_ensemble` objects, which now include the
-  repeat id
-* `explain_tidysdm()` with `by_workflow = TRUE` now correctly detects recipes
-  with steps (and asks for `data` to be provided), as it already did for the
-  whole ensemble
-* fix `check_splits_balance()`, which swapped the counts for the analysis and
-  assessment sets (and for the training and testing sets of an initial split)
-* fix the `to_remove` attribute returned by `filter_collinear()` with
-  `names = FALSE`, which listed the indices of all variables
-* fix errors in `filter_collinear()` when only one variable is left to
-  evaluate (e.g. when removing one of two collinear variables, or after
-  removing the variables correlated with those in `to_keep`), or when all
-  variables are in `to_keep`
-* `filter_collinear()` now gives an informative error if any of the variables
-  in `to_keep` is missing (previously only if all of them were), and checks
-  the absolute correlation among the variables in `to_keep`, so that strong
-  negative correlations are also caught
-* fix `clamp_predictors()` for `SpatRaster` objects, which applied the limits
-  from `training` by position rather than by name, giving wrong results if
-  the columns of `training` were in a different order from the layers of `x`,
-  or if `x` had additional layers; layers (or datasets of a
-  `SpatRasterDataset`) that are not in `training` are now left unchanged
-* fix `extrapol_mess()`, which matched the columns of `training` to the layers
-  of `x` (or the columns of a `data.frame`) by position rather than by name;
-  the `data.frame` method now also works with tibbles
-* `extrapol_mess()` for a `data.frame` now returns `NA` for rows where all
-  predictors are `NA`, as the raster methods do (it returned `Inf`, with a
-  warning)
-* fix `maxnet_fit()` (and thus fitting a `maxent()` model) when `data` is a
-  plain `data.frame` rather than a tibble
-* fix `gam_formula()`, which added smooths for all predictors (including
-  factors), malformed the formula when factors were present, and refused
-  recipes with a single numeric predictor
-* `autoplot()` for `simple_ensemble` now gives rank 1 to the best workflow,
-  as documented (previously the workflow with the lowest value of the
-  metric was ranked first, i.e. the worst one for metrics such as AUC)
-* `optim_thresh()` (and thus `calib_class_thresh()`) now gives an error for an
-  invalid `metric`, rather than returning the string "invalid metric"
-* fix the threshold for a target sensitivity (e.g. `class_thresh =
-  c("sensitivity", 0.9)`), which could give a sensitivity below the target,
-  and returned the lowest possible threshold (i.e. a sensitivity of 1) for
-  targets below the minimum achievable sensitivity; the highest threshold
-  that achieves at least the target sensitivity is now used
-* fix the `weighted_median` used to combine predictions in ensembles, which
-  returned multiple values (and thus a malformed prediction) when two values
-  were equally close to half of the cumulative weight, and differed from the
-  median when all weights were equal
-* `add_repeat()` now checks that the repeat being added has the same set of
-  metrics as the `repeat_ensemble` (previously, only metrics that were all
-  different were caught, and the same metrics in a different order gave an
-  error)
-* class predictions from `predict.repeat_ensemble()` now treat the first level
-  of the response as the presence class (as for `simple_ensemble`), rather
-  than requiring it to be called "presence"
-* `check_sdm_presence()` now evaluates `presence_level` as a normal argument,
-  so that it can be passed as a variable (previously the name of the variable
-  was used as the level)
-* fix `sample_background_time()` and `sample_pseudoabs_time()` with
-  `return_pres = TRUE` for `sf` objects whose geometry column is not called
-  "geometry"
-* consistent handling of the time axis of `stars` objects in
-  `sample_background_time()` (which previously lost the time axis unless
-  times were `POSIXct`), `sample_pseudoabs_time()` and `thin_by_cell_time()`
-  (which previously failed if times were `POSIXct` or `Date`)
-* fix the `*_time()` functions (e.g. `sample_pseudoabs_time()` and
-  `thin_by_cell_time()`) for rasters with a single time step (warning if any
-  date differs from that time step)
-* fix `thin_by_dist_time()` when times are within a day of 1970-01-01, for
-  which time intervals were computed in seconds rather than days
-* `sample_background()` and `sample_pseudoabs()` no longer warn that there are
-  fewer available cells than requested when the number of available cells is
-  exactly `n`
-* the `verbose` argument of `prep()` is now passed on for `spatial_recipe`
-  objects (it was always set to `FALSE`)
-* fix `bake()` and `prep()` for `spatial_recipe` objects when `new_data` (or
-  `training`) is given by position (e.g. `bake(rec, data)`, which failed with
-  "Can't select columns with `new_data`"), and avoid the deprecation warning
-  for `strings_as_factors` from `recipes` >= 1.3.0
-* require `dplyr` >= 1.2.0, which provides `dplyr::recode_values()` (used by
-  `maxnet_fit()` and `autoplot()` for spatial initial splits)
-* improve the formatting of several error and warning messages
-* `dist_pres_vs_bg()` and `plot_pres_vs_bg()` now only use numeric variables
-  (as intended), rather than failing if other columns (e.g. factors or ids)
-  are present
-* `predict.simple_ensemble()` now errors if a requested aggregating `fun` is
-  missing from the ensemble's calibration table
-* `filter_collinear(method = "cor_caret")`: fix comparison of mean absolute
-  correlations to compare variable `i` against variable `j` rather than all
-  rows except `j` (a bug inherited from `caret::findCorrelation()`)
-* `spatial_initial_split()`: rename `prop` to `prop_test` to clarify that it
-  gives the testing proportion (`prop` is deprecated)
+  `1 - H / sqrt(2)`; the previous values are `1 - sqrt(1 - I)`. Only cells
+  with values in both rasters are now used (as `dismo::nicheOverlap()`).
+* `boyce_cont()` returns `NA`, with a warning, when fewer than `min_windows`
+  (a new argument, default 3) distinct windows are left; with two windows
+  the index was always 1 or -1 (#95, #111). Set `min_windows = 2` for the
+  previous behaviour.
+* `filter_collinear()`: `method = "cor_caret"` compares mean absolute
+  correlations correctly (a bug inherited from `caret::findCorrelation()`),
+  and among exactly collinear variables `method = "vif_step"` removes the
+  first one (ties were broken by rounding errors).
+* `explain_tidysdm()` passes the response to DALEX as 1 (presence) / 0
+  (absence) rather than 1/2, which corrupted the default loss of
+  `DALEX::model_parts()` and `DALEX::model_performance()`.
+* `autoplot()` for `simple_ensemble` gives rank 1 to the best workflow, as
+  documented (it ranked the worst first for metrics such as AUC).
+* The threshold for a target sensitivity (e.g. `class_thresh =
+  c("sensitivity", 0.9)`) is now the highest one that reaches the target
+  (it could fall below it).
+* The weighted median used to combine ensemble predictions is now correct
+  for ties and equal weights, and `"weighted_mean"` uses the weights.
+* Class predictions of ensembles are `NA` where the probability is `NA`
+  (they were the second class).
+* The example ensembles `lacerta_ensemble` and `lacerta_rep_ens`, and
+  `inst/extdata/lacerta_thin_all_vars.rds`, are refitted with this version,
+  as in the overview vignette.
+
+## New features
+
+* `sdm_spec_glm()` gains `quadratic = TRUE` (and `raw = FALSE`) to fit a
+  quadratic logistic GLM (orthogonal degree-2 polynomials of the continuous
+  predictors) inside a shared `workflow_set()`.
+* `calib_class_thresh()` and `collect_class_thresh()` work on
+  `repeat_ensemble` objects, and their predictions are grouped by repeat.
+* `control_ensemble_grid()`, `control_ensemble_resamples()` and
+  `control_ensemble_bayes()` accept `save_pred`, `save_workflow` and `...`
+  (e.g. `parallel_over` and `pkgs`).
+* `spatial_initial_split()`: `strategy` can be given by name (e.g.
+  `"spatial_block_cv"`) or as a function stored in a variable (#113), and
+  `prop` is renamed `prop_test`, the testing proportion (`prop` is
+  deprecated).
+* All the methods of `blockCV` are supported, and an initial split can be
+  made from a `blockCV` object.
+* `tss()` has a method for `sf` objects.
+* Every exported function now has examples in its help page.
+
+## Speed
+
+* Sampling (`sample_background()`, `sample_pseudoabs()` and their `_time()`
+  versions, `make_mask_from_presence()`): faster bias sampling, cropping to
+  `dist_max` before masking, and matching of times in O(N log T).
+* Thinning: `thin_by_dist()` and `thin_by_dist_time()` find neighbours on a
+  grid or with a spatial index instead of dense distance matrices (5,000
+  projected points in 0.3 s rather than 3 s); `thin_by_cell()` and
+  `thin_by_cell_time()` only read the cells they need. For a given seed,
+  they keep the same points as before.
+* Prediction: `predict()` for `simple_ensemble` and `repeat_ensemble` is
+  vectorised, preprocesses new data once for members sharing a recipe, and
+  only predicts with the members that pass `metric_thresh`;
+  `predict_raster()` has dedicated ensemble methods and makes fewer copies
+  (a repeat ensemble in 0.1 s rather than 3.2 s).
+* `extrapol_mess()`, `filter_collinear()` (VIFs from the inverse
+  correlation matrix, correlations streamed from rasters), `niche_overlap()`,
+  `boyce_cont()`, `tss_max()`, `kap_max()`, `optim_thresh()`,
+  `maxnet_fit()`, `blockcv2rsample()` and `blockcv2initial_split()` (less
+  memory for leave-one-out), `check_splits_balance()`, `dist_pres_vs_bg()`,
+  `pairs()`, `explain_tidysdm()`, `add_repeat()` and the `spatial_recipe`
+  methods are faster.
+
+## Bug fixes
+
+* Ensembles and prediction:
+  * `predict()` for `maxent()` models with missing values in `new_data`
+    dropped those rows (so ensembles with a `maxent()` member failed); they
+    are now predicted as `NA`.
+  * `predict_raster(filename = )` writes the layer names, categories and
+    time of the returned raster, and works with several categorical layers
+    (e.g. `type = "class"` with two `fun`, or `by_repeat = TRUE`).
+  * `predict()` for ensembles no longer fails with `metric_thresh` when a
+    model has a missing value for that metric (the model fails the
+    threshold), and `predict.simple_ensemble()` gives an error when a
+    requested aggregating `fun` is missing from the calibration table.
+  * `predict.repeat_ensemble()` class predictions: a numeric `class_thresh`
+    (or the default 0.5) needs no calibration, a missing calibration gives a
+    clear error instead of skipping repeats, and the first level of the
+    response is the presence class (as for `simple_ensemble`).
+  * `add_repeat()` removes any class threshold calibration (with a warning),
+    and checks that the added repeat has the same metrics.
+  * `calib_class_thresh()`, `predict.simple_ensemble(new_data = NULL)` and
+    `gam_formula()` work with recipes with steps such as `step_poly()`,
+    `step_dummy()` or `step_pca()`; `gam_formula()` only adds smooths for
+    numeric predictors and accepts a single one.
+  * `optim_thresh()` gives an error for an invalid `metric`.
+  * `explain_tidysdm()` with `by_workflow = TRUE`: labels of
+    `repeat_ensemble` explainers include the repeat id, and recipes with
+    steps are detected.
+* Predictors:
+  * `clamp_predictors()` and `extrapol_mess()` match `training` to the
+    layers of `x` by name, not by position; `extrapol_mess()` works with
+    tibbles and returns `NA` for rows where all predictors are `NA`.
+  * `filter_collinear()`: the `to_keep` checks use absolute correlations and
+    catch any missing variable, `to_remove` is right with `names = FALSE`,
+    and one variable left (or all in `to_keep`) no longer gives an error.
+  * `dist_pres_vs_bg()` and `plot_pres_vs_bg()` only use numeric variables.
+* Sampling and thinning:
+  * The `*_time()` functions handle the time axis of `stars` objects
+    consistently, work with rasters with a single time step, and with `sf`
+    objects whose geometry column is not called "geometry".
+  * `thin_by_dist_time()` with times within a day of 1970-01-01, and
+    `thin_by_dist()` with a `data.frame` (rows are returned unchanged).
+  * `thin_by_cell()` with conflicting coordinate names, and
+    `thin_by_cell_time()` passes the coordinate names on.
+  * `sample_background()` and `sample_pseudoabs()` no longer warn when
+    exactly `n` cells are available.
+* Other:
+  * `check_splits_balance()` swapped the counts of the analysis and
+    assessment sets.
+  * `boyce_cont()` with case weights from `hardhat` (e.g. when tuning with
+    case weights).
+  * `maxnet_fit()` with a plain `data.frame`, `maxent()` quosure capture,
+    `tunable.maxent()` metadata and single-class prediction.
+  * `check_sdm_presence()` evaluates `presence_level` as a normal argument.
+  * `prep()` and `bake()` for `spatial_recipe` objects pass `verbose` on,
+    accept `new_data` by position, and avoid a deprecation warning from
+    `recipes` >= 1.3.0.
+  * Clearer error and warning messages.
+
+## Other changes
+
+* Requires `dplyr` >= 1.2.0.
+* `inst/extdata/lacerta_rep_ens.rds`, an unused early copy of the example
+  repeat ensemble, is removed (use the dataset `lacerta_rep_ens`).
 
 # `tidysdm` 1.0.4
 * improve documentation of `calib_class_threshold` and implement 

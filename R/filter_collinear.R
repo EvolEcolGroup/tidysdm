@@ -51,6 +51,14 @@
 #' @references Naimi, B., Hamm, N.A.S., Groen, T.A., Skidmore, A.K., and
 #'   Toxopeus, A.G. 2014. Where is positional uncertainty a problem for species
 #'   distribution modelling?, Ecography 37 (2): 191-203.
+#' @examples
+#' climate_present <- terra::readRDS(
+#'   system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
+#' )
+#' # variables to keep with pairwise correlations below 0.7
+#' filter_collinear(climate_present, cutoff = 0.7, method = "cor_caret")
+#' # variables to keep with a variance inflation factor below 5
+#' filter_collinear(climate_present, cutoff = 5, method = "vif_step")
 #' @export
 
 filter_collinear <- function(x,

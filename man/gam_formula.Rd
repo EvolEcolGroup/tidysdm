@@ -20,3 +20,11 @@ into smooths with a given k (other predictors, such as factors, are included
 as linear terms). This formula can be passed to a workflow or
 workflow set when fitting a gam.
 }
+\examples{
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+lacerta_rec <- recipe(lacerta_thin, formula = class ~ .)
+gam_formula(lacerta_rec)
+gam_formula(lacerta_rec, k = 5)
+}

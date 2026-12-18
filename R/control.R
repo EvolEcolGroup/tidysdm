@@ -31,6 +31,11 @@
 #'
 #' @seealso See the vignettes for examples of these functions used in context.
 #'
+#' @examples
+#' # keep the predictions and the workflows, as needed to build an ensemble
+#' control_ensemble_grid()
+#' control_ensemble_resamples()
+#' control_ensemble_bayes()
 #' @rdname control_ensemble
 #' @export
 control_ensemble_grid <- function(save_pred = TRUE, save_workflow = TRUE, ...) {

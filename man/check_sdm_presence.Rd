@@ -21,3 +21,9 @@ TRUE if correctly formatted
 In \code{tidysdm}, the string defining presences should be the first level of the
 response factor. This function checks that the column is correctly formatted.
 }
+\examples{
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+check_sdm_presence(lacerta_thin, class)
+}
