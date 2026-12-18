@@ -47,3 +47,44 @@ add_repeat(x, rep, ...)
 a
 [repeat_ensemble](https://evolecolgroup.github.io/tidysdm/reference/repeat_ensemble.md)
 with additional repeat(s)
+
+## Details
+
+Calibrations of class thresholds (see
+[`calib_class_thresh()`](https://evolecolgroup.github.io/tidysdm/reference/calib_class_thresh.md))
+are not carried over when adding repeats: any calibration stored in `x`
+is removed (with a warning), as is any calibration of the
+[`simple_ensemble`](https://evolecolgroup.github.io/tidysdm/reference/simple_ensemble.md)
+objects being added. Use
+[`calib_class_thresh()`](https://evolecolgroup.github.io/tidysdm/reference/calib_class_thresh.md)
+on the resulting
+[repeat_ensemble](https://evolecolgroup.github.io/tidysdm/reference/repeat_ensemble.md)
+once all repeats have been added to ensure that calibration is
+consistent.
+
+## Examples
+
+``` r
+# combine simple ensembles (here the same one twice) into a repeat ensemble
+rep_ens <- repeat_ensemble() %>%
+  add_repeat(list(lacerta_ensemble, lacerta_ensemble))
+rep_ens
+#> A repeat_ensemble of models
+#> 
+#> Number of repeats:
+#> • 2
+#> 
+#> Members:
+#> • default_glm
+#> • default_rf
+#> • default_gbm
+#> • default_maxent
+#> 
+#> Available metrics:
+#> • boyce_cont
+#> • roc_auc
+#> • tss_max
+#> 
+#> Metric used to tune workflows:
+#> • boyce_cont
+```

@@ -33,6 +33,7 @@ features, you can install the latest `dev` version of `tidysdm` from
 r-universe with:
 
 ``` r
+
 install.packages("tidysdm", repos = c("https://evolecolgroup.r-universe.dev", 
                                       "https://cloud.r-project.org"))
 ```
@@ -42,8 +43,9 @@ source directly from GitHub, but you might need to set up your
 development environment first:
 
 ``` r
-# install.packages("devtools") # if you haven't installed devtools yet
-devtools::install_github("EvolEcolGroup/tidysdm", ref = "dev")
+
+# install.packages("pak") if you haven't installed pak yet
+pak::pak("EvolEcolGroup/tidysdm@dev")
 ```
 
 ## Overview of functionality
@@ -199,6 +201,9 @@ Functions for splitting the data into folds (in additiona to standard
 
   Convert an object created with `blockCV` to an `rsample` object
 
+- [`blockcv2initial_split()`](https://evolecolgroup.github.io/tidysdm/reference/blockcv2initial_split.md)
+  : Create an initial train/test split from a blockCV object
+
 - [`check_splits_balance()`](https://evolecolgroup.github.io/tidysdm/reference/check_splits_balance.md)
   : Check the balance of presences vs pseudoabsences among splits
 
@@ -259,12 +264,16 @@ for each model.
   : Simple ensemble
 - [`autoplot(`*`<simple_ensemble>`*`)`](https://evolecolgroup.github.io/tidysdm/reference/autoplot.simple_ensemble.md)
   : Plot the results of a simple ensemble
+- [`autoplot(`*`<repeat_ensemble>`*`)`](https://evolecolgroup.github.io/tidysdm/reference/autoplot.repeat_ensemble.md)
+  : Plot the results of a repeat ensemble
 - [`repeat_ensemble()`](https://evolecolgroup.github.io/tidysdm/reference/repeat_ensemble.md)
   : Repeat ensemble
 - [`add_member()`](https://evolecolgroup.github.io/tidysdm/reference/add_member.md)
   : Add best member of workflow to a simple ensemble
 - [`add_repeat()`](https://evolecolgroup.github.io/tidysdm/reference/add_repeat.md)
   : Add repeat(s) to a repeated ensemble
+- [`get_repeat()`](https://evolecolgroup.github.io/tidysdm/reference/get_repeat.md)
+  : Extract a simple ensemble out of a repeat ensemble
 - [`collect_metrics(`*`<simple_ensemble>`*`)`](https://evolecolgroup.github.io/tidysdm/reference/collect_metrics.simple_ensemble.md)
   [`collect_metrics(`*`<repeat_ensemble>`*`)`](https://evolecolgroup.github.io/tidysdm/reference/collect_metrics.simple_ensemble.md)
   : Obtain and format results produced by tuning functions for ensemble

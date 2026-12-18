@@ -18,6 +18,7 @@ plot_pres_vs_bg(.data, .col)
   [`tibble::tibble`](https://tibble.tidyverse.org/reference/tibble.html),
   or [`sf::st_sf`](https://r-spatial.github.io/sf/reference/sf.html))
   with values for the bioclimate variables for presences and background
+  (only numeric variables are plotted)
 
 - .col:
 
@@ -35,7 +36,7 @@ data("bradypus", package = "maxnet")
 bradypus_tb <- tibble::as_tibble(bradypus) %>%
   dplyr::mutate(presence = relevel(
     factor(
-      dplyr::case_match(presence, 1 ~ "presence", 0 ~ "absence")
+      dplyr::recode_values(presence, 1 ~ "presence", 0 ~ "absence")
     ),
     ref = "presence"
   )) %>%

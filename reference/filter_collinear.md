@@ -169,6 +169,16 @@ A vector of names of columns that are below the correlation threshold
 indices are only for numeric variables (i.e. if factors are present, the
 indices do not take them into account).
 
+## Details
+
+For `method = "cor_caret"`, note that `tidysdm` fixes a bug in
+`caret::findCorrelation()` (`exact = TRUE`): when comparing a correlated
+pair of variables `i` and `j`, `caret` compared the mean absolute
+correlation of row `i` against all rows except `j` (`x[-j, ]`) rather
+than against row `j` (`x[j, ]`). Because `tidysdm` compares row `i`
+directly against row `j`, the retained subset can occasionally differ
+from `caret::findCorrelation()`.
+
 ## References
 
 Naimi, B., Hamm, N.A.S., Groen, T.A., Skidmore, A.K., and Toxopeus, A.G.
@@ -180,3 +190,24 @@ modelling?, Ecography 37 (2): 191-203.
 for `cor_caret`: Original R code by Dong Li, modified by Max Kuhn and
 Andrea Manica; for `vif_step` and `vif_cor`, original algorithm by Babak
 Naimi, rewritten by Andrea Manica for `tidysdm`
+
+## Examples
+
+``` r
+climate_present <- terra::readRDS(
+  system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
+)
+# variables to keep with pairwise correlations below 0.7
+filter_collinear(climate_present, cutoff = 0.7, method = "cor_caret")
+#> [1] "bio12"    "bio02"    "altitude" "bio15"    "bio08"    "bio09"    "bio03"   
+#> attr(,"to_remove")
+#>  [1] "bio01" "bio04" "bio05" "bio06" "bio07" "bio10" "bio11" "bio13" "bio14"
+#> [10] "bio16" "bio17" "bio18" "bio19"
+# variables to keep with a variance inflation factor below 5
+filter_collinear(climate_present, cutoff = 5, method = "vif_step")
+#> [1] "bio02" "bio03" "bio08" "bio09" "bio15" "bio19"
+#> attr(,"to_remove")
+#>  [1] "bio01"    "bio04"    "bio05"    "bio06"    "bio07"    "bio10"   
+#>  [7] "bio11"    "bio12"    "bio13"    "bio14"    "bio16"    "bio17"   
+#> [13] "bio18"    "altitude"
+```

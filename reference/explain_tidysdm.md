@@ -97,8 +97,9 @@ explain_tidysdm(
 
 - y:
 
-  numeric vector with outputs/scores. If provided, then it shall have
-  the same size as `data`
+  a factor with the response, with presences as the reference level (it
+  will be converted to 1 for presences and 0 for absences). If provided,
+  then it shall have the same size as `data`
 
 - predict_function:
 
@@ -110,10 +111,8 @@ explain_tidysdm(
   Character or numeric containing either column name or column number in
   the model prediction object of the class that should be considered as
   positive (i.e. the class that is associated with probability 1). If
-  NULL, the second column of the output will be taken for binary
-  classification. For a multiclass classification setting, that
-  parameter cause switch to binary classification mode with one vs
-  others probabilities.
+  NULL, the first column of the output will be taken for binary
+  classification.
 
 - residual_function:
 
@@ -152,12 +151,11 @@ explain_tidysdm(
 - model_info:
 
   a named list (`package`, `version`, `type`) containing information
-  about model. If `NULL`, `DALEX` will seek for information on it's own.
+  about model. If `NULL`, `DALEX` will seek for information on its own.
 
 - type:
 
-  type of a model, either `classification` or `regression`. If not
-  specified then `type` will be extracted from `model_info`.
+  type of a model, only `classification` is supported.
 
 - by_workflow:
 
@@ -177,6 +175,12 @@ Note that, if the response variable is passed directly, `y` should be a
 factor with presence as a reference level. To check that `y` is
 formatted correctly, use
 [`check_sdm_presence()`](https://evolecolgroup.github.io/tidysdm/reference/check_sdm_presence.md).
+The response is passed to DALEX as a numeric vector, with 1 for
+presences and 0 for absences (or background), as expected by the DALEX
+loss functions for classification (e.g. for computing variable
+importance). For this reason, `predict_function_target_column` uses by
+default the first column of the prediction output, which is assumed to
+be the presence class.
 
 ## Examples
 
@@ -190,72 +194,68 @@ lacerta_explainer <- explain_tidysdm(tidysdm::lacerta_ensemble)
 #>   -> data              :  tibble converted into a data.frame 
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  predict_function 
-#>   -> predicted values  :  No value for predict function target column. (  default  )
-#>   -> model_info        :  package tidysdm , ver. 1.0.4 , task classification (  default  ) 
+#>   -> predicted values  :  Predict function column set to:  1 (  OK  )
+#>   -> model_info        :  package tidysdm , ver. 1.1.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.02117606 , mean =  0.2977721 , max =  0.8709933  
+#>   -> predicted values  :  numerical, min =  0.07564076 , mean =  0.3041935 , max =  0.6530666  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.6238706 , mean =  -0.04777213 , max =  0.6884733  
+#>   -> residuals         :  numerical, min =  -0.6215659 , mean =  -0.0541935 , max =  0.7636542  
 #>   A new explainer has been created!  
 # by workflow
 explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble,
   by_workflow = TRUE
 )
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_glm 
 #>   -> data              :  448  rows  4  cols 
 #>   -> data              :  tibble converted into a data.frame 
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  yhat.workflow  will be used (  default  )
-#>   -> predicted values  :  No value for predict function target column. (  default  )
-#>   -> model_info        :  package tidymodels , ver. 1.4.1 , task classification (  default  ) 
+#>   -> predicted values  :  Predict function column set to:  1 (  OK  )
+#>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.2554356 , mean =  0.75 , max =  0.9838188  
+#>   -> predicted values  :  numerical, min =  0.02270917 , mean =  0.25 , max =  0.7256425  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.9838188 , mean =  -0.5 , max =  0.6967523  
+#>   -> residuals         :  numerical, min =  -0.7256425 , mean =  -5.338275e-13 , max =  0.9248603  
 #>   A new explainer has been created!  
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_rf 
 #>   -> data              :  448  rows  4  cols 
 #>   -> data              :  tibble converted into a data.frame 
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  yhat.workflow  will be used (  default  )
-#>   -> predicted values  :  No value for predict function target column. (  default  )
-#>   -> model_info        :  package tidymodels , ver. 1.4.1 , task classification (  default  ) 
+#>   -> predicted values  :  Predict function column set to:  1 (  OK  )
+#>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.07413889 , mean =  0.7493837 , max =  1  
+#>   -> predicted values  :  numerical, min =  0 , mean =  0.2532755 , max =  0.8715706  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -1 , mean =  -0.4993837 , max =  0.9258611  
+#>   -> residuals         :  numerical, min =  -0.5739373 , mean =  -0.003275539 , max =  0.6111786  
 #>   A new explainer has been created!  
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_gbm 
 #>   -> data              :  448  rows  4  cols 
 #>   -> data              :  tibble converted into a data.frame 
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  yhat.workflow  will be used (  default  )
-#>   -> predicted values  :  No value for predict function target column. (  default  )
-#>   -> model_info        :  package tidymodels , ver. 1.4.1 , task classification (  default  ) 
+#>   -> predicted values  :  Predict function column set to:  1 (  OK  )
+#>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.003044844 , mean =  0.7499699 , max =  0.9997277  
+#>   -> predicted values  :  numerical, min =  0.182971 , mean =  0.2500851 , max =  0.3250544  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.9997277 , mean =  -0.4999699 , max =  0.9969552  
+#>   -> residuals         :  numerical, min =  -0.3250544 , mean =  -8.50523e-05 , max =  0.817029  
 #>   A new explainer has been created!  
-#> Warning: Unknown or uninitialised column: `pre`.
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_maxent 
 #>   -> data              :  448  rows  4  cols 
 #>   -> data              :  tibble converted into a data.frame 
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  yhat.workflow  will be used (  default  )
-#>   -> predicted values  :  No value for predict function target column. (  default  )
-#>   -> model_info        :  package tidymodels , ver. 1.4.1 , task classification (  default  ) 
+#>   -> predicted values  :  Predict function column set to:  1 (  OK  )
+#>   -> model_info        :  package tidymodels , ver. 1.5.0 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
-#>   -> predicted values  :  numerical, min =  0.04779839 , mean =  0.5595578 , max =  0.9341279  
+#>   -> predicted values  :  numerical, min =  0.09688283 , mean =  0.4634134 , max =  0.9488825  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.9341279 , mean =  -0.3095578 , max =  0.9283669  
+#>   -> residuals         :  numerical, min =  -0.9488825 , mean =  -0.2134134 , max =  0.7828807  
 #>   A new explainer has been created!  
 # }
 ```

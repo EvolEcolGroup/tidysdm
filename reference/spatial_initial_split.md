@@ -8,7 +8,13 @@ used to generate the initial split.
 ## Usage
 
 ``` r
-spatial_initial_split(data, prop, strategy, ...)
+spatial_initial_split(
+  data,
+  prop_test,
+  strategy,
+  ...,
+  prop = lifecycle::deprecated()
+)
 ```
 
 ## Arguments
@@ -17,21 +23,35 @@ spatial_initial_split(data, prop, strategy, ...)
 
   A dataset (data.frame or tibble)
 
-- prop:
+- prop_test:
 
-  The proportion of data to be retained for modelling/analysis. This
+  The (approximate) proportion of data to be used for testing (note that
+  this differs from
+  [`rsample::initial_split()`](https://rsample.tidymodels.org/reference/initial_split.html),
+  where `prop` is the proportion of data used for training). This
   parameter is used to define the appropriate number of partitions for
-  the selected `strategy`. For example, if `prop = 0.2`, then 5
+  the selected `strategy`. For example, if `prop_test = 0.2`, then 5
   partitions will be created and one of these will be used as the
-  testing set. Set to NULL for leave-one-out crossvalidation.
+  testing set (leaving 80% of the data for training). Set to `NULL` for
+  leave-one-out crossvalidation.
 
 - strategy:
 
-  A sampling strategy from `spatialsample`
+  A sampling strategy from `spatialsample`, given either as a function
+  (e.g. `spatial_block_cv` or
+  [`spatialsample::spatial_block_cv`](https://spatialsample.tidymodels.org/reference/spatial_block_cv.html))
+  or as the name of that function (e.g. `"spatial_block_cv"`). A name is
+  convenient when the strategy is chosen programmatically, for example
+  from a configuration file.
 
 - ...:
 
-  parameters to be passed to the `strategy`
+  parameters to be passed to the `strategy` function (with the exception
+  of `v` which is calculated internally based on `prop_test`)
+
+- prop:
+
+  Deprecated; use `prop_test` instead.
 
 ## Value
 
@@ -46,7 +66,7 @@ functions to extract the data in each split.
 ``` r
 set.seed(123)
 block_initial <- spatial_initial_split(boston_canopy,
-  prop = 1 / 5, spatial_block_cv
+  prop_test = 1 / 5, strategy = spatial_block_cv
 )
 testing(block_initial)
 #> Simple feature collection with 153 features and 18 fields
@@ -56,7 +76,7 @@ testing(block_initial)
 #> Projected CRS: NAD83 / Massachusetts Mainland (ftUS)
 #> # A tibble: 153 × 19
 #>    grid_id land_area canopy_gain canopy_loss canopy_no_change canopy_area_2014
-#>    <chr>       <dbl>       <dbl>       <dbl>            <dbl>            <dbl>
+#>  * <chr>       <dbl>       <dbl>       <dbl>            <dbl>            <dbl>
 #>  1 M-9      2690727.      52443.      53467.          304239.          357706.
 #>  2 Q-21     2690727.      54712.     101816.         1359305.         1461121.
 #>  3 AB-23     725043.      13737.      13278.           52628.           65906.
@@ -82,7 +102,7 @@ training(block_initial)
 #> Projected CRS: NAD83 / Massachusetts Mainland (ftUS)
 #> # A tibble: 529 × 19
 #>    grid_id land_area canopy_gain canopy_loss canopy_no_change canopy_area_2014
-#>    <chr>       <dbl>       <dbl>       <dbl>            <dbl>            <dbl>
+#>  * <chr>       <dbl>       <dbl>       <dbl>            <dbl>            <dbl>
 #>  1 AB-4      795045.      15323.       3126.           53676.           56802.
 #>  2 I-33      265813.       8849.      11795.           78677.           90472.
 #>  3 AO-9      270153        6187.       1184.           26930.           28114.
@@ -100,4 +120,10 @@ training(block_initial)
 #> #   mean_temp_morning <dbl>, mean_temp_evening <dbl>, mean_temp <dbl>,
 #> #   mean_heat_index_morning <dbl>, mean_heat_index_evening <dbl>,
 #> #   mean_heat_index <dbl>, geometry <MULTIPOLYGON [US_survey_foot]>
+
+# the strategy can also be given by name, e.g. from a configuration file
+cfg <- list(prop_test = 1 / 5, strategy = "spatial_block_cv")
+block_initial <- spatial_initial_split(boston_canopy,
+  prop_test = cfg$prop_test, strategy = cfg$strategy
+)
 ```

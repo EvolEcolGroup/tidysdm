@@ -30,3 +30,14 @@ grid_offset(data)
 ## Value
 
 the grid offset
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+grid_offset(lacerta_thin)
+#>      xmin      ymin 
+#> -470780.3 -403227.3 
+```

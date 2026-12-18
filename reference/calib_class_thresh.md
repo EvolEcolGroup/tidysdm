@@ -9,16 +9,25 @@ how predictions are combined. `calib_class_threshold` considers the four
 possible combining options available via the parameter `fun` in
 [predict.simple_ensemble](https://evolecolgroup.github.io/tidysdm/reference/predict.simple_ensemble.md);
 note that the weighted functions `weighted_mean` and `weighted_median`
-use weights based on the metric used to tune the ensemble, and so they
-might make little sense if used in conjunction with a different metric.
-The updated simple ensemble contains information on the optimal
-thresholds for the given combination of `class_thresh`, `metric_thresh`
-and `fun`, and these will be used when predicting classes with
+use weights based on the metric in `metric_thresh` when it is provided,
+or on the metric used to tune the ensemble otherwise. The updated simple
+ensemble contains information on the optimal thresholds for the given
+combination of `class_thresh`, `metric_thresh` and `fun`, and these will
+be used when predicting classes with
 [predict.simple_ensemble](https://evolecolgroup.github.io/tidysdm/reference/predict.simple_ensemble.md).
 
 ## Usage
 
 ``` r
+calib_class_thresh(object, class_thresh, metric_thresh = NULL)
+
+# Default S3 method
+calib_class_thresh(object, class_thresh, metric_thresh = NULL)
+
+# S3 method for class 'simple_ensemble'
+calib_class_thresh(object, class_thresh, metric_thresh = NULL)
+
+# S3 method for class 'repeat_ensemble'
 calib_class_thresh(object, class_thresh, metric_thresh = NULL)
 ```
 
@@ -63,6 +72,7 @@ tibble with columns:
 ## Examples
 
 ``` r
+# for a simple ensemble
 test_ens <- simple_ensemble() %>%
   add_member(two_class_res[1:3, ], metric = "roc_auc")
 test_ens <- calib_class_thresh(test_ens, class_thresh = "tss_max")
@@ -74,14 +84,46 @@ collect_class_thresh(test_ens)
 #>    <list>       <list>        <chr>                 <dbl>
 #>  1 <chr [1]>    <NULL>        mean                  0.544
 #>  2 <chr [1]>    <NULL>        median                0.545
-#>  3 <chr [1]>    <NULL>        weighted_mean         0.544
-#>  4 <chr [1]>    <NULL>        weighted_median       0.447
+#>  3 <chr [1]>    <NULL>        weighted_mean         0.558
+#>  4 <chr [1]>    <NULL>        weighted_median       0.545
 #>  5 <chr [1]>    <NULL>        mean                  0.544
-#>  6 <chr [1]>    <NULL>        median                0.451
-#>  7 <chr [1]>    <NULL>        weighted_mean         0.544
-#>  8 <chr [1]>    <NULL>        weighted_median       0.447
+#>  6 <chr [1]>    <NULL>        median                0.452
+#>  7 <chr [1]>    <NULL>        weighted_mean         0.558
+#>  8 <chr [1]>    <NULL>        weighted_median       0.452
 #>  9 <chr [2]>    <NULL>        mean                  0.350
-#> 10 <chr [2]>    <NULL>        median                0.351
-#> 11 <chr [2]>    <NULL>        weighted_mean         0.350
-#> 12 <chr [2]>    <NULL>        weighted_median       0.310
+#> 10 <chr [2]>    <NULL>        median                0.350
+#> 11 <chr [2]>    <NULL>        weighted_mean         0.348
+#> 12 <chr [2]>    <NULL>        weighted_median       0.350
+# for a repeat ensemble
+rep_ens_calib <- calib_class_thresh(lacerta_rep_ens,
+  class_thresh = "tss_max"
+)
+collect_class_thresh(rep_ens_calib)
+#> $rep_01
+#> # A tibble: 4 × 4
+#>   class_thresh metric_thresh fun             optim_value
+#>   <list>       <list>        <chr>                 <dbl>
+#> 1 <chr [1]>    <NULL>        mean                  0.340
+#> 2 <chr [1]>    <NULL>        median                0.340
+#> 3 <chr [1]>    <NULL>        weighted_mean         0.336
+#> 4 <chr [1]>    <NULL>        weighted_median       0.281
+#> 
+#> $rep_02
+#> # A tibble: 4 × 4
+#>   class_thresh metric_thresh fun             optim_value
+#>   <list>       <list>        <chr>                 <dbl>
+#> 1 <chr [1]>    <NULL>        mean                  0.364
+#> 2 <chr [1]>    <NULL>        median                0.364
+#> 3 <chr [1]>    <NULL>        weighted_mean         0.371
+#> 4 <chr [1]>    <NULL>        weighted_median       0.280
+#> 
+#> $rep_03
+#> # A tibble: 4 × 4
+#>   class_thresh metric_thresh fun             optim_value
+#>   <list>       <list>        <chr>                 <dbl>
+#> 1 <chr [1]>    <NULL>        mean                  0.304
+#> 2 <chr [1]>    <NULL>        median                0.304
+#> 3 <chr [1]>    <NULL>        weighted_mean         0.303
+#> 4 <chr [1]>    <NULL>        weighted_median       0.295
+#> 
 ```

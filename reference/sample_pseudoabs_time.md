@@ -114,7 +114,49 @@ first level to be the event)
 
 ## Details
 
-\#' @details Note that the time axis of the raster should be in
-`POSIXct` or `Date` format, or use \`tstep="years"'. See
+Note that the time axis of the raster should be in `POSIXct` or `Date`
+format, or use `tstep="years"`. See
 [`terra::time()`](https://rspatial.github.io/terra/reference/time.html)
 for details on how to set the time axis.
+
+## Examples
+
+``` r
+# a small raster with three time steps
+grid_raster <- terra::rast(matrix(1:64, ncol = 8, byrow = TRUE),
+  extent = terra::ext(c(-2, 2, -2, 2)), crs = "lonlat"
+)
+grid_raster <- c(grid_raster, grid_raster, grid_raster)
+terra::time(grid_raster) <- as.Date(
+  c("2000-01-01", "2010-01-01", "2020-01-01")
+)
+# presences with their dates
+locations <- data.frame(
+  lon = c(0.8, 1.9, 0.7, 0.4, 0.45),
+  lat = c(1.3, -1.8, -0.9, 1.2, 1.25),
+  time = lubridate::ymd(c(
+    "2000-03-01", "2010-06-01", "2010-07-01", "2020-01-01", "2020-02-01"
+  ), tz = "UTC")
+)
+set.seed(123)
+sample_pseudoabs_time(locations,
+  raster = grid_raster, n_per_presence = 2,
+  coords = c("lon", "lat")
+)
+#>      lon   lat     class  time_step
+#> 1   1.75  0.25 pseudoabs 2000-01-01
+#> 2   1.75  1.25 pseudoabs 2000-01-01
+#> 3  -0.25 -1.25 pseudoabs 2010-01-01
+#> 4   0.75  1.25 pseudoabs 2010-01-01
+#> 5  -0.75  1.75 pseudoabs 2010-01-01
+#> 6  -1.25 -0.75 pseudoabs 2010-01-01
+#> 7  -0.75 -1.25 pseudoabs 2020-01-01
+#> 8   1.25 -1.25 pseudoabs 2020-01-01
+#> 9  -0.25 -0.75 pseudoabs 2020-01-01
+#> 10  0.75 -0.25 pseudoabs 2020-01-01
+#> 11  0.80  1.30  presence 2000-03-01
+#> 12  1.90 -1.80  presence 2010-06-01
+#> 13  0.70 -0.90  presence 2010-07-01
+#> 14  0.40  1.20  presence 2020-01-01
+#> 15  0.45  1.25  presence 2020-02-01
+```

@@ -51,7 +51,8 @@ maxnet_fit(
 
 - ...:
 
-  currently not used.
+  additional arguments passed to
+  [`maxnet::maxnet()`](https://rdrr.io/pkg/maxnet/man/maxnet.html).
 
 ## Value
 
@@ -115,7 +116,7 @@ data("bradypus", package = "maxnet")
 bradypus_tb <- tibble::as_tibble(bradypus) %>%
   dplyr::mutate(presence = relevel(
     factor(
-      dplyr::case_match(presence, 1 ~ "presence", 0 ~ "absence")
+      dplyr::recode_values(presence, 1 ~ "presence", 0 ~ "absence")
     ),
     ref = "presence"
   ))

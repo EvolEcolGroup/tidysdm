@@ -58,3 +58,22 @@ matters! You need to use the syntax `recipe(x=sf_obj, formula=class~.)`
 for the method to successfully detect the
 [sf::sf](https://r-spatial.github.io/sf/reference/sf.html) object.
 Starting with `formula` will fail.
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+# the coordinates become a role of their own, and are not used as predictors
+lacerta_rec <- recipe(lacerta_thin, formula = class ~ .)
+lacerta_rec
+#> 
+#> ── Recipe ──────────────────────────────────────────────────────────────────────
+#> 
+#> ── Inputs 
+#> Number of variables by role
+#> outcome:    1
+#> predictor: 20
+#> coords:     2
+```

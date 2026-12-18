@@ -13,8 +13,10 @@
 <url><loc>https://evolecolgroup.github.io/tidysdm/news/index.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/add_member.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/add_repeat.html</loc></url>
+<url><loc>https://evolecolgroup.github.io/tidysdm/reference/autoplot.repeat_ensemble.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/autoplot.simple_ensemble.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/autoplot.spatial_initial_split.html</loc></url>
+<url><loc>https://evolecolgroup.github.io/tidysdm/reference/blockcv2initial_split.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/blockcv2rsample.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/boyce_cont.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/calib_class_thresh.html</loc></url>
@@ -34,6 +36,8 @@
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/form_resp.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/gam_formula.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/geom_split_violin.html</loc></url>
+<url><loc>https://evolecolgroup.github.io/tidysdm/reference/get_repeat.html</loc></url>
+<url><loc>https://evolecolgroup.github.io/tidysdm/reference/glm_quad_fit.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/grid_cellsize.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/grid_offset.html</loc></url>
 <url><loc>https://evolecolgroup.github.io/tidysdm/reference/horses.html</loc></url>

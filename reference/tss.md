@@ -18,6 +18,9 @@ tss(
   event_level = "first",
   ...
 )
+
+# S3 method for class 'sf'
+tss(data, ...)
 ```
 
 ## Arguments
@@ -79,7 +82,7 @@ same as the number of groups.
 
 ## Details
 
-*sensitivity*+*specificity* +1
+*sensitivity* + *specificity* - 1
 
 This function is a wrapper around
 [`yardstick::j_index()`](https://yardstick.tidymodels.org/reference/j_index.html),

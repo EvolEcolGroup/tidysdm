@@ -25,17 +25,18 @@ When we load `tidysdm`, it automatically loads `tidymodels` and all
 associated packages necessary to fit models:
 
 ``` r
+
 library(tidysdm)
 #> Loading required package: tidymodels
-#> ── Attaching packages ────────────────────────────────────── tidymodels 1.4.1 ──
-#> ✔ broom        1.0.11     ✔ recipes      1.3.1 
-#> ✔ dials        1.4.2      ✔ rsample      1.3.1 
-#> ✔ dplyr        1.1.4      ✔ tailor       0.1.0 
-#> ✔ ggplot2      4.0.1      ✔ tidyr        1.3.1 
-#> ✔ infer        1.0.9      ✔ tune         2.0.1 
-#> ✔ modeldata    1.5.1      ✔ workflows    1.3.0 
-#> ✔ parsnip      1.4.0      ✔ workflowsets 1.1.1 
-#> ✔ purrr        1.2.0      ✔ yardstick    1.3.2
+#> ── Attaching packages ────────────────────────────────────── tidymodels 1.5.0 ──
+#> ✔ broom        1.0.13     ✔ recipes      1.4.0 
+#> ✔ dials        1.4.5      ✔ rsample      1.3.2 
+#> ✔ dplyr        1.2.1      ✔ tailor       0.1.0 
+#> ✔ ggplot2      4.0.5      ✔ tidyr        1.3.2 
+#> ✔ infer        1.1.0      ✔ tune         2.1.0 
+#> ✔ modeldata    1.6.0      ✔ workflows    1.3.0 
+#> ✔ parsnip      1.7.0      ✔ workflowsets 1.1.1 
+#> ✔ purrr        1.3.0      ✔ yardstick    1.5.0
 #> ── Conflicts ───────────────────────────────────────── tidymodels_conflicts() ──
 #> ✖ purrr::discard() masks scales::discard()
 #> ✖ dplyr::filter()  masks stats::filter()
@@ -53,6 +54,7 @@ from GBIF Occurrence Download (6 July 2023)
 the `tidysdm` package:
 
 ``` r
+
 data(lacerta)
 head(lacerta)
 #> # A tibble: 6 × 3
@@ -74,6 +76,7 @@ are flagged as problematic, rather than just accepting them as we do
 here:
 
 ``` r
+
 # download presences
 library(rgbif)
 occ_download_get(key = "0068808-230530130749713", path = tempdir())
@@ -103,8 +106,9 @@ coordinates into an `sf` object, and set its projections to standard
 ‘lonlat’ using the proj4 string “+proj=longlat”.
 
 ``` r
+
 library(sf)
-#> Linking to GEOS 3.12.1, GDAL 3.8.4, PROJ 9.4.0; sf_use_s2() is TRUE
+#> Linking to GEOS 3.14.1, GDAL 3.12.2, PROJ 9.7.1; sf_use_s2() is TRUE
 lacerta <- st_as_sf(lacerta, coords = c("longitude", "latitude"))
 st_crs(lacerta) <- "+proj=longlat"
 ```
@@ -124,6 +128,7 @@ to the Iberian peninsula, where our lizard lives.
 For this example:
 
 ``` r
+
 library(pastclim)
 download_dataset(dataset = "WorldClim_2.1_10m")
 land_mask <-
@@ -146,7 +151,6 @@ land_mask <- mask(land_mask, iberia_poly)
 ```
 
     #> Loading required package: terra
-    #> terra 1.8.86
     #> 
     #> Attaching package: 'terra'
     #> The following object is masked from 'package:tidyr':
@@ -164,6 +168,7 @@ For plotting, we will take advantage of `tidyterra`, which makes
 handling of `terra` rasters with `ggplot` a breeze.
 
 ``` r
+
 library(tidyterra)
 #> 
 #> Attaching package: 'tidyterra'
@@ -201,6 +206,7 @@ In this case, we will use a Albers Equal Area Conic projection centred
 on the Iberian peninsula, with km as units. The proj4 string is:
 
 ``` r
+
 iberia_proj4 <-
   "+proj=aea +lon_0=-4.0 +lat_1=36.8 +lat_2=42.6 +lat_0=39.7 +datum=WGS84 +units=m +no_defs"
 ```
@@ -209,6 +215,7 @@ For rasters (maps), we use the `terra` function `project` to change the
 CRS. We pass the raster object and the proj4 string as arguments:
 
 ``` r
+
 land_mask <- terra::project(land_mask, y = iberia_proj4)
 ```
 
@@ -216,6 +223,7 @@ Now we need to project the data points to the same CRS as the raster. We
 will do so using the appropriate `sf` function:
 
 ``` r
+
 lacerta <- st_transform(lacerta, iberia_proj4)
 ```
 
@@ -223,6 +231,7 @@ Plotting the data, we will see that the shape of the land mask has
 slightly changed following the new projection.
 
 ``` r
+
 ggplot() +
   geom_spatraster(data = land_mask, aes(fill = land_mask_1985)) +
   geom_sf(data = lacerta) +
@@ -237,6 +246,7 @@ Now, we thin the observations to have one per cell in the raster (given
 our project, each cell is approximately the same size):
 
 ``` r
+
 set.seed(1234567)
 lacerta <- thin_by_cell(lacerta, raster = land_mask)
 nrow(lacerta)
@@ -244,6 +254,7 @@ nrow(lacerta)
 ```
 
 ``` r
+
 pres_data <- terra::extract(land_mask, lacerta)
 summary(pres_data)
 #>        ID      land_mask_1985
@@ -256,6 +267,7 @@ summary(pres_data)
 ```
 
 ``` r
+
 ggplot() +
   geom_spatraster(data = land_mask, aes(fill = land_mask_1985)) +
   geom_sf(data = lacerta) +
@@ -271,6 +283,7 @@ a a convenient conversion function,
 to avoid having to write lots of zeroes:
 
 ``` r
+
 set.seed(1234567)
 lacerta_thin <- thin_by_dist(lacerta, dist_min = km2m(20))
 nrow(lacerta_thin)
@@ -280,6 +293,7 @@ nrow(lacerta_thin)
 Let’s see what we have left of our points:
 
 ``` r
+
 ggplot() +
   geom_spatraster(data = land_mask, aes(fill = land_mask_1985)) +
   geom_sf(data = lacerta_thin) +
@@ -306,6 +320,7 @@ covering the same geographic region of the Iberian peninsula from GBIF
 <https://doi.org/10.15468/dl.53js5z>:
 
 ``` r
+
 library(rgbif)
 occ_download_get(key = "0121761-240321170329656", path = tempdir())
 library(readr)
@@ -324,6 +339,7 @@ same defined before) for the background. If the projections do not
 correspond the analyses will stop giving an error message.
 
 ``` r
+
 # convert to an sf object
 lacertidae_background <- st_as_sf(lacertidae_background,
   coords = c("longitude", "latitude")
@@ -339,6 +355,7 @@ cell is to be used as a background point). We will also mask the
 resulting background raster to match the land mask of interest.
 
 ``` r
+
 lacertidae_background_raster <- rasterize(lacertidae_background,
   land_mask,
   fun = "count"
@@ -355,6 +372,7 @@ ggplot() +
 ![](tidysdm_files/figure-html/background_to_raster-1.png)
 
 ``` r
+
 guides(fill = "none")
 #> <Guides[1] ggproto object>
 #> 
@@ -367,6 +385,7 @@ using the ‘bias’ method to represent this heterogeneity in sampling
 effort:
 
 ``` r
+
 set.seed(1234567)
 lacerta_thin <- sample_background(
   data = lacerta_thin, raster = lacertidae_background_raster,
@@ -380,6 +399,7 @@ lacerta_thin <- sample_background(
 Let’s see our presences and background:
 
 ``` r
+
 ggplot() +
   geom_spatraster(data = land_mask, aes(fill = land_mask_1985)) +
   geom_sf(data = lacerta_thin, aes(col = class)) +
@@ -394,6 +414,7 @@ available (but you do not have to use `pastclim`, you could use any
 raster dataset you have access to, loading it directly with `terra`).
 
 ``` r
+
 download_dataset("WorldClim_2.1_10m")
 climate_vars <- get_vars_for_dataset("WorldClim_2.1_10m")
 climate_present <- pastclim::region_slice(
@@ -420,12 +441,14 @@ And now we project the climate variables in the same way as we did for
 all previous spatial data:
 
 ``` r
+
 climate_present <- terra::project(climate_present, y = iberia_proj4)
 ```
 
 Next, we extract climate for all presences and background points:
 
 ``` r
+
 lacerta_thin <- lacerta_thin %>%
   bind_cols(terra::extract(climate_present, lacerta_thin, ID = FALSE))
 ```
@@ -434,49 +457,50 @@ Before going forward with the analysis, we should make sure that there
 are no missing values in the climate that we extracted:
 
 ``` r
+
 summary(lacerta_thin)
 #>         class              geometry       bio01            bio02       
-#>  presence  :112   POINT        :448   Min.   : 3.748   Min.   : 5.920  
-#>  background:336   epsg:NA      :  0   1st Qu.:12.334   1st Qu.: 8.955  
-#>                   +proj=aea ...:  0   Median :14.048   Median : 9.793  
-#>                                       Mean   :13.737   Mean   :10.009  
-#>                                       3rd Qu.:15.751   3rd Qu.:10.948  
-#>                                       Max.   :18.194   Max.   :13.911  
+#>  presence  :112   POINT        :448   Min.   : 2.611   Min.   : 5.670  
+#>  background:336   epsg:NA      :  0   1st Qu.:12.122   1st Qu.: 8.924  
+#>                   +proj=aea ...:  0   Median :13.666   Median : 9.620  
+#>                                       Mean   :13.511   Mean   : 9.811  
+#>                                       3rd Qu.:15.441   3rd Qu.:10.676  
+#>                                       Max.   :18.176   Max.   :13.805  
 #>      bio03           bio04           bio05           bio06       
-#>  Min.   :32.96   Min.   :320.6   Min.   :20.17   Min.   :-7.722  
-#>  1st Qu.:38.25   1st Qu.:463.2   1st Qu.:24.83   1st Qu.: 1.137  
-#>  Median :40.35   Median :547.9   Median :27.73   Median : 3.374  
-#>  Mean   :40.45   Mean   :533.8   Mean   :27.81   Mean   : 2.945  
-#>  3rd Qu.:42.46   3rd Qu.:609.0   3rd Qu.:30.90   3rd Qu.: 5.087  
-#>  Max.   :47.59   Max.   :734.9   Max.   :35.95   Max.   : 8.396  
+#>  Min.   :32.96   Min.   :301.8   Min.   :18.97   Min.   :-8.773  
+#>  1st Qu.:38.13   1st Qu.:451.5   1st Qu.:24.66   1st Qu.: 1.062  
+#>  Median :40.18   Median :541.7   Median :27.18   Median : 3.259  
+#>  Mean   :40.33   Mean   :527.0   Mean   :27.35   Mean   : 2.885  
+#>  3rd Qu.:42.46   3rd Qu.:600.0   3rd Qu.:29.85   3rd Qu.: 5.030  
+#>  Max.   :47.59   Max.   :740.3   Max.   :35.56   Max.   : 8.786  
 #>      bio07           bio08            bio09            bio10      
-#>  Min.   :14.74   Min.   :-2.000   Min.   : 2.829   Min.   :12.25  
-#>  1st Qu.:21.95   1st Qu.: 7.953   1st Qu.:17.969   1st Qu.:18.66  
-#>  Median :25.02   Median :10.048   Median :19.817   Median :20.68  
-#>  Mean   :24.86   Mean   :10.332   Mean   :19.479   Mean   :20.66  
-#>  3rd Qu.:27.75   3rd Qu.:12.424   3rd Qu.:22.681   3rd Qu.:22.96  
-#>  Max.   :33.70   Max.   :20.716   Max.   :25.852   Max.   :25.90  
-#>      bio11            bio12            bio13            bio14      
-#>  Min.   :-3.481   Min.   : 243.5   Min.   : 33.00   Min.   : 0.00  
-#>  1st Qu.: 6.233   1st Qu.: 553.9   1st Qu.: 81.83   1st Qu.: 6.00  
-#>  Median : 8.144   Median : 740.9   Median :106.29   Median :15.03  
-#>  Mean   : 7.670   Mean   : 838.0   Mean   :116.89   Mean   :19.45  
-#>  3rd Qu.: 9.820   3rd Qu.:1119.0   3rd Qu.:144.27   3rd Qu.:28.13  
-#>  Max.   :12.647   Max.   :1732.6   Max.   :249.79   Max.   :73.84  
-#>      bio15           bio16           bio17            bio18       
-#>  Min.   :15.98   Min.   : 94.8   Min.   : 14.60   Min.   : 18.61  
-#>  1st Qu.:34.43   1st Qu.:221.3   1st Qu.: 36.78   1st Qu.: 41.41  
-#>  Median :50.53   Median :296.3   Median : 75.04   Median : 80.16  
-#>  Mean   :46.89   Mean   :324.3   Mean   : 83.89   Mean   : 93.95  
-#>  3rd Qu.:57.32   3rd Qu.:404.4   3rd Qu.:123.58   3rd Qu.:142.16  
-#>  Max.   :77.95   Max.   :695.0   Max.   :260.54   Max.   :264.12  
-#>      bio19           altitude      
-#>  Min.   : 71.39   Min.   :  20.12  
-#>  1st Qu.:171.93   1st Qu.: 170.51  
-#>  Median :277.38   Median : 419.39  
-#>  Mean   :298.73   Mean   : 509.95  
-#>  3rd Qu.:383.86   3rd Qu.: 698.54  
-#>  Max.   :694.98   Max.   :2056.80
+#>  Min.   :14.27   Min.   :-2.000   Min.   : 3.306   Min.   :11.24  
+#>  1st Qu.:21.69   1st Qu.: 7.670   1st Qu.:17.916   1st Qu.:18.56  
+#>  Median :24.59   Median : 9.949   Median :19.585   Median :20.05  
+#>  Mean   :24.46   Mean   :10.063   Mean   :19.200   Mean   :20.35  
+#>  3rd Qu.:27.31   3rd Qu.:12.441   3rd Qu.:22.038   3rd Qu.:22.38  
+#>  Max.   :33.93   Max.   :20.716   Max.   :25.705   Max.   :25.87  
+#>      bio11            bio12            bio13            bio14       
+#>  Min.   :-4.612   Min.   : 224.0   Min.   : 31.14   Min.   : 0.000  
+#>  1st Qu.: 5.892   1st Qu.: 564.0   1st Qu.: 82.77   1st Qu.: 7.083  
+#>  Median : 8.009   Median : 782.7   Median :108.32   Median :16.643  
+#>  Mean   : 7.525   Mean   : 858.5   Mean   :118.75   Mean   :20.716  
+#>  3rd Qu.: 9.679   3rd Qu.:1121.9   3rd Qu.:144.89   3rd Qu.:31.028  
+#>  Max.   :12.819   Max.   :1732.6   Max.   :249.79   Max.   :73.841  
+#>      bio15           bio16            bio17            bio18       
+#>  Min.   :17.19   Min.   : 89.42   Min.   : 13.07   Min.   : 16.07  
+#>  1st Qu.:32.78   1st Qu.:223.80   1st Qu.: 40.29   1st Qu.: 47.29  
+#>  Median :48.54   Median :305.89   Median : 81.91   Median : 88.96  
+#>  Mean   :45.96   Mean   :330.42   Mean   : 87.51   Mean   : 97.68  
+#>  3rd Qu.:56.95   3rd Qu.:404.75   3rd Qu.:124.84   3rd Qu.:150.08  
+#>  Max.   :77.95   Max.   :712.91   Max.   :260.54   Max.   :264.12  
+#>      bio19          altitude      
+#>  Min.   : 72.1   Min.   :  11.97  
+#>  1st Qu.:176.6   1st Qu.: 166.69  
+#>  Median :286.6   Median : 434.13  
+#>  Mean   :305.5   Mean   : 522.41  
+#>  3rd Qu.:389.0   3rd Qu.: 715.14  
+#>  Max.   :712.9   Max.   :2228.18
 ```
 
 We can see that there are no missing values in any of the extracted
@@ -494,6 +518,7 @@ are interested in these variables: “bio06”, “bio05”, “bio13”, “bio
 background using violin plots:
 
 ``` r
+
 lacerta_thin %>% plot_pres_vs_bg(class)
 ```
 
@@ -503,19 +528,21 @@ between presences and the background. We can formally quantify the
 mismatch between the two by computing the overlap:
 
 ``` r
+
 lacerta_thin %>% dist_pres_vs_bg(class)
-#>      bio09      bio12      bio16      bio13      bio10      bio19      bio05 
-#> 0.45046089 0.42716809 0.40839385 0.40784275 0.40752637 0.40267151 0.39335505 
-#>      bio02      bio07      bio08      bio04      bio17      bio15      bio18 
-#> 0.37600379 0.35861798 0.33268356 0.32472686 0.27106995 0.26347515 0.25802874 
-#>      bio01      bio14      bio03   altitude      bio11      bio06 
-#> 0.25403942 0.24900839 0.13560214 0.11578352 0.10760145 0.08284886
+#>      bio16      bio13      bio12      bio19      bio09      bio10      bio05 
+#> 0.39824130 0.39628806 0.39358840 0.38493440 0.36339875 0.32909442 0.32352564 
+#>      bio08      bio07      bio15      bio04      bio02      bio17      bio18 
+#> 0.31952892 0.31895793 0.30802056 0.30536521 0.29980349 0.20488910 0.19306947 
+#>      bio01      bio14      bio03      bio06   altitude      bio11 
+#> 0.18676509 0.16713801 0.12882186 0.09491947 0.09184364 0.08431312
 ```
 
 Again, we can see that the variables of interest seem good candidates
 with a clear signal. Let us then focus on those variables:
 
 ``` r
+
 suggested_vars <- c("bio06", "bio05", "bio13", "bio14", "bio15")
 ```
 
@@ -524,6 +551,7 @@ an issue for several types of models. We can inspect the correlation
 among variables with:
 
 ``` r
+
 pairs(climate_present[[suggested_vars]])
 ```
 
@@ -534,6 +562,7 @@ vs bio14). We can subset to variables below a certain threshold
 correlation (e.g. 0.7) with:
 
 ``` r
+
 climate_present <- climate_present[[suggested_vars]]
 
 vars_uncor <- filter_collinear(climate_present,
@@ -552,6 +581,7 @@ that would also be worth exploring. For this example, we will remove
 bio14 and work with the remaining variables.
 
 ``` r
+
 lacerta_thin <- lacerta_thin %>% select(all_of(c(vars_uncor, "class")))
 climate_present <- climate_present[[vars_uncor]]
 names(climate_present) # variables retained in the end
@@ -568,6 +598,7 @@ automatically replaced by `X` and `Y` columns which are assigned a role
 of `coords`, and thus not used as predictors):
 
 ``` r
+
 lacerta_rec <- recipe(lacerta_thin, formula = class ~ .)
 lacerta_rec
 #> 
@@ -593,6 +624,7 @@ reference level. We can confirm that we have the data correctly
 formatted with:
 
 ``` r
+
 lacerta_thin %>% check_sdm_presence(class)
 #> [1] TRUE
 ```
@@ -614,6 +646,7 @@ due to the non-standard formula notation of GAMs (see the help of
 for an example of how to do this).
 
 ``` r
+
 lacerta_models <-
   # create the workflow_set
   workflow_set(
@@ -645,6 +678,7 @@ sampling) into an `rsample` object suitable to `tisysdm` with the
 function `blockcv2rsample`.
 
 ``` r
+
 library(tidysdm)
 set.seed(105)
 lacerta_cv <- spatial_block_cv(lacerta_thin, v = 5)
@@ -656,15 +690,16 @@ autoplot(lacerta_cv)
 We can check that the splits are reasonably balanced with:
 
 ``` r
+
 check_splits_balance(lacerta_cv, class)
 #> # A tibble: 5 × 4
 #>   presence_assessment background_assessment presence_analysis
 #>                 <int>                 <int>             <int>
-#> 1                  91                   246                21
-#> 2                  91                   276                21
-#> 3                  73                   256                39
-#> 4                 102                   278                10
-#> 5                  91                   288                21
+#> 1                  44                    79                68
+#> 2                  31                    68                81
+#> 3                  12                    71               100
+#> 4                  11                    61               101
+#> 5                  14                    57                98
 #> # ℹ 1 more variable: background_analysis <int>
 ```
 
@@ -673,6 +708,7 @@ computations fast, we will only explore 3 combination of hyperparameters
 per model; this is far too little in real life!):
 
 ``` r
+
 set.seed(1234567)
 lacerta_models <-
   lacerta_models %>%
@@ -682,10 +718,10 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (494ms)
+#> ✔ 1 of 4 resampling: default_glm (396ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (2.6s)
+#> ✔ 2 of 4 tuning:     default_rf (2.1s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
@@ -694,9 +730,9 @@ lacerta_models <-
 #> There were issues with some computations   A: x5
 #> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (8.2s)
+#> ✔ 3 of 4 tuning:     default_gbm (6.8s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (2.1s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.1s)
 ```
 
 Note that `workflow_set` correctly detects that we have no tuning
@@ -704,6 +740,7 @@ parameters for *glm*. We can have a look at the performance of our
 models with:
 
 ``` r
+
 autoplot(lacerta_models)
 ```
 
@@ -717,6 +754,7 @@ boosted tree. When adding members to an ensemble, they are automatically
 fitted to the full training dataset, and so ready to make predictions.
 
 ``` r
+
 lacerta_ensemble <- simple_ensemble() %>%
   add_member(lacerta_models, metric = "boyce_cont")
 lacerta_ensemble
@@ -740,6 +778,7 @@ lacerta_ensemble
 And visualise it
 
 ``` r
+
 autoplot(lacerta_ensemble)
 ```
 
@@ -748,22 +787,23 @@ autoplot(lacerta_ensemble)
 A tabular form of the model metrics can be obtained with:
 
 ``` r
+
 lacerta_ensemble %>% collect_metrics()
 #> # A tibble: 12 × 5
 #>    wflow_id       .metric     mean std_err     n
 #>    <chr>          <chr>      <dbl>   <dbl> <int>
-#>  1 default_glm    boyce_cont 0.443  0.0899     5
-#>  2 default_glm    roc_auc    0.785  0.0391     5
-#>  3 default_glm    tss_max    0.556  0.0745     5
-#>  4 default_rf     boyce_cont 0.600  0.0567     5
-#>  5 default_rf     roc_auc    0.805  0.0449     5
-#>  6 default_rf     tss_max    0.556  0.0856     5
-#>  7 default_gbm    boyce_cont 0.516  0.0500     5
-#>  8 default_gbm    roc_auc    0.800  0.0422     5
-#>  9 default_gbm    tss_max    0.539  0.0844     5
-#> 10 default_maxent boyce_cont 0.427  0.149      5
-#> 11 default_maxent roc_auc    0.784  0.0402     5
-#> 12 default_maxent tss_max    0.557  0.0785     5
+#>  1 default_glm    boyce_cont 0.445  0.112      5
+#>  2 default_glm    roc_auc    0.776  0.0513     5
+#>  3 default_glm    tss_max    0.539  0.0932     5
+#>  4 default_rf     boyce_cont 0.619  0.0742     5
+#>  5 default_rf     roc_auc    0.771  0.0453     5
+#>  6 default_rf     tss_max    0.487  0.0743     5
+#>  7 default_gbm    boyce_cont 0.775  0.0654     5
+#>  8 default_gbm    roc_auc    0.766  0.0398     5
+#>  9 default_gbm    tss_max    0.450  0.0770     5
+#> 10 default_maxent boyce_cont 0.446  0.134      5
+#> 11 default_maxent roc_auc    0.776  0.0501     5
+#> 12 default_maxent tss_max    0.528  0.0896     5
 ```
 
 ## Projecting to the present
@@ -772,6 +812,7 @@ We can now make predictions with this ensemble (using the default option
 of taking the mean of the predictions from each model).
 
 ``` r
+
 prediction_present <- predict_raster(lacerta_ensemble, climate_present)
 ggplot() +
   geom_spatraster(data = prediction_present, aes(fill = mean)) +
@@ -790,6 +831,7 @@ available model predictions (instead of the mean, which is the default).
 The plot does not change much (the models are quite consistent).
 
 ``` r
+
 prediction_present_boyce <- predict_raster(lacerta_ensemble, climate_present,
   metric_thresh = c("boyce_cont", 0.5),
   fun = "median"
@@ -808,6 +850,7 @@ need to calibrate the threshold used to convert probabilities into
 classes (in this case, we optimise the TSS):
 
 ``` r
+
 lacerta_ensemble <- calib_class_thresh(lacerta_ensemble,
   class_thresh = "tss_max",
   metric_thresh = c("boyce_cont", 0.5)
@@ -817,6 +860,7 @@ lacerta_ensemble <- calib_class_thresh(lacerta_ensemble,
 And now we can predict for the whole continent:
 
 ``` r
+
 prediction_present_binary <- predict_raster(lacerta_ensemble,
   climate_present,
   type = "class",
@@ -842,12 +886,14 @@ resolution as the present day data (10 arc-minutes). We first download
 the data:
 
 ``` r
+
 download_dataset("WorldClim_2.1_HadGEM3-GC31-LL_ssp245_10m")
 ```
 
 Let’s see what times are available:
 
 ``` r
+
 get_time_ce_steps("WorldClim_2.1_HadGEM3-GC31-LL_ssp245_10m")
 ```
 
@@ -859,6 +905,7 @@ available.
 Let’s now check the available variables:
 
 ``` r
+
 get_vars_for_dataset("WorldClim_2.1_HadGEM3-GC31-LL_ssp245_10m")
 ```
 
@@ -872,6 +919,7 @@ from the present. However, it is not in our set of uncorrelated
 variables that we used earlier, so we don’t need to worry about it.
 
 ``` r
+
 climate_future <- pastclim::region_slice(
   time_ce = 2090,
   bio_variables = vars_uncor,
@@ -884,12 +932,14 @@ Project the climatic raster with the same projection that we have been
 using for the analysis:
 
 ``` r
+
 climate_future <- terra::project(climate_future, y = iberia_proj4)
 ```
 
 And predict using the ensemble:
 
 ``` r
+
 prediction_future <- predict_raster(lacerta_ensemble, climate_future)
 
 ggplot() +
@@ -911,6 +961,7 @@ simplest one is that we can clamp the environmental variables to stay
 within the limits observed in the calibration set:
 
 ``` r
+
 climate_future_clamped <- clamp_predictors(climate_future,
   training = lacerta_thin,
   .col = class
@@ -936,6 +987,7 @@ extrapolation occurs and thus visualise the prediction’s uncertainty.
 We estimate the MESS for the same future time slice used above:
 
 ``` r
+
 lacerta_mess_future <- extrapol_mess(
   x = climate_future,
   training = lacerta_thin,
@@ -959,6 +1011,7 @@ We can now overlay MESS values with current prediction to visualize
 areas characterized by spatial extrapolation.
 
 ``` r
+
 # subset mess
 lacerta_mess_future_subset <- lacerta_mess_future
 lacerta_mess_future_subset[lacerta_mess_future_subset >= 0] <- NA
@@ -1012,15 +1065,10 @@ interest. For example, to investigate the contribution of `bio05`, we
 would:
 
 ``` r
+
 bio05_prof <- lacerta_rec %>%
   step_profile(-bio05, profile = vars(bio05)) %>%
   prep(training = lacerta_thin)
-#> Warning: The `strings_as_factors` argument of `prep.recipe()` is deprecated as of
-#> recipes 1.3.0.
-#> ℹ Please use the `strings_as_factors` argument of `recipe()` instead.
-#> This warning is displayed once every 8 hours.
-#> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
-#> generated.
 
 bio05_data <- bake(bio05_prof, new_data = NULL)
 
@@ -1043,7 +1091,7 @@ article.
 
 ## Repeated ensembles
 
-The steps of thinning and sampling pseudo-absences can have a bit impact
+The steps of thinning and sampling pseudo-absences can have a big impact
 on the performance of SDMs. As these steps are stochastic, it is good
 practice to explore their effect by repeating them, and then creating
 ensembles of models over these repeats. In `tidysdm`, it is possible to
@@ -1053,6 +1101,7 @@ use two fast models to speed up the process, and use pseudo-absences
 instead of background.
 
 ``` r
+
 # empty object to store the simple ensembles that we will create
 ensemble_list <- list()
 set.seed(1234) # make sure you set the seed OUTSIDE the loop
@@ -1103,24 +1152,25 @@ for (i_repeat in 1:3) {
 }
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (443ms)
+#> ✔ 1 of 2 resampling: default_glm (371ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (2.1s)
+#> ✔ 2 of 2 tuning:     default_maxent (1s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (452ms)
+#> ✔ 1 of 2 resampling: default_glm (360ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (2.2s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.1s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (446ms)
+#> ✔ 1 of 2 resampling: default_glm (380ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (2.1s)
+#> ✔ 2 of 2 tuning:     default_maxent (1.1s)
 ```
 
 Now we can create a `repeat_ensemble` from the list:
 
 ``` r
+
 lacerta_rep_ens <- repeat_ensemble() %>% add_repeat(ensemble_list)
 lacerta_rep_ens
 #> A repeat_ensemble of models
@@ -1142,25 +1192,114 @@ lacerta_rep_ens
 ```
 
 We can summarise the goodness of fit of models for each repeat with
-`collect_metrics()`, but there is no
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-function for `repeated_ensemble` objects.
-
-We can then predict in the usual way. We will take the mean and median
-of all models, without filtering by performance, and plot the results:
+and `collect_metrics()` functions.
 
 ``` r
-lacerta_rep_ens <- predict_raster(lacerta_rep_ens, climate_present,
-  fun = c("mean", "median")
-)
-ggplot() +
-  geom_spatraster(data = lacerta_rep_ens, aes(fill = median)) +
-  scale_fill_terrain_c()
+
+autoplot(lacerta_rep_ens)
 ```
 
 ![](tidysdm_files/figure-html/unnamed-chunk-42-1.png)
+
+``` r
+
+lacerta_rep_ens %>% collect_metrics()
+#> # A tibble: 18 × 6
+#>    rep_id wflow_id       .metric     mean std_err     n
+#>    <chr>  <chr>          <chr>      <dbl>   <dbl> <int>
+#>  1 rep_01 default_glm    boyce_cont 0.699 0.113       5
+#>  2 rep_01 default_glm    roc_auc    0.960 0.0123      5
+#>  3 rep_01 default_glm    tss_max    0.859 0.0429      5
+#>  4 rep_01 default_maxent boyce_cont 0.875 0.0342      5
+#>  5 rep_01 default_maxent roc_auc    0.977 0.00606     5
+#>  6 rep_01 default_maxent tss_max    0.884 0.0330      5
+#>  7 rep_02 default_glm    boyce_cont 0.475 0.154       5
+#>  8 rep_02 default_glm    roc_auc    0.906 0.0487      5
+#>  9 rep_02 default_glm    tss_max    0.799 0.0688      5
+#> 10 rep_02 default_maxent boyce_cont 0.825 0.0635      5
+#> 11 rep_02 default_maxent roc_auc    0.960 0.0222      5
+#> 12 rep_02 default_maxent tss_max    0.856 0.0677      5
+#> 13 rep_03 default_glm    boyce_cont 0.840 0.0395      5
+#> 14 rep_03 default_glm    roc_auc    0.938 0.0248      5
+#> 15 rep_03 default_glm    tss_max    0.815 0.0564      5
+#> 16 rep_03 default_maxent boyce_cont 0.765 0.101       5
+#> 17 rep_03 default_maxent roc_auc    0.954 0.0148      5
+#> 18 rep_03 default_maxent tss_max    0.833 0.0341      5
+```
+
+We can then predict in the usual way using `predict_raster`, specifying
+the aggregating function with the `fun` parameter. We will take the mean
+and median of all models (you can also use weighted alternatives),
+without filtering by performance, and plot the results:
+
+``` r
+
+lacerta_rep_ens_plot <- predict_raster(lacerta_rep_ens, climate_present,
+  fun = c("mean", "median")
+)
+ggplot() +
+  geom_spatraster(data = lacerta_rep_ens_plot, aes(fill = median)) +
+  scale_fill_terrain_c()
+```
+
+![](tidysdm_files/figure-html/unnamed-chunk-44-1.png)
 
 Note that the predictions are quite similar to the ones we obtained
 before, but the predicted suitable range is somewhat larger, probably
 because we included models that are not very good (as we did not filter
 by performance) in the ensemble.
+
+If we want to convert predictions from a repeated ensemble into binary
+outputs, we need to calibrate the threshold for each repeat separately,
+as the models in each repeat are different and thus the optimal
+threshold may differ across repeats. We can do this with
+[`calib_class_thresh()`](https://evolecolgroup.github.io/tidysdm/reference/calib_class_thresh.md),
+which will add a new column to the `repeat_ensemble` object with the
+calibrated thresholds for each repeat.
+
+``` r
+
+# first we calibrate the model
+lacerta_rep_ens <- calib_class_thresh(lacerta_rep_ens,
+  class_thresh = "tss_max",
+  metric_thresh = c("boyce_cont", 0.5)
+)
+```
+
+To combine binary predictions across repeats when predicting with
+`predict_raster`, we can use either the majority class (the class with
+the highest proportion across repeats is predicted) by specifying
+`class_fun = "majority"` or the proportion of the “presence” class
+across repeats (`class_fun = "prop"`). Note that we can also filter the
+individual models within each repeat with `metric_thresh`.
+
+``` r
+
+# predict with the majority class across repeats
+prediction_binary_repens <- predict_raster(lacerta_rep_ens,
+  climate_present,
+  type = "class",
+  fun = "median",
+  class_thresh = c("tss_max"),
+  class_fun = "majority",
+  metric_thresh = c("boyce_cont", 0.5)
+)
+
+ggplot() +
+  geom_spatraster(
+    data = prediction_binary_repens,
+    aes(fill = binary_median.majority)
+  ) +
+  geom_sf(data = lacerta_thin %>% filter(class == "presence")) +
+  scale_fill_discrete(na.value = "transparent")
+```
+
+![](tidysdm_files/figure-html/unnamed-chunk-46-1.png)
+
+There is currently no built-in support for variable response curves for
+`repeat_ensemble` objects; users can manually generate them for example
+by using the training data and recipe from a single repeat (similar as
+shown above for `simple_ensemble`), though this does not account for
+variation in data across repeats. A more principled solution is planned
+for a future release.

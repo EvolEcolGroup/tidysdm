@@ -17,7 +17,8 @@ dist_pres_vs_bg(.data, .col)
 - .data:
 
   a `data.frame` (or derived object, such as `tibble`, or `sf`) with
-  values for the bioclimate variables for presences and background
+  values for the bioclimate variables for presences and background (only
+  numeric variables are used)
 
 - .col:
 
@@ -36,7 +37,7 @@ data("bradypus", package = "maxnet")
 bradypus_tb <- tibble::as_tibble(bradypus) %>%
   dplyr::mutate(presence = relevel(
     factor(
-      dplyr::case_match(presence, 1 ~ "presence", 0 ~ "absence")
+      dplyr::recode_values(presence, 1 ~ "presence", 0 ~ "absence")
     ),
     ref = "presence"
   )) %>%

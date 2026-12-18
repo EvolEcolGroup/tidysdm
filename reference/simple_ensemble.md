@@ -19,7 +19,8 @@ simple_ensemble(...)
 - ...:
 
   not used, this function just creates an empty `simple_ensemble`
-  object. Members are added with `add_best_candidates()`
+  object. Members are added with
+  [`add_member()`](https://evolecolgroup.github.io/tidysdm/reference/add_member.md)
 
 ## Value
 
@@ -32,3 +33,29 @@ an empty `simple_ensemble`. This is a tibble with columns:
 
 - `metrics`: metrics based on the crossvalidation resampling used to
   tune the models
+
+## Examples
+
+``` r
+# an empty simple ensemble, to which members are added with add_member()
+# (here the glm and cart workflows of a workflow set)
+two_class_ens <- simple_ensemble() %>%
+  add_member(workflowsets::two_class_res[c(1, 2, 4, 5), ],
+    metric = "roc_auc"
+  )
+two_class_ens
+#> A simple_ensemble of models
+#> 
+#> Members:
+#> • none_cart
+#> • none_glm
+#> • yj_trans_cart
+#> • yj_trans_glm
+#> 
+#> Available metrics:
+#> • accuracy
+#> • roc_auc
+#> 
+#> Metric used to tune workflows:
+#> • roc_auc
+```

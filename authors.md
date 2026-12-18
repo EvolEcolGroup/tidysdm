@@ -12,21 +12,23 @@
 
 - **Ben Tupper**. Contributor.
 
+- **Ondrej Pelanek**. Contributor.
+
 - **Andrea Manica**. Author, maintainer.
 
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/EvolEcolGroup/tidysdm/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/EvolEcolGroup/tidysdm/blob/dev/DESCRIPTION)
 
-Leonardi M, Colucci M, Pozzi A, Scerri E, Manica A (2025). *tidysdm:
-Species Distribution Models with Tidymodels*. R package version 1.0.4,
+Leonardi M, Colucci M, Pozzi A, Scerri E, Manica A (2026). *tidysdm:
+Species Distribution Models with Tidymodels*. R package version 1.1.0,
 <https://github.com/EvolEcolGroup/tidysdm>.
 
     @Manual{,
       title = {tidysdm: Species Distribution Models with Tidymodels},
       author = {Michela Leonardi and Margherita Colucci and Andrea Vittorio Pozzi and Eleanor M.L. Scerri and Andrea Manica},
-      year = {2025},
-      note = {R package version 1.0.4},
+      year = {2026},
+      note = {R package version 1.1.0},
       url = {https://github.com/EvolEcolGroup/tidysdm},
     }

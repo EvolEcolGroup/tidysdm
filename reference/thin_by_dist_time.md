@@ -79,3 +79,35 @@ provides a closer approximation.
 
 This function an algorithm analogous to `spThin`, with the exception
 that neighbours are defined in terms of both space and time.
+
+## Examples
+
+``` r
+# a small raster with three time steps
+grid_raster <- terra::rast(matrix(1:64, ncol = 8, byrow = TRUE),
+  extent = terra::ext(c(-2, 2, -2, 2)), crs = "lonlat"
+)
+grid_raster <- c(grid_raster, grid_raster, grid_raster)
+terra::time(grid_raster) <- as.Date(
+  c("2000-01-01", "2010-01-01", "2020-01-01")
+)
+# presences with their dates
+locations <- data.frame(
+  lon = c(0.8, 1.9, 0.7, 0.4, 0.45),
+  lat = c(1.3, -1.8, -0.9, 1.2, 1.25),
+  time = lubridate::ymd(c(
+    "2000-03-01", "2010-06-01", "2010-07-01", "2020-01-01", "2020-02-01"
+  ), tz = "UTC")
+)
+# remove presences closer than 20 km and one year
+set.seed(123)
+thin_by_dist_time(locations,
+  dist_min = km2m(20), interval_min = 365,
+  coords = c("lon", "lat")
+)
+#>    lon   lat       time
+#> 1 0.80  1.30 2000-03-01
+#> 2 1.90 -1.80 2010-06-01
+#> 3 0.70 -0.90 2010-07-01
+#> 5 0.45  1.25 2020-02-01
+```

@@ -60,3 +60,20 @@ Note that if `data` is an `sf` object, the function will transform the
 coordinates to the same projection as the `raster` (recommended); if
 `data` is a data.frame, it is up to the user to ensure that the
 coordinates are in the correct units.
+
+## Examples
+
+``` r
+data(lacerta)
+lacerta <- sf::st_as_sf(lacerta, coords = c("longitude", "latitude"))
+sf::st_crs(lacerta) <- 4326
+land_mask <- terra::readRDS(system.file("extdata/lacerta_land_mask.rds",
+  package = "tidysdm"
+))
+nrow(lacerta)
+#> [1] 1268
+# keep one presence per cell of the raster
+lacerta_cell <- thin_by_cell(lacerta, raster = land_mask)
+nrow(lacerta_cell)
+#> [1] 226
+```
