@@ -42,7 +42,7 @@ gam_formula(lacerta_rec)
 #>     s(bio13, k = 10) + s(bio14, k = 10) + s(bio15, k = 10) + 
 #>     s(bio16, k = 10) + s(bio17, k = 10) + s(bio18, k = 10) + 
 #>     s(bio19, k = 10) + s(altitude, k = 10)
-#> <environment: 0x55818ac0ad50>
+#> <environment: 0x564bc3484e38>
 gam_formula(lacerta_rec, k = 5)
 #> class ~ s(bio01, k = 5) + s(bio02, k = 5) + s(bio03, k = 5) + 
 #>     s(bio04, k = 5) + s(bio05, k = 5) + s(bio06, k = 5) + s(bio07, 
@@ -50,5 +50,5 @@ gam_formula(lacerta_rec, k = 5)
 #>     s(bio11, k = 5) + s(bio12, k = 5) + s(bio13, k = 5) + s(bio14, 
 #>     k = 5) + s(bio15, k = 5) + s(bio16, k = 5) + s(bio17, k = 5) + 
 #>     s(bio18, k = 5) + s(bio19, k = 5) + s(altitude, k = 5)
-#> <environment: 0x55818b063558>
+#> <environment: 0x564bc38b72d8>
 ```
