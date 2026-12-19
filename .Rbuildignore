@@ -20,3 +20,4 @@ pkgdown/
 ^\.positai$
 ^\.claude$
 ^dev_notes$
+^vignettes/articles$

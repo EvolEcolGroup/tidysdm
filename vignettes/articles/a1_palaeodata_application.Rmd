@@ -2,10 +2,6 @@
 title: "Application with palaeodata"
 output: rmarkdown::html_vignette
 #output: rmarkdown::pdf_document
-vignette: >
-  %\VignetteIndexEntry{Application with palaeodata}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}

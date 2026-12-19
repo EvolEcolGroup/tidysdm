@@ -145,6 +145,8 @@ set, and many bugs are fixed. Some results change: see below.
 * Requires `dplyr` >= 1.2.0.
 * `inst/extdata/lacerta_rep_ens.rds`, an unused early copy of the example
   repeat ensemble, is removed (use the dataset `lacerta_rep_ens`).
+* The articles on palaeodata and on additional `tidymodels` features are no
+  longer vignettes: they are only on the package website.
 
 # `tidysdm` 1.0.4
 * improve documentation of `calib_class_threshold` and implement 
