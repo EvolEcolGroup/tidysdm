@@ -17,7 +17,8 @@
 ## Releases
 
 - `cran_checks_2026-12-18.md`: CRAN pre-submission checks for 1.1.0
-  (PR #120), with the decisions and the cran-comments draft.
+  (PR #120), with the decisions and the cran-comments draft, and the
+  check-time rejection of 19 Dec and its fix (PR #122).
 
 ## Data
 

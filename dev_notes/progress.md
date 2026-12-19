@@ -2,6 +2,20 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-19 (laptopX1gen14): check-time rejection fixed, 1.1.0 resubmitted
+
+- **Problem:** CRAN pre-test rejected 1.1.0: "Overall checktime 12 min > 10
+  min" on Windows R-devel (vignettes 333 s, tests 110 s).
+- **Done:** a1 and a2 vignettes moved to pkgdown-only articles; slowest two
+  test files skipped on CRAN; README, `?tidysdm` and the remaining vignettes
+  point to the articles (also fixed a dead README link to the overview).
+  PR #122 squash-merged into `dev` as `8f8e1484`; version stays 1.1.0
+  (Andrea).
+- **Result:** win-builder R-devel OK, check 499 s + install 33 s.
+- **Andrea resubmitted** 1.1.0 (in CRAN's pre-test queue at 12:22 CET).
+- **Notes changed:** `cran_checks_2026-12-18.md`, `handover.md`,
+  `summary.md`; `submit-to-cran` skill now checks the total check time.
+
 ## 2026-12-18 (laptopX1gen14): #120 merged; remote checks clean
 
 - **Done:** no-Suggests CI failed on the new examples (`earth`, `ranger`);

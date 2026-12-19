@@ -107,3 +107,22 @@ devtools::check(remote = TRUE, manual = TRUE)
 
 Then the remote checks (R-hub, win-builder, mac-builder), with the
 `cran_submission` branch.
+
+## Rejection of 19 Dec 2026: check time
+
+The first submission of 1.1.0 failed the CRAN incoming pre-test with
+"Overall checktime 12 min > 10 min" on Windows R-devel, although its status
+was OK. Re-building the vignettes took 333 s, tests 110 s and examples 57 s.
+
+- **Timings** (laptopX1gen14, 19 Dec): vignettes a2 52 s, tidysdm 24 s, a1
+  17 s, a3 9 s; tests 30 s in all, of which `test_blockcv2rsample.R` 7.0 s
+  and `test_explain_tidysdm.R` 4.5 s. win-builder was about 3.3 times slower.
+- **Fix (Andrea agreed):** a1 and a2 became pkgdown-only articles
+  (`vignettes/articles/`, in `.Rbuildignore`); `skip_on_cran()` on the two
+  slowest test files; the README, `?tidysdm`, the overview and the
+  troubleshooting vignettes now list the articles and say which are only
+  online. Version stays 1.1.0. PR #122, squash-merged as `8f8e1484`.
+- **Result:** win-builder R-devel OK, install 33 s plus check 499 s
+  (vignettes 116 s, tests 70 s, examples 60 s): about a minute of margin, so
+  do not add slow tests or vignettes before the next release.
+- The `submit-to-cran` skill now checks the total check time.
