@@ -5,10 +5,6 @@ output:
     toc: true
     toc_depth: 2
 
-vignette: >
-  %\VignetteIndexEntry{Examples of additional tidymodels features}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include = FALSE}

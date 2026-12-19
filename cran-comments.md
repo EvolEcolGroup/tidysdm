@@ -1,3 +1,11 @@
+## Resubmission
+
+This is a resubmission. The Windows incoming pre-test reported
+"Overall checktime 12 min > 10 min". To shorten the check, two long
+vignettes are now articles on the package website only, and the two
+slowest test files are skipped on CRAN. Locally, these changes cut the time
+to re-build the vignettes by about two thirds and the test time by a third.
+
 ## Test environments
 - local: Ubuntu 26.04, R 4.5
 - win-builder: R-devel

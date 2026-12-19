@@ -1,3 +1,6 @@
+# slow: skipped on CRAN to keep the check time under 10 minutes
+skip_on_cran()
+
 skip_if_not_installed("blockCV")
 
 suppressPackageStartupMessages(library(blockCV))
