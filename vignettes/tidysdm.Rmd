@@ -205,8 +205,10 @@ To define our projection within the code, we will use a proj4 string, which prov
 In this case, we will use a Albers Equal Area Conic projection centred on the Iberian peninsula, with km as units. The proj4 string is:
 
 ```{r}
-iberia_proj4 <-
-  "+proj=aea +lon_0=-4.0 +lat_1=36.8 +lat_2=42.6 +lat_0=39.7 +datum=WGS84 +units=m +no_defs"
+iberia_proj4 <- paste(
+  "+proj=aea +lon_0=-4.0 +lat_1=36.8 +lat_2=42.6 +lat_0=39.7",
+  "+datum=WGS84 +units=m +no_defs"
+)
 ```
 
 For rasters (maps), we use the `terra` function `project` to change the CRS. We pass the raster object and the proj4 string as arguments:
