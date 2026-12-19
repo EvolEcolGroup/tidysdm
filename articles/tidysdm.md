@@ -13,12 +13,25 @@ framework. `tidysdm` provides a number of wrappers and specialised
 functions to facilitate the fitting of SDM with `tidymodels`.
 
 This article provides an overview of the how `tidysdm` facilitates
-fitting SDMs. Further articles, detailing how to use the package for
-palaeodata, fitting more complex models and how to troubleshoot models
-can be found on the [`tidisdm`
-website](https://evolecolgroup.github.io/tidysdm/). As `tidysdm` relies
-on `tidymodels`, users are advised to familiarise themselves with the
-introductory tutorials on the [`tidymodels`
+fitting SDMs. Once you have read it, we encourage you to read the
+further articles on the [`tidysdm`
+website](https://evolecolgroup.github.io/tidysdm/) (the first two are
+only available online, not as vignettes installed with the package):
+
+- [Application with
+  palaeodata](https://evolecolgroup.github.io/tidysdm/articles/a1_palaeodata_application.html):
+  how to fit SDMs to time-scattered (palaeontological,
+  archaeozoological, archaeological) data.
+- [Examples of additional tidymodels
+  features](https://evolecolgroup.github.io/tidysdm/articles/a2_tidymodels_additions.html):
+  categorical predictors, explaining models with DALEX, initial splits
+  with a test set, stacking and more.
+- [Troubleshooting models that
+  fail](https://evolecolgroup.github.io/tidysdm/articles/a3_troubleshooting.html)
+  (also installed with the package).
+
+As `tidysdm` relies on `tidymodels`, users are advised to familiarise
+themselves with the introductory tutorials on the [`tidymodels`
 website](https://www.tidymodels.org/start/).
 
 When we load `tidysdm`, it automatically loads `tidymodels` and all
@@ -207,8 +220,10 @@ on the Iberian peninsula, with km as units. The proj4 string is:
 
 ``` r
 
-iberia_proj4 <-
-  "+proj=aea +lon_0=-4.0 +lat_1=36.8 +lat_2=42.6 +lat_0=39.7 +datum=WGS84 +units=m +no_defs"
+iberia_proj4 <- paste(
+  "+proj=aea +lon_0=-4.0 +lat_1=36.8 +lat_2=42.6 +lat_0=39.7",
+  "+datum=WGS84 +units=m +no_defs"
+)
 ```
 
 For rasters (maps), we use the `terra` function `project` to change the
@@ -718,20 +733,21 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (353ms)
+#> ✔ 1 of 4 resampling: default_glm (462ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (2s)
+#> ✔ 2 of 4 tuning:     default_rf (2.5s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
 #> There were issues with some computations   A: x1
+#> There were issues with some computations   A: x2
 #> There were issues with some computations   A: x4
 #> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (6.7s)
+#> ✔ 3 of 4 tuning:     default_gbm (8.4s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (943ms)
+#> ✔ 4 of 4 tuning:     default_maxent (1.2s)
 ```
 
 Note that `workflow_set` correctly detects that we have no tuning
@@ -1085,7 +1101,7 @@ ggplot(bio05_data, aes(x = bio05, y = pred)) +
 It is also possible to use
 [DALEX](https://modeloriented.github.io/DALEX/),to explore `tidysdm`
 models; see more details in the [tidymodels
-additions](https://evolecolgroup.github.io/tidysdm/dev/articles/a2_tidymodels_additions.html)
+additions](https://evolecolgroup.github.io/tidysdm/articles/a2_tidymodels_additions.html)
 article.
 
 ## Repeated ensembles
@@ -1151,19 +1167,19 @@ for (i_repeat in 1:3) {
 }
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (319ms)
+#> ✔ 1 of 2 resampling: default_glm (415ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (957ms)
+#> ✔ 2 of 2 tuning:     default_maxent (1.2s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (315ms)
+#> ✔ 1 of 2 resampling: default_glm (420ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (940ms)
+#> ✔ 2 of 2 tuning:     default_maxent (1.2s)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (315ms)
+#> ✔ 1 of 2 resampling: default_glm (418ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (918ms)
+#> ✔ 2 of 2 tuning:     default_maxent (1.2s)
 ```
 
 Now we can create a `repeat_ensemble` from the list:
