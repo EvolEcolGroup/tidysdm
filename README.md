@@ -56,12 +56,25 @@ pak::pak("EvolEcolGroup/tidysdm@dev")
 
 ## Overview of functionality
 
-On its dedicated [website](https://evolecolgroup.github.io/tidysdm/),
-you can find Articles giving you a step-by-step [overview of the
-fitting SDMs to contemporary species](https://evolecolgroup.github.io/tidysdm/articles/a0_tidysdm_overview.html),
-as well as an equivalent [tutorial for using palaeontological data](https://evolecolgroup.github.io/tidysdm/articles/a1_palaeodata_application.html).
-Furthermore, there is an [Article with examples of how to leverage various
-features of tidymodels](https://evolecolgroup.github.io/tidysdm/articles/a2_tidymodels_additions.html) that are not commonly adopted in SDM pipelines
+The best way to learn `tidysdm` is to work through its articles, on the
+package [website](https://evolecolgroup.github.io/tidysdm/):
+
+- [tidysdm overview](https://evolecolgroup.github.io/tidysdm/articles/tidysdm.html): a step-by-step tutorial on
+  fitting SDMs to contemporary species data.
+- [Application with palaeodata](https://evolecolgroup.github.io/tidysdm/articles/a1_palaeodata_application.html):
+  the equivalent tutorial for time-scattered (palaeontological,
+  archaeozoological, archaeological) data.
+- [Examples of additional tidymodels features](https://evolecolgroup.github.io/tidysdm/articles/a2_tidymodels_additions.html):
+  categorical predictors, explaining models with DALEX, initial
+  splits with a test set, stacking and other `tidymodels` features
+  that are not commonly adopted in SDM pipelines.
+- [Troubleshooting models that fail](https://evolecolgroup.github.io/tidysdm/articles/a3_troubleshooting.html):
+  how to find out why a model fails to fit.
+
+The overview and the troubleshooting articles are also installed with
+the package (`browseVignettes("tidysdm")`); the palaeodata and
+`tidymodels` articles are only on the website, as they take too long to
+build when checking the package.
 
 There is also a [dev
 version](https://evolecolgroup.github.io/tidysdm/dev/) of the site

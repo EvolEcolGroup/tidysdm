@@ -332,3 +332,11 @@ The next step would be to dig deeper into the data, trying to understand whether
 there are some outliers that are problematic. The specific steps will depend on the
 algorithm that is giving problems. Note that some algorithms, such as GAMs,
 tend to be fragile with small datasets.
+
+# Further reading
+
+The [`tidysdm` website](https://evolecolgroup.github.io/tidysdm/) has
+further articles, available only online: an [application with
+palaeodata](https://evolecolgroup.github.io/tidysdm/articles/a1_palaeodata_application.html), and [examples of
+additional tidymodels features](https://evolecolgroup.github.io/tidysdm/articles/a2_tidymodels_additions.html), such as
+categorical predictors, explaining models with DALEX and stacking.
