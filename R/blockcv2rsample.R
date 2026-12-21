@@ -58,11 +58,27 @@ blockcv2rsample <- function(x, data) {
     vapply(supported_classes, inherits, logical(1L), x = x)
   ][1L]
 
+  # Put "blockcv2rsample" first: rsample::.get_split_args() looks up a function
+  # named class(x)[1], and print.blockcv2rsample() prevents blockCV >= 4.0's
+  # print.cv_* methods from intercepting converted rsets
   rsample::new_rset(splits,
     ids = paste0("Fold", seq_along(splits)),
     attrib = NULL,
-    subclass = c(subclass_type, "spatial_rset", "rset")
+    subclass = c("blockcv2rsample", subclass_type, "spatial_rset", "rset")
   )
+}
+
+#' @export
+print.blockcv2rsample <- function(x, ...) {
+  # Strip blockCV classes on a local copy so printing delegates to the rset/tbl
+  # printer instead of blockCV's print.cv_* methods (blockCV >= 4.0)
+  x_print <- x
+  class(x_print) <- setdiff(
+    class(x_print),
+    c("blockcv2rsample", blockcv_supported_classes())
+  )
+  print(x_print, ...)
+  invisible(x)
 }
 
 # Supported blockCV S3 classes

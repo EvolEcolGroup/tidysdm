@@ -172,7 +172,10 @@ test_that("blockcv2rsample supports cv_knndm and cv_group", {
     report = FALSE
   )
   knndm_rsample <- blockcv2rsample(knndm, pa_data)
-  expect_s3_class(knndm_rsample, c("cv_knndm", "spatial_rset", "rset"))
+  expect_s3_class(
+    knndm_rsample,
+    c("blockcv2rsample", "cv_knndm", "spatial_rset", "rset")
+  )
   expect_equal(nrow(knndm_rsample), length(knndm$folds_list))
   expect_equal(
     nrow(rsample::analysis(knndm_rsample$splits[[1]])),
@@ -182,6 +185,10 @@ test_that("blockcv2rsample supports cv_knndm and cv_group", {
     nrow(rsample::assessment(knndm_rsample$splits[[1]])),
     length(knndm$folds_list[[1]][[2]])
   )
+  expect_no_warning(
+    knndm_printed <- capture.output(print(knndm_rsample))
+  )
+  expect_true(any(grepl("Fold1", knndm_printed, fixed = TRUE)))
   expect_s3_class(autoplot(knndm_rsample), "ggplot")
 
   # grouped cross-validation
@@ -196,7 +203,10 @@ test_that("blockcv2rsample supports cv_knndm and cv_group", {
     progress = FALSE
   )
   grp_rsample <- blockcv2rsample(grp, pa_data)
-  expect_s3_class(grp_rsample, c("cv_group", "spatial_rset", "rset"))
+  expect_s3_class(
+    grp_rsample,
+    c("blockcv2rsample", "cv_group", "spatial_rset", "rset")
+  )
   expect_equal(nrow(grp_rsample), length(grp$folds_list))
   expect_equal(
     nrow(rsample::analysis(grp_rsample$splits[[1]])),
@@ -206,5 +216,9 @@ test_that("blockcv2rsample supports cv_knndm and cv_group", {
     nrow(rsample::assessment(grp_rsample$splits[[1]])),
     length(grp$folds_list[[1]][[2]])
   )
+  expect_no_warning(
+    grp_printed <- capture.output(print(grp_rsample))
+  )
+  expect_true(any(grepl("Fold1", grp_printed, fixed = TRUE)))
   expect_s3_class(autoplot(grp_rsample), "ggplot")
 })
