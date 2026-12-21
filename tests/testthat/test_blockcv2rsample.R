@@ -90,7 +90,10 @@ test_that("blockcv2rsample conversion", {
   )
   expect_error(
     blockcv2rsample(pa_data, pa_data),
-    "cv_spatial, cv_cluster, cv_nndm or cv_buffer are supported"
+    paste0(
+      "cv_spatial, cv_cluster, cv_nndm, cv_buffer, ",
+      "cv_knndm or cv_group are supported"
+    )
   )
 
 
@@ -144,4 +147,78 @@ test_that("blockcv2rsample conversion", {
 
   # class of results should include "tune_results"
   expect_true("tune_results" %in% class(example_workflow_cluster$result[[1]]))
+})
+
+test_that("blockcv2rsample supports cv_knndm and cv_group", {
+  skip_if_not_installed("blockCV", minimum_version = "4.0.0")
+
+  points <- read.csv(system.file("extdata/", "species.csv",
+    package = "blockCV"
+  ))
+  pa_data <- sf::st_as_sf(points, coords = c("x", "y"), crs = 7845)
+  pa_data$occ <- as.factor(pa_data$occ)
+  path <- system.file("extdata/au/", package = "blockCV")
+  covars <- terra::rast(list.files(path, full.names = TRUE))
+
+  # k-fold nearest neighbour distance matching
+  set.seed(6)
+  knndm <- cv_knndm(
+    x = pa_data,
+    column = "occ",
+    r = covars,
+    k = 5,
+    num_sample = 100,
+    plot = FALSE,
+    report = FALSE
+  )
+  knndm_rsample <- blockcv2rsample(knndm, pa_data)
+  expect_s3_class(
+    knndm_rsample,
+    c("blockcv2rsample", "cv_knndm", "spatial_rset", "rset")
+  )
+  expect_equal(nrow(knndm_rsample), length(knndm$folds_list))
+  expect_equal(
+    nrow(rsample::analysis(knndm_rsample$splits[[1]])),
+    length(knndm$folds_list[[1]][[1]])
+  )
+  expect_equal(
+    nrow(rsample::assessment(knndm_rsample$splits[[1]])),
+    length(knndm$folds_list[[1]][[2]])
+  )
+  expect_no_warning(
+    knndm_printed <- capture.output(print(knndm_rsample))
+  )
+  expect_true(any(grepl("Fold1", knndm_printed, fixed = TRUE)))
+  expect_s3_class(autoplot(knndm_rsample), "ggplot")
+
+  # grouped cross-validation
+  pa_data$grp <- rep(1:5, length.out = nrow(pa_data))
+  set.seed(6)
+  grp <- cv_group(
+    x = pa_data,
+    group_col = "grp",
+    column = "occ",
+    k = 5,
+    report = FALSE,
+    progress = FALSE
+  )
+  grp_rsample <- blockcv2rsample(grp, pa_data)
+  expect_s3_class(
+    grp_rsample,
+    c("blockcv2rsample", "cv_group", "spatial_rset", "rset")
+  )
+  expect_equal(nrow(grp_rsample), length(grp$folds_list))
+  expect_equal(
+    nrow(rsample::analysis(grp_rsample$splits[[1]])),
+    length(grp$folds_list[[1]][[1]])
+  )
+  expect_equal(
+    nrow(rsample::assessment(grp_rsample$splits[[1]])),
+    length(grp$folds_list[[1]][[2]])
+  )
+  expect_no_warning(
+    grp_printed <- capture.output(print(grp_rsample))
+  )
+  expect_true(any(grepl("Fold1", grp_printed, fixed = TRUE)))
+  expect_s3_class(autoplot(grp_rsample), "ggplot")
 })

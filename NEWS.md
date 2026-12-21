@@ -1,5 +1,8 @@
 # tidysdm (development version)
 
+* `blockcv2rsample()` and `blockcv2initial_split()` now support `cv_knndm` and
+  `cv_group` objects from `blockCV` (#123)
+
 # `tidysdm` 1.1.0
 
 Most functions are much faster, quadratic GLMs can be fitted in a workflow

@@ -7,8 +7,8 @@
 blockcv2initial_split(x, data)
 }
 \arguments{
-\item{x}{A blockCV object (currently we only support classes \code{cv_spatial},
-\code{cv_cluster}, \code{cv_nndm} and \code{cv_buffer}).}
+\item{x}{A blockCV object (classes \code{cv_spatial}, \code{cv_cluster}, \code{cv_nndm},
+\code{cv_buffer}, \code{cv_knndm} and \code{cv_group} are supported).}
 
 \item{data}{The sf object used to create \code{x}.}
 }

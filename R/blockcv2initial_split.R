@@ -4,8 +4,8 @@
 #' fold as the assessment (test) set, with the remaining folds used as the
 #' analysis (training) set.
 #'
-#' @param x A blockCV object (currently we only support classes `cv_spatial`,
-#'   `cv_cluster`, `cv_nndm` and `cv_buffer`).
+#' @param x A blockCV object (classes `cv_spatial`, `cv_cluster`, `cv_nndm`,
+#'   `cv_buffer`, `cv_knndm` and `cv_group` are supported).
 #' @param data The sf object used to create `x`.
 #'
 #' @return An `rsplit` object that can be used with [rsample::training()] and
