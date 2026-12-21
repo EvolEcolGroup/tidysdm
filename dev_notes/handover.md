@@ -1,16 +1,13 @@
 # tidysdm: handover
 
-Updated 2026-12-19 (laptopX1gen14), after the resubmission. For the next
+Updated 2026-12-21 (laptopX1gen14), after the 1.1.0 release. For the next
 session: read this and `summary.md` first. History is in `progress.md`;
 designs are in the topic documents listed in `README.md`.
 
 ## Branches
 
-- `cran_submission` (on GitHub, = `dev` at `c1528d93`): the commit checked
-  by R-hub and win-builder for the first submission. Delete it after the
-  release is tagged.
-- `cran-checktime` (pushed, and local): merged as PR #122 (`8f8e1484`);
-  delete it.
+- `main`: at `v1.1.0` (`ff741b49`).
+- `dev`: at `1.1.0.9000`.
 
 Other branches on GitHub, kept by Andrea (18 Dec): `repeat_stack`,
 `sample_time`, `stack_explain`, `update_vignette1_2` (collaborators' or
@@ -18,20 +15,7 @@ unfinished work).
 
 ## Next tasks
 
-### 1. **P1** [andrea] Wait for CRAN on 1.1.0, then tag and bump
-
-- 1.1.0 was resubmitted on 19 Dec (in the pre-test queue at 12:22 CET),
-  after the check-time rejection (`cran_checks_2026-12-18.md`). If the
-  pre-test fails again, its log is under
-  `https://win-builder.r-project.org/incoming_pretest/`.
-- After acceptance: tag the release (`usethis::use_github_release()`),
-  merge `dev` into `main` if that is the release practice, bump to
-  `1.1.0.9000` (`usethis::use_dev_version()`), delete `cran_submission`
-  and `cran-checktime`.
-- Check time is close to the limit (win-builder 499 s + 33 s install):
-  keep new tests and vignettes short, or skip them on CRAN.
-
-### 2. **P3** [andrea] Source of the `horses` data
+### 1. **P3** [andrea] Source of the `horses` data
 
 - Andrea is asking the authors of the data (6 Dec). `horses` comes from
   `data-raw/data_files/example_horses.csv` (built by
@@ -40,6 +24,12 @@ unfinished work).
   gives it, add `@source` (and a reference) to `horses` in
   `R/datasets_docs.R`, then `devtools::document()`; a docs-only PR into
   `dev` (with the version bump).
+
+## Notes for future PRs
+
+- CRAN check time is close to the 10-minute Windows limit (win-builder 499 s
+  + 33 s install on 19 Dec): keep new tests and vignettes short, or skip them
+  on CRAN.
 
 ## Backlog
 

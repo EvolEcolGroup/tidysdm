@@ -2,6 +2,15 @@
 
 Newest entry first. Never rewrite old entries: add corrections as new ones.
 
+## 2026-12-21 (laptopX1gen14): 1.1.0 released, main updated, dev bumped to 1.1.0.9000
+
+- **Done (Andrea's request):** `main` fast-forwarded to `dev` (`ff741b49`,
+  version 1.1.0) and pushed; GitHub release `v1.1.0` published on `main`.
+- **Dev bump & clean-up:** `dev` bumped to `1.1.0.9000` (`5c482d72`, with
+  `# tidysdm (development version)` in `NEWS.md`); local `CRAN-SUBMISSION`
+  removed; `cran_submission` and `cran-checktime` deleted (remote and local).
+- **Notes changed:** `handover.md`, `summary.md`, `claude_jobs#19`.
+
 ## 2026-12-19 (laptopX1gen14): check-time rejection fixed, 1.1.0 resubmitted
 
 - **Problem:** CRAN pre-test rejected 1.1.0: "Overall checktime 12 min > 10
