@@ -2,6 +2,12 @@
 
 ## tidysdm (development version)
 
+- [`blockcv2rsample()`](https://evolecolgroup.github.io/tidysdm/dev/reference/blockcv2rsample.md)
+  and
+  [`blockcv2initial_split()`](https://evolecolgroup.github.io/tidysdm/dev/reference/blockcv2initial_split.md)
+  now support `cv_knndm` and `cv_group` objects from `blockCV`
+  ([\#123](https://github.com/EvolEcolGroup/tidysdm/issues/123))
+
 ## `tidysdm` 1.1.0
 
 CRAN release: 2026-12-19

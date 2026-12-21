@@ -14,8 +14,8 @@ blockcv2initial_split(x, data)
 
 - x:
 
-  A blockCV object (currently we only support classes `cv_spatial`,
-  `cv_cluster`, `cv_nndm` and `cv_buffer`).
+  A blockCV object (classes `cv_spatial`, `cv_cluster`, `cv_nndm`,
+  `cv_buffer`, `cv_knndm` and `cv_group` are supported).
 
 - data:
 

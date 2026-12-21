@@ -161,10 +161,10 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (864ms)
+#> ✔ 1 of 2 resampling: default_glm (595ms)
 #> i 2 of 2 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 2 tuning:     default_rf (1.9s)
+#> ✔ 2 of 2 tuning:     default_rf (1.3s)
 # fit the ensemble
 lacerta_ensemble <- simple_ensemble() %>%
   add_member(lacerta_models, metric = "boyce_cont")
@@ -307,7 +307,7 @@ explainer_lacerta_ens <- explain_tidysdm(lacerta_ensemble)
 #>   -> target variable   :  448  values 
 #>   -> predict function  :  predict_function 
 #>   -> predicted values  :  Predict function column set to:  1 (  OK  )
-#>   -> model_info        :  package tidysdm , ver. 1.1.0.9000 , task classification (  default  ) 
+#>   -> model_info        :  package tidysdm , ver. 1.1.0.9001 , task classification (  default  ) 
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.07564076 , mean =  0.3041935 , max =  0.6530666  
 #>   -> residual function :  difference between y and yhat (  default  )
@@ -375,7 +375,7 @@ explainer_list <- explain_tidysdm(tidysdm::lacerta_ensemble, by_workflow = TRUE)
 #>   -> model_info        :  type set to  classification 
 #>   -> predicted values  :  numerical, min =  0.02270917 , mean =  0.25 , max =  0.7256425  
 #>   -> residual function :  difference between y and yhat (  default  )
-#>   -> residuals         :  numerical, min =  -0.7256425 , mean =  -5.338295e-13 , max =  0.9248603  
+#>   -> residuals         :  numerical, min =  -0.7256425 , mean =  -5.338275e-13 , max =  0.9248603  
 #>   A new explainer has been created!  
 #> Preparation of a new explainer is initiated
 #>   -> model label       :  default_rf 
@@ -583,13 +583,13 @@ lacerta_models <-
 #> generated.
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 3 resampling: uncor_glm
-#> ✔ 1 of 3 resampling: uncor_glm (319ms)
+#> ✔ 1 of 3 resampling: uncor_glm (217ms)
 #> i 2 of 3 tuning:     all_rf
 #> ! No improvement for 10 iterations; returning current results.
-#> ✔ 2 of 3 tuning:     all_rf (15.4s)
+#> ✔ 2 of 3 tuning:     all_rf (10.3s)
 #> i 3 of 3 tuning:     uncor_svm
 #> maximum number of iterations reached 0.00234616 -0.002340681maximum number of iterations reached 0.0005605828 -0.000556889maximum number of iterations reached 0.002508726 -0.002463274maximum number of iterations reached 0.003325106 -0.00326942maximum number of iterations reached 0.004809366 -0.00474722maximum number of iterations reached 0.0001491813 -0.0001491525
-#> ✔ 3 of 3 tuning:     uncor_svm (20s)
+#> ✔ 3 of 3 tuning:     uncor_svm (15.9s)
 ```
 
 We can have a look at the performance of our models with:
@@ -764,22 +764,21 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (436ms)
+#> ✔ 1 of 4 resampling: default_glm (334ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (3.4s)
+#> ✔ 2 of 4 tuning:     default_rf (2.3s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
 #> There were issues with some computations   A: x1
 #> There were issues with some computations   A: x2
-#> There were issues with some computations   A: x3
-#> There were issues with some computations   A: x5
+#> There were issues with some computations   A: x4
 #> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (11.1s)
+#> ✔ 3 of 4 tuning:     default_gbm (6.8s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (1.5s)
+#> ✔ 4 of 4 tuning:     default_maxent (1.1s)
 
 autoplot(lacerta_models)
 ```

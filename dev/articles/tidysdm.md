@@ -733,21 +733,20 @@ lacerta_models <-
   )
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 4 resampling: default_glm
-#> ✔ 1 of 4 resampling: default_glm (459ms)
+#> ✔ 1 of 4 resampling: default_glm (354ms)
 #> i 2 of 4 tuning:     default_rf
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
-#> ✔ 2 of 4 tuning:     default_rf (2.5s)
+#> ✔ 2 of 4 tuning:     default_rf (1.8s)
 #> i 3 of 4 tuning:     default_gbm
 #> i Creating pre-processing data to finalize 1 unknown parameter: "mtry"
 #> → A | warning: `early_stop` was reduced to 0.
 #> There were issues with some computations   A: x1
 #> There were issues with some computations   A: x3
-#> There were issues with some computations   A: x4
 #> There were issues with some computations   A: x5
 #> 
-#> ✔ 3 of 4 tuning:     default_gbm (8.4s)
+#> ✔ 3 of 4 tuning:     default_gbm (5.3s)
 #> i 4 of 4 tuning:     default_maxent
-#> ✔ 4 of 4 tuning:     default_maxent (1.2s)
+#> ✔ 4 of 4 tuning:     default_maxent (894ms)
 ```
 
 Note that `workflow_set` correctly detects that we have no tuning
@@ -1167,19 +1166,19 @@ for (i_repeat in 1:3) {
 }
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (418ms)
+#> ✔ 1 of 2 resampling: default_glm (312ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (1.2s)
+#> ✔ 2 of 2 tuning:     default_maxent (881ms)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (414ms)
+#> ✔ 1 of 2 resampling: default_glm (281ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (1.2s)
+#> ✔ 2 of 2 tuning:     default_maxent (863ms)
 #> i  No tuning parameters. `fit_resamples()` will be attempted
 #> i 1 of 2 resampling: default_glm
-#> ✔ 1 of 2 resampling: default_glm (406ms)
+#> ✔ 1 of 2 resampling: default_glm (305ms)
 #> i 2 of 2 tuning:     default_maxent
-#> ✔ 2 of 2 tuning:     default_maxent (1.2s)
+#> ✔ 2 of 2 tuning:     default_maxent (867ms)
 ```
 
 Now we can create a `repeat_ensemble` from the list:
