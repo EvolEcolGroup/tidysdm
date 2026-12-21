@@ -68,3 +68,51 @@ object.
 ## See also
 
 See the vignettes for examples of these functions used in context.
+
+## Examples
+
+``` r
+# keep the predictions and the workflows, as needed to build an ensemble
+control_ensemble_grid()
+#> Grid/resamples control object
+#>   `verbose`: FALSE
+#>   `allow_par`: TRUE
+#>   `extract`: NULL
+#>   `save_pred`: TRUE
+#>   `pkgs`: NULL
+#>   `save_workflow`: TRUE
+#>   `event_level`: "first"
+#>   `parallel_over`: NULL
+#>   `backend_options`: NULL
+#>   `workflow_size`: 100
+control_ensemble_resamples()
+#> Grid/resamples control object
+#>   `verbose`: FALSE
+#>   `allow_par`: TRUE
+#>   `extract`: NULL
+#>   `save_pred`: TRUE
+#>   `pkgs`: NULL
+#>   `save_workflow`: TRUE
+#>   `event_level`: "first"
+#>   `parallel_over`: NULL
+#>   `backend_options`: NULL
+#>   `workflow_size`: 100
+control_ensemble_bayes()
+#> Bayes control object
+#>   `verbose`: FALSE
+#>   `verbose_iter`: FALSE
+#>   `allow_par`: TRUE
+#>   `no_improve`: 10
+#>   `uncertain`: Inf
+#>   `seed`: 68444
+#>   `extract`: NULL
+#>   `save_pred`: TRUE
+#>   `time_limit`: NA
+#>   `pkgs`: NULL
+#>   `save_workflow`: TRUE
+#>   `save_gp_scoring`: FALSE
+#>   `event_level`: "first"
+#>   `parallel_over`: NULL
+#>   `backend_options`: NULL
+#>   `workflow_size`: 100
+```

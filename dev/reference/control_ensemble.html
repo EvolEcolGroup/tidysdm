@@ -35,7 +35,7 @@ These wrappers are equivalent to the ones used in the stacks package."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9011</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,6 +123,53 @@ or <a href="https://tune.tidymodels.org/reference/control_grid.html" class="exte
     <div class="dont-index"><p>See the vignettes for examples of these functions used in context.</p></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># keep the predictions and the workflows, as needed to build an ensemble</span></span></span>
+<span class="r-in"><span><span class="fu">control_ensemble_grid</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Grid/resamples control object</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `verbose`: <span style="color: #0000BB;">FALSE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `allow_par`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `extract`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `save_pred`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `pkgs`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `save_workflow`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `event_level`: <span style="color: #0000BB;">"first"</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `parallel_over`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `backend_options`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `workflow_size`: <span style="color: #0000BB;">100</span></span>
+<span class="r-in"><span><span class="fu">control_ensemble_resamples</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Grid/resamples control object</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `verbose`: <span style="color: #0000BB;">FALSE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `allow_par`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `extract`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `save_pred`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `pkgs`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `save_workflow`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `event_level`: <span style="color: #0000BB;">"first"</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `parallel_over`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `backend_options`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `workflow_size`: <span style="color: #0000BB;">100</span></span>
+<span class="r-in"><span><span class="fu">control_ensemble_bayes</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">Bayes control object</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `verbose`: <span style="color: #0000BB;">FALSE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `verbose_iter`: <span style="color: #0000BB;">FALSE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `allow_par`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `no_improve`: <span style="color: #0000BB;">10</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `uncertain`: <span style="color: #0000BB;">Inf</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `seed`: <span style="color: #0000BB;">68444</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `extract`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `save_pred`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `time_limit`: <span style="color: #0000BB;">NA</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `pkgs`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `save_workflow`: <span style="color: #0000BB;">TRUE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `save_gp_scoring`: <span style="color: #0000BB;">FALSE</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `event_level`: <span style="color: #0000BB;">"first"</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `parallel_over`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `backend_options`: NULL</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   `workflow_size`: <span style="color: #0000BB;">100</span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

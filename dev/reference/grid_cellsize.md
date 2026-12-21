@@ -36,3 +36,14 @@ grid_cellsize(data, n = c(10, 10))
 ## Value
 
 the cell size
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+grid_cellsize(lacerta_thin)
+#>      xmax      ymax 
+#> 107236.98  85789.58 
+```

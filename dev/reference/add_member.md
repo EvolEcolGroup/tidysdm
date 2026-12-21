@@ -53,3 +53,29 @@ add_member(x, member, metric = NULL, ...)
 a
 [simple_ensemble](https://evolecolgroup.github.io/tidysdm/dev/reference/simple_ensemble.md)
 with additional member(s)
+
+## Examples
+
+``` r
+# add the glm and cart workflows of a workflow set, choosing the best model
+# of each by its ROC AUC
+two_class_ens <- simple_ensemble() %>%
+  add_member(workflowsets::two_class_res[c(1, 2, 4, 5), ],
+    metric = "roc_auc"
+  )
+two_class_ens
+#> A simple_ensemble of models
+#> 
+#> Members:
+#> • none_cart
+#> • none_glm
+#> • yj_trans_cart
+#> • yj_trans_glm
+#> 
+#> Available metrics:
+#> • accuracy
+#> • roc_auc
+#> 
+#> Metric used to tune workflows:
+#> • roc_auc
+```

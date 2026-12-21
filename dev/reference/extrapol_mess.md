@@ -84,3 +84,30 @@ range-shifting species. Methods in Ecology and Evolution 1:330-342.
 ## Author
 
 Jean-Pierre Rossi, Robert Hijmans, Paulo van Breugel, Andrea Manica
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+climate_future <- terra::readRDS(
+  system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+)
+# keep only the predictors in the raster
+lacerta_train <- lacerta_thin %>%
+  dplyr::select(dplyr::all_of(c("class", names(climate_future))))
+mess_future <- extrapol_mess(climate_future,
+  training = lacerta_train, .col = "class"
+)
+mess_future
+#> class       : SpatRaster
+#> size        : 49, 87, 1  (nrow, ncol, nlyr)
+#> resolution  : 0.1666667, 0.1666667  (x, y)
+#> extent      : -10.66667, 3.833333, 36, 44.16667  (xmin, xmax, ymin, ymax)
+#> coord. ref. : lon/lat WGS 84 (EPSG:4326)
+#> source(s)   : memory
+#> name        :       mess
+#> min value   : -37.585681
+#> max value   :  59.821429
+```

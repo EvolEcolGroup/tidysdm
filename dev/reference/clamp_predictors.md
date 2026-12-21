@@ -64,3 +64,31 @@ a
 or
 [`terra::SpatRasterDataset`](https://rspatial.github.io/terra/reference/SpatRaster-class.html)
 clamped to the ranges in `training`
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+climate_future <- terra::readRDS(
+  system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+)
+# keep only the predictors in the raster
+lacerta_train <- lacerta_thin %>%
+  dplyr::select(dplyr::all_of(c("class", names(climate_future))))
+climate_clamped <- clamp_predictors(climate_future,
+  training = lacerta_train, .col = class
+)
+climate_clamped
+#> class       : SpatRaster
+#> size        : 49, 87, 4  (nrow, ncol, nlyr)
+#> resolution  : 0.1666667, 0.1666667  (x, y)
+#> extent      : -10.66667, 3.833333, 36, 44.16667  (xmin, xmax, ymin, ymax)
+#> coord. ref. : lon/lat WGS 84 (EPSG:4326)
+#> source(s)   : memory
+#> names       :     bio15,     bio05,      bio13,    bio06
+#> min values  : 17.189848, 25.700001,  31.139425,       -5
+#> max values  :      76.5, 35.563572, 249.788528, 8.785973
+#> time (years): 2090-00-00
+```

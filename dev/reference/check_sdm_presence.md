@@ -28,3 +28,13 @@ check_sdm_presence(.data, .col, presence_level = "presence")
 ## Value
 
 TRUE if correctly formatted
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+check_sdm_presence(lacerta_thin, class)
+#> [1] TRUE
+```

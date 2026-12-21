@@ -86,3 +86,31 @@ predict(
 ## Value
 
 a tibble of predictions
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+head(predict(lacerta_ensemble, new_data = lacerta_thin))
+#>        mean
+#> 1 0.6156922
+#> 2 0.5810859
+#> 3 0.5966579
+#> 4 0.3804660
+#> 5 0.3849438
+#> 6 0.5492309
+# several summary functions at once
+head(predict(lacerta_ensemble,
+  new_data = lacerta_thin,
+  fun = c("mean", "median")
+))
+#>        mean    median
+#> 1 0.6156922 0.6581988
+#> 2 0.5810859 0.6195970
+#> 3 0.5966579 0.6208221
+#> 4 0.3804660 0.3863517
+#> 5 0.3849438 0.3933512
+#> 6 0.5492309 0.5187401
+```

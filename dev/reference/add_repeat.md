@@ -61,3 +61,30 @@ on the resulting
 [repeat_ensemble](https://evolecolgroup.github.io/tidysdm/dev/reference/repeat_ensemble.md)
 once all repeats have been added to ensure that calibration is
 consistent.
+
+## Examples
+
+``` r
+# combine simple ensembles (here the same one twice) into a repeat ensemble
+rep_ens <- repeat_ensemble() %>%
+  add_repeat(list(lacerta_ensemble, lacerta_ensemble))
+rep_ens
+#> A repeat_ensemble of models
+#> 
+#> Number of repeats:
+#> • 2
+#> 
+#> Members:
+#> • default_glm
+#> • default_rf
+#> • default_gbm
+#> • default_maxent
+#> 
+#> Available metrics:
+#> • boyce_cont
+#> • roc_auc
+#> • tss_max
+#> 
+#> Metric used to tune workflows:
+#> • boyce_cont
+```

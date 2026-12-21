@@ -13,7 +13,7 @@ workflow set when fitting a gam."><meta property="og:image" content="https://evo
 
     <a class="navbar-brand me-2" href="../index.html">tidysdm</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.4.9011</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,6 +74,31 @@ workflow set when fitting a gam.</p>
     <p>a formula</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">lacerta_thin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata/lacerta_thin_all_vars.rds"</span>,</span></span>
+<span class="r-in"><span>  package <span class="op">=</span> <span class="st">"tidysdm"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">lacerta_rec</span> <span class="op">&lt;-</span> <span class="fu">recipe</span><span class="op">(</span><span class="va">lacerta_thin</span>, formula <span class="op">=</span> <span class="va">class</span> <span class="op">~</span> <span class="va">.</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">gam_formula</span><span class="op">(</span><span class="va">lacerta_rec</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> class ~ s(bio01, k = 10) + s(bio02, k = 10) + s(bio03, k = 10) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio04, k = 10) + s(bio05, k = 10) + s(bio06, k = 10) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio07, k = 10) + s(bio08, k = 10) + s(bio09, k = 10) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio10, k = 10) + s(bio11, k = 10) + s(bio12, k = 10) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio13, k = 10) + s(bio14, k = 10) + s(bio15, k = 10) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio16, k = 10) + s(bio17, k = 10) + s(bio18, k = 10) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio19, k = 10) + s(altitude, k = 10)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x5589f0ec8f70&gt;</span>
+<span class="r-in"><span><span class="fu">gam_formula</span><span class="op">(</span><span class="va">lacerta_rec</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> class ~ s(bio01, k = 5) + s(bio02, k = 5) + s(bio03, k = 5) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio04, k = 5) + s(bio05, k = 5) + s(bio06, k = 5) + s(bio07, </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     k = 5) + s(bio08, k = 5) + s(bio09, k = 5) + s(bio10, k = 5) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio11, k = 5) + s(bio12, k = 5) + s(bio13, k = 5) + s(bio14, </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     k = 5) + s(bio15, k = 5) + s(bio16, k = 5) + s(bio17, k = 5) + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     s(bio18, k = 5) + s(bio19, k = 5) + s(altitude, k = 5)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x5589f0065170&gt;</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

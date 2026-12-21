@@ -80,3 +80,27 @@ evolution. Evolution 62: 2868-2883.
 
 Warren, D.L. (2010) Error in I metric (but don't panic!). ENMTools blog,
 7 September 2010. <https://enmtools.blogspot.com/2010/09/>
+
+## Examples
+
+``` r
+climate_present <- terra::readRDS(
+  system.file("extdata/lacerta_climate_present_10m.rds", package = "tidysdm")
+)
+climate_future <- terra::readRDS(
+  system.file("extdata/lacerta_climate_future_10m.rds", package = "tidysdm")
+)
+pred_present <- predict_raster(lacerta_ensemble, climate_present)
+pred_future <- predict_raster(lacerta_ensemble, climate_future)
+niche_overlap(pred_present, pred_future)
+#> $D
+#> [1] 0.9193049
+#> 
+#> $I
+#> [1] 0.9946346
+#> 
+niche_overlap(pred_present, pred_future, method = "Hellinger")
+#> $I
+#> [1] 0.9946346
+#> 
+```

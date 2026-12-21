@@ -81,3 +81,25 @@ Note that `roc_aunp` and `roc_aunu` are multiclass metrics, and as such
 are are not relevant for SDMs (which work on a binary response). They
 are included for completeness, so that all class probability metrics
 from `yardstick` have an `sf` method, for applications other than SDMs.
+
+## Examples
+
+``` r
+lacerta_thin <- readRDS(system.file("extdata/lacerta_thin_all_vars.rds",
+  package = "tidysdm"
+))
+lacerta_pred <- lacerta_thin %>%
+  dplyr::mutate(.pred_presence = predict(lacerta_ensemble,
+    new_data = lacerta_thin
+  )$mean)
+roc_auc(lacerta_pred, class, .pred_presence)
+#> # A tibble: 1 × 3
+#>   .metric .estimator .estimate
+#>   <chr>   <chr>          <dbl>
+#> 1 roc_auc binary         0.884
+brier_class(lacerta_pred, class, .pred_presence)
+#> # A tibble: 1 × 3
+#>   .metric     .estimator .estimate
+#>   <chr>       <chr>          <dbl>
+#> 1 brier_class binary         0.131
+```
