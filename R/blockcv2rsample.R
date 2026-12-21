@@ -6,11 +6,11 @@
 #' stratify the sampling to ensure that presences and absences are evenly
 #' distributed among the folds (see the example below).
 #'
-#' Note that currently only objects of type `cv_spatial`, `cv_cluster`,
-#' `cv_nndm` and `cv_buffer` are supported. The latter two are one-out-cross
-#' validation methods, so the resulting `rsample` object will have `n` splits,
-#' where `n` is the number of folds in the original `blockCV` object (which can
-#' be very large!).
+#' Note that objects of type `cv_spatial`, `cv_cluster`, `cv_nndm`,
+#' `cv_buffer`, `cv_knndm` and `cv_group` are supported. `cv_nndm` and
+#' `cv_buffer` are leave-one-out cross-validation methods, so the resulting
+#' `rsample` object will have `n` splits, where `n` is the number of folds in
+#' the original `blockCV` object (which can be very large!).
 #'
 #' @param x a object created with a `blockCV` function
 #' @param data the `sf` object used to create `x`
@@ -52,21 +52,24 @@ blockcv2rsample <- function(x, data) {
     }
   )
 
-  # Determine subclass based on object type
-  subclass_type <- if (inherits(x, "cv_spatial")) {
-    "cv_spatial"
-  } else if (inherits(x, "cv_cluster")) {
-    "cv_cluster"
-  } else if (inherits(x, "cv_nndm")) {
-    "cv_nndm"
-  } else if (inherits(x, "cv_buffer")) {
-    "cv_buffer"
-  }
+  # Determine subclass based on the supported blockCV class
+  supported_classes <- blockcv_supported_classes()
+  subclass_type <- supported_classes[
+    vapply(supported_classes, inherits, logical(1L), x = x)
+  ][1L]
 
   rsample::new_rset(splits,
     ids = paste0("Fold", seq_along(splits)),
     attrib = NULL,
     subclass = c(subclass_type, "spatial_rset", "rset")
+  )
+}
+
+# Supported blockCV S3 classes
+blockcv_supported_classes <- function() {
+  c(
+    "cv_spatial", "cv_cluster", "cv_nndm", "cv_buffer",
+    "cv_knndm", "cv_group"
   )
 }
 
@@ -78,16 +81,11 @@ validate_blockcv_args <- function(x, data) {
       "install.packages('blockCV')"
     )
   }
-  if (!(any(
-    inherits(x, "cv_spatial"),
-    inherits(x, "cv_cluster"),
-    inherits(x, "cv_nndm"),
-    inherits(x, "cv_buffer")
-  ))) {
+  if (!inherits(x, blockcv_supported_classes())) {
     stop(
       "this function does not support this object type\n",
-      "only objects of class cv_spatial, cv_cluster, cv_nndm or cv_buffer ",
-      "are supported."
+      "only objects of class cv_spatial, cv_cluster, cv_nndm, cv_buffer, ",
+      "cv_knndm or cv_group are supported."
     )
   }
   if (inherits(data, "SpatialPointsDataFrame")) {

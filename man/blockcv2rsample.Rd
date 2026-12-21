@@ -22,11 +22,11 @@ stratify the sampling to ensure that presences and absences are evenly
 distributed among the folds (see the example below).
 }
 \details{
-Note that currently only objects of type \code{cv_spatial}, \code{cv_cluster},
-\code{cv_nndm} and \code{cv_buffer} are supported. The latter two are one-out-cross
-validation methods, so the resulting \code{rsample} object will have \code{n} splits,
-where \code{n} is the number of folds in the original \code{blockCV} object (which can
-be very large!).
+Note that objects of type \code{cv_spatial}, \code{cv_cluster}, \code{cv_nndm},
+\code{cv_buffer}, \code{cv_knndm} and \code{cv_group} are supported. \code{cv_nndm} and
+\code{cv_buffer} are leave-one-out cross-validation methods, so the resulting
+\code{rsample} object will have \code{n} splits, where \code{n} is the number of folds in
+the original \code{blockCV} object (which can be very large!).
 }
 \examples{
 \dontshow{if (rlang::is_installed("blockCV")) withAutoprint(\{ # examplesIf}
