@@ -19,7 +19,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/EvolEcolGroup/tidysdm/blob/dev/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/EvolEcolGroup/tidysdm/blob/main/DESCRIPTION)
 
 Leonardi M, Colucci M, Pozzi A, Scerri E, Manica A (2026). *tidysdm:
 Species Distribution Models with Tidymodels*. R package version 1.1.0,

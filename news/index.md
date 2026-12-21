@@ -2,6 +2,8 @@
 
 ## `tidysdm` 1.1.0
 
+CRAN release: 2026-12-19
+
 Most functions are much faster, quadratic GLMs can be fitted in a
 workflow set, and many bugs are fixed. Some results change: see below.
 
